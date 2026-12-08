@@ -129,6 +129,9 @@ function PageContainer({ children }) {
   );
 }
 
+// shop.vitaldigitalmedia.net opens on the shop; other hosts keep the landing page.
+const isShopHost = window.location.hostname.startsWith('shop.');
+
 function App() {
   return (
     <AuthProvider>
@@ -143,7 +146,7 @@ function App() {
 
               {/* All other routes wrapped in AppLayout */}
               <Route element={<AppLayout />}>
-                <Route path="/" element={<LandingPage />} />
+                <Route path="/" element={isShopHost ? <Navigate to="/shop" replace /> : <LandingPage />} />
 
                 {/* Public Pages */}
                 <Route path="/about" element={<About />} />

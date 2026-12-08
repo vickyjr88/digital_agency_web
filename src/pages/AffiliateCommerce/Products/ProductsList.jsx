@@ -378,7 +378,9 @@ export default function ProductsList() {
                     <div>
                       <p className="text-xs text-gray-500">Price</p>
                       <p className="text-xl font-bold text-gray-900">
-                        KES {parseFloat(product.price).toLocaleString()}
+                        {product.call_to_order || product.price == null
+                          ? 'Price on request'
+                          : `KES ${parseFloat(product.price).toLocaleString()}`}
                       </p>
                     </div>
                     <div className="text-right">

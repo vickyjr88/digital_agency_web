@@ -23,6 +23,7 @@ import {
 import { productsApi, ordersApi, affiliateApi, brandProfileApi, digitalProductsApi } from '../../../services/affiliateApi';
 import { useAuth } from '../../../context/AuthContext';
 import SEO from '../../../components/SEO';
+import { whatsappInquiryUrl } from '../../../utils/whatsapp';
 import { trackEvent } from '../../../lib/posthog';
 
 export default function PlaceOrder() {
@@ -74,6 +75,14 @@ export default function PlaceOrder() {
       setLoading(true);
       const response = await productsApi.getBySlug(slug);
       setProduct(response.data);
+      if ((response.data?.call_to_order || response.data?.price == null) && response.data?.brand_profile_id) {
+        try {
+          const contact = await brandProfileApi.getContactInfo(response.data.brand_profile_id);
+          setBrandContact(contact.data);
+        } catch (error) {
+          console.error('Failed to load store contact:', error);
+        }
+      }
     } catch (error) {
       toast.error('Product not found');
       console.error(error);
@@ -96,6 +105,7 @@ export default function PlaceOrder() {
   };
 
   const calculateTotal = () => {
+    if (!product || product.call_to_order || product.price == null) return 0;
     const basePrice = parseFloat(product.price);
     return basePrice * quantity;
   };
@@ -187,17 +197,28 @@ export default function PlaceOrder() {
     );
   }
 
+  const callToOrder = !!product.call_to_order || product.price == null;
+  const storePhone = brandContact?.whatsapp_number || brandContact?.phone_number || '';
+  const whatsappHref = whatsappInquiryUrl(
+    storePhone,
+    product.name,
+    `/shop/p/${product.slug}${affiliateCode ? `?ref=${affiliateCode}` : ''}`
+  );
+  const telHref = storePhone ? `tel:${storePhone.replace(/\s/g, '')}` : null;
+
   // ── Order form ───────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <SEO
         title={`${product.name} - Buy on Dexter Shop`}
-        description={product.description || `Buy ${product.name} on Dexter Shop. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`}
+        description={product.description || (callToOrder
+          ? `${product.name}. Price on request. Inquire on WhatsApp for the price.`
+          : `Buy ${product.name} on Dexter Shop. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`)}
         image={product.images && product.images.length > 0 ? product.images[0] : (product.thumbnail || null)}
         imageAlt={product.name}
         type="product"
         keywords={`${product.category || 'product'}, ${product.name}, ${product.is_digital ? 'digital download' : 'buy online'}, Dexter shop, Kenya e-commerce`}
-        product={{
+        product={callToOrder ? undefined : {
           price: product.price,
           currency: 'KES',
           availability: product.status === 'active' ? 'in stock' : 'out of stock',
@@ -239,13 +260,24 @@ export default function PlaceOrder() {
               )}
             </div>
 
-            <div className="flex items-center gap-4 mb-4">
-              <div className="text-3xl font-bold text-blue-600">
-                KES {parseFloat(product.price).toLocaleString()}
-              </div>
-              {product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(product.price) && (
-                <div className="text-lg text-gray-500 line-through">
-                  KES {parseFloat(product.compare_at_price).toLocaleString()}
+            <div className="mb-4">
+              {callToOrder ? (
+                <div>
+                  <div className="text-2xl font-bold text-gray-900">Price on request</div>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Prices are moving fast. Call us and we will confirm the latest price and availability before you order.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-4">
+                  <div className="text-3xl font-bold text-blue-600">
+                    KES {parseFloat(product.price).toLocaleString()}
+                  </div>
+                  {product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(product.price) && (
+                    <div className="text-lg text-gray-500 line-through">
+                      KES {parseFloat(product.compare_at_price).toLocaleString()}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -296,6 +328,43 @@ export default function PlaceOrder() {
 
           {/* Order Form */}
           <div className="bg-white rounded-lg shadow-md p-6">
+            {callToOrder ? (
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <Phone className="w-6 h-6 text-blue-600" />
+                  Confirm price and availability
+                </h2>
+                <p className="text-sm text-gray-600 mb-5">
+                  This item has no listed price. Message or call the store to confirm the latest price before you order.
+                </p>
+                <div className="space-y-3">
+                  {whatsappHref && (
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
+                    >
+                      <MessageCircle className="w-5 h-5" />
+                      Inquire on WhatsApp
+                    </a>
+                  )}
+                  {telHref && (
+                    <a
+                      href={telHref}
+                      className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 font-semibold"
+                    >
+                      <Phone className="w-5 h-5" />
+                      Call to Confirm Availability & Price
+                    </a>
+                  )}
+                  {storePhone && (
+                    <p className="text-center text-sm text-gray-500">{storePhone}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+            <>
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
               <ShoppingCart className="w-6 h-6 text-blue-600" />
               {product.is_digital ? 'Get Instant Access' : 'Place Your Order'}
@@ -437,6 +506,8 @@ export default function PlaceOrder() {
                 )}
               </button>
             </form>
+            </>
+            )}
           </div>
         </div>
       </div>

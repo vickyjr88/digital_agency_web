@@ -101,6 +101,7 @@ export default function EditProduct() {
         name: product.name || '',
         description: product.description || '',
         category: product.category || '',
+        call_to_order: !!product.call_to_order,
         price: product.price || '',
         compare_at_price: product.compare_at_price || '',
         commission_type: product.commission_type || 'percentage',
@@ -265,7 +266,7 @@ export default function EditProduct() {
   // ── Validation ────────────────────────────────────────────────────────────
 
   const validateForm = () => {
-    if (!formData.name || !formData.price) {
+    if (!formData.name || (!formData.call_to_order && !formData.price)) {
       toast.error('Please fill in all required fields');
       return false;
     }
@@ -311,7 +312,8 @@ export default function EditProduct() {
         name: formData.name,
         description: formData.description,
         category: formData.category,
-        price: parseFloat(formData.price),
+        call_to_order: !!formData.call_to_order,
+        price: formData.call_to_order ? null : parseFloat(formData.price),
         compare_at_price: formData.compare_at_price ? parseFloat(formData.compare_at_price) : null,
         commission_type: formData.commission_type,
         commission_rate: formData.commission_type === 'percentage' ? parseFloat(formData.commission_rate) : null,
@@ -510,10 +512,23 @@ export default function EditProduct() {
               <DollarSign className="w-5 h-5 text-blue-600" />
               Pricing
             </h2>
+            <label className="mb-4 flex items-start gap-3 rounded-lg border border-gray-200 p-3">
+              <input
+                type="checkbox"
+                name="call_to_order"
+                checked={!!formData.call_to_order}
+                onChange={(e) => setFormData(prev => ({ ...prev, call_to_order: e.target.checked }))}
+                className="mt-1"
+              />
+              <span>
+                <span className="block text-sm font-medium text-gray-900">Call to order</span>
+                <span className="block text-xs text-gray-500">No public price. Shoppers see “Price on request” and confirm on WhatsApp or by phone.</span>
+              </span>
+            </label>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price (KES) *
+                  Price (KES) {formData.call_to_order ? '' : '*'}
                 </label>
                 <input
                   type="number"
@@ -522,8 +537,9 @@ export default function EditProduct() {
                   onChange={handleChange}
                   step="0.01"
                   min="0"
-                  required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  required={!formData.call_to_order}
+                  disabled={!!formData.call_to_order}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
                 />
               </div>
 

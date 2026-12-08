@@ -273,7 +273,7 @@ export default function ProductMarketplace() {
                         <Package className="w-16 h-16 text-gray-400" />
                       </div>
                     )}
-                    {product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(product.price) && (
+                    {product.compare_at_price && product.price != null && parseFloat(product.compare_at_price) > parseFloat(product.price) && (
                       <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
                         SALE
                       </div>
@@ -309,7 +309,9 @@ export default function ProductMarketplace() {
                       <div>
                         <p className="text-xs text-gray-500">Price</p>
                         <p className="text-lg font-bold text-gray-900">
-                          KES {parseFloat(product.price).toLocaleString()}
+                          {product.call_to_order || product.price == null
+                            ? 'Price on request'
+                            : `KES ${parseFloat(product.price).toLocaleString()}`}
                         </p>
                       </div>
                       <div className="text-right">
@@ -327,7 +329,9 @@ export default function ProductMarketplace() {
                     <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
                       <p className="text-xs text-green-700 mb-1">Estimated Earnings per Sale:</p>
                       <p className="text-lg font-bold text-green-700">
-                        {product.commission_type === 'percentage'
+                        {product.call_to_order || product.price == null
+                          ? 'Confirmed with the price'
+                          : product.commission_type === 'percentage'
                           ? `KES ${(parseFloat(product.price) * parseFloat(product.commission_rate) / 100 * 0.9).toLocaleString()}`
                           : `KES ${(parseFloat(product.fixed_commission) * 0.9).toLocaleString()}`
                         }

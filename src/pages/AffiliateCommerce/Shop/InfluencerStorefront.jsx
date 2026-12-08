@@ -16,6 +16,8 @@ import {
   Share2
 } from 'lucide-react';
 import { affiliateApi } from '../../../services/affiliateApi';
+import WhatsAppInquireButton from '../../../components/WhatsAppInquireButton';
+import { whatsappInquiryUrl } from '../../../utils/whatsapp';
 import SEO from '../../../components/SEO';
 import { toast } from 'sonner';
 
@@ -28,12 +30,15 @@ function formatPrice(value) {
 function ProductCard({ product, influencerId }) {
   // Use the affiliate code for tracking
   const checkoutUrl = `/shop/p/${product.slug}?ref=${product.affiliate_code}`;
+  const callToOrder = !!product.call_to_order || product.price == null;
+  const whatsappHref = callToOrder
+    ? whatsappInquiryUrl(product.brand_whatsapp_number, product.name, checkoutUrl)
+    : null;
 
   return (
-    <Link
-      to={checkoutUrl}
-      className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden border border-gray-100 flex flex-col"
-    >
+    <div className="group relative bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden border border-gray-100 flex flex-col">
+      <Link to={checkoutUrl} className="absolute inset-0 z-10" aria-label={product.name} />
+
       {/* Image */}
       <div className="relative h-64 bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
         {product.thumbnail ? (
@@ -70,18 +75,24 @@ function ProductCard({ product, influencerId }) {
           {product.name}
         </h3>
 
-        <div className="flex items-end justify-between mt-auto pt-4 border-t border-gray-50">
-          <div>
-            <p className="text-xl font-black text-gray-900">
-              {formatPrice(product.price)}
-            </p>
+        {whatsappHref ? (
+          <div className="relative z-20 mt-auto pt-4 border-t border-gray-50">
+            <WhatsAppInquireButton href={whatsappHref} className="rounded-xl" />
           </div>
-          <button className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-200 group-hover:bg-blue-700 transition-all">
-            Shop <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
+        ) : (
+          <div className="flex items-end justify-between mt-auto pt-4 border-t border-gray-50">
+            <div>
+              <p className="text-xl font-black text-gray-900">
+                {callToOrder ? 'Price on request' : formatPrice(product.price)}
+              </p>
+            </div>
+            <span className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-200 group-hover:bg-blue-700 transition-all">
+              {callToOrder ? 'View' : 'Shop'} <ChevronRight className="w-4 h-4" />
+            </span>
+          </div>
+        )}
       </div>
-    </Link>
+    </div>
   );
 }
 

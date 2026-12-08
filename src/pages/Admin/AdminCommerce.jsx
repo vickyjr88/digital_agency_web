@@ -389,7 +389,9 @@ function ProductsTable({ products, onDownload }) {
                                 <td className="p-4 text-sm text-gray-600">{product.brand_name || 'N/A'}</td>
                                 <td className="p-4">
                                     <div className="text-sm font-semibold text-gray-900">
-                                        {product.currency} {product.price.toLocaleString()}
+                                        {product.call_to_order || product.price == null
+                                            ? 'Price on request'
+                                            : `${product.currency} ${Number(product.price).toLocaleString()}`}
                                     </div>
                                     {product.commission_rate > 0 && (
                                         <div className="text-[10px] text-gray-400">

@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { productsApi } from '../../../services/affiliateApi';
 import SEO from '../../../components/SEO';
+import WhatsAppInquireButton from '../../../components/WhatsAppInquireButton';
+import { whatsappInquiryUrl } from '../../../utils/whatsapp';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -26,8 +28,13 @@ function formatPrice(value) {
   return `KES ${parseFloat(value).toLocaleString()}`;
 }
 
-function ProductCard({ product }) {
+function ProductCard({ product, whatsappNumber }) {
+  const callToOrder = !!product.call_to_order || product.price == null;
+  const whatsappHref = callToOrder
+    ? whatsappInquiryUrl(whatsappNumber, product.name, `/shop/p/${product.slug}`)
+    : null;
   const hasDiscount =
+    !callToOrder &&
     product.compare_at_price &&
     parseFloat(product.compare_at_price) > parseFloat(product.price);
 
@@ -40,10 +47,9 @@ function ProductCard({ product }) {
     : null;
 
   return (
-    <Link
-      to={`/shop/p/${product.slug}`}
-      className="group bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 flex flex-col"
-    >
+    <div className="group relative bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 flex flex-col">
+      <Link to={`/shop/p/${product.slug}`} className="absolute inset-0 z-10" aria-label={product.name} />
+
       {/* Image */}
       <div className="relative h-52 bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
         {product.thumbnail ? (
@@ -98,24 +104,36 @@ function ProductCard({ product }) {
           </p>
         )}
 
-        <div className="flex items-end justify-between mt-auto pt-3 border-t border-gray-100">
-          <div>
-            <p className="text-xl font-bold text-gray-900">
-              {formatPrice(product.price)}
-            </p>
-            {hasDiscount && (
-              <p className="text-sm text-gray-400 line-through">
-                {formatPrice(product.compare_at_price)}
-              </p>
-            )}
+        {whatsappHref ? (
+          <div className="relative z-20 mt-auto pt-3 border-t border-gray-100">
+            <WhatsAppInquireButton href={whatsappHref} />
           </div>
-          <span className="flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
-            {product.is_digital ? 'Buy now' : 'Order'}{' '}
-            <ChevronRight className="w-4 h-4" />
-          </span>
-        </div>
+        ) : (
+          <div className="flex items-end justify-between mt-auto pt-3 border-t border-gray-100">
+            <div>
+              {callToOrder ? (
+                <p className="text-sm font-medium text-gray-600">Price on request</p>
+              ) : (
+                <>
+                  <p className="text-xl font-bold text-gray-900">
+                    {formatPrice(product.price)}
+                  </p>
+                  {hasDiscount && (
+                    <p className="text-sm text-gray-400 line-through">
+                      {formatPrice(product.compare_at_price)}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+            <span className="flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
+              {callToOrder ? 'View' : product.is_digital ? 'Buy now' : 'Order'}{' '}
+              <ChevronRight className="w-4 h-4" />
+            </span>
+          </div>
+        )}
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -403,7 +421,7 @@ export default function BrandStorefront() {
         {!loading && products.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {products.map(product => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} whatsappNumber={brand?.whatsapp_number} />
             ))}
           </div>
         )}
