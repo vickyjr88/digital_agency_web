@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -197,6 +197,7 @@ export default function PublicShop() {
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'newest');
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 18;
+  const firstLoad = loading && page === 1; // a new search, not "Load more"
 
   // Debounced search value
   const [debouncedSearch, setDebouncedSearch] = useState(search);
@@ -211,10 +212,16 @@ export default function PublicShop() {
     brandProfileApi.listStorefronts().then(r => setStorefronts(r.data || [])).catch(() => {});
   }, []);
 
-  // Load products whenever filters change
+  // Load products whenever the filters or the page change. Page 1 replaces the
+  // list; later pages are added to it ("Load more").
+  const latestRequest = useRef(0);
   useEffect(() => {
     loadProducts();
-    // Sync URL params
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch, category, productType, sortBy, page]);
+
+  // Keep the URL in step with the filters so links are shareable
+  useEffect(() => {
     const params = {};
     if (debouncedSearch) params.q = debouncedSearch;
     if (category !== 'all') params.cat = category;
@@ -222,49 +229,37 @@ export default function PublicShop() {
     if (sortBy !== 'newest') params.sort = sortBy;
     setSearchParams(params, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, category, productType, sortBy, page]);
+  }, [debouncedSearch, category, productType, sortBy]);
 
   const loadProducts = async () => {
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       const params = {
         status: 'active',
         page,
         page_size: PAGE_SIZE,
+        sort: sortBy,
       };
       if (debouncedSearch) params.search = debouncedSearch;
       if (category !== 'all') params.category = category;
+      if (productType !== 'all') params.is_digital = productType === 'digital';
 
       const res = await productsApi.list(params);
-      let data = res.data || [];
+      if (request !== latestRequest.current) return; // a newer search replaced this one
+      const data = res.data || [];
+      const total = parseInt(res.headers?.['x-total-count'], 10);
 
-      // Client-side type filter (API doesn't support it yet)
-      if (productType === 'digital') data = data.filter(p => p.is_digital);
-      if (productType === 'physical') data = data.filter(p => !p.is_digital);
-
-      // Client-side sort
-      const priceOf = (item) => (item.call_to_order || item.price == null ? null : parseFloat(item.price));
-      if (sortBy === 'price_asc') data = [...data].sort((a, b) => {
-        const left = priceOf(a);
-        const right = priceOf(b);
-        if (left == null) return 1;
-        if (right == null) return -1;
-        return left - right;
+      setProducts(prev => {
+        if (page === 1) return data;
+        const seen = new Set(prev.map(p => p.id));
+        return [...prev, ...data.filter(p => !seen.has(p.id))];
       });
-      if (sortBy === 'price_desc') data = [...data].sort((a, b) => {
-        const left = priceOf(a);
-        const right = priceOf(b);
-        if (left == null) return 1;
-        if (right == null) return -1;
-        return right - left;
-      });
-
-      setProducts(data);
-      setTotalCount(data.length);
+      setTotalCount(Number.isNaN(total) ? data.length : total);
     } catch (err) {
       console.error('Failed to load products:', err);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
@@ -443,7 +438,7 @@ export default function PublicShop() {
               <ShoppingCart className="w-6 h-6 text-blue-600" />
               Shop
             </h1>
-            {!loading && (
+            {!firstLoad && (
               <p className="text-sm text-gray-500 mt-0.5">
                 {totalCount} product{totalCount !== 1 ? 's' : ''} available
               </p>
@@ -461,7 +456,7 @@ export default function PublicShop() {
         </div>
 
         {/* Loading */}
-        {loading && (
+        {firstLoad && (
           <div className="flex items-center justify-center py-24">
             <Loader className="w-10 h-10 text-blue-600 animate-spin" />
           </div>
@@ -489,7 +484,7 @@ export default function PublicShop() {
         )}
 
         {/* Product grid */}
-        {!loading && products.length > 0 && (
+        {!firstLoad && products.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {products.map(product => (
               <ProductCard key={product.id} product={product} />
@@ -498,13 +493,15 @@ export default function PublicShop() {
         )}
 
         {/* Simple load-more (pagination) */}
-        {!loading && products.length === PAGE_SIZE && (
-          <div className="flex justify-center mt-10">
+        {!firstLoad && products.length > 0 && products.length < totalCount && (
+          <div className="flex flex-col items-center gap-2 mt-10">
+            <p className="text-sm text-gray-500">Showing {products.length} of {totalCount}</p>
             <button
               onClick={() => setPage(p => p + 1)}
-              className="px-6 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 font-medium text-sm"
+              disabled={loading}
+              className="px-6 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 font-medium text-sm disabled:opacity-60"
             >
-              Load more
+              {loading ? 'Loading…' : 'Load more'}
             </button>
           </div>
         )}
