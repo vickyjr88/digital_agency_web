@@ -5,19 +5,16 @@ import {
   ShoppingCart,
   Zap,
   Tag,
-  ChevronRight,
-  Loader,
+    Loader,
   Instagram,
   Youtube,
   Globe,
-  LayoutDashboard,
-  ExternalLink,
+    ExternalLink,
   Store,
   Share2
 } from 'lucide-react';
 import { affiliateApi } from '../../../services/affiliateApi';
-import WhatsAppInquireButton from '../../../components/WhatsAppInquireButton';
-import { whatsappInquiryUrl } from '../../../utils/whatsapp';
+import ListingActions from '../../../components/shop/ListingActions';
 import SEO from '../../../components/SEO';
 import { toast } from 'sonner';
 
@@ -31,9 +28,6 @@ function ProductCard({ product, influencerId }) {
   // Use the affiliate code for tracking
   const checkoutUrl = `/shop/p/${product.slug}?ref=${product.affiliate_code}`;
   const callToOrder = !!product.call_to_order || product.price == null;
-  const whatsappHref = callToOrder
-    ? whatsappInquiryUrl(product.brand_whatsapp_number, product.name, checkoutUrl)
-    : null;
 
   return (
     <div className="group relative bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden border border-gray-100 flex flex-col">
@@ -75,22 +69,12 @@ function ProductCard({ product, influencerId }) {
           {product.name}
         </h3>
 
-        {whatsappHref ? (
-          <div className="relative z-20 mt-auto pt-4 border-t border-gray-50">
-            <WhatsAppInquireButton href={whatsappHref} className="rounded-xl" />
-          </div>
-        ) : (
-          <div className="flex items-end justify-between mt-auto pt-4 border-t border-gray-50">
-            <div>
-              <p className="text-xl font-black text-gray-900">
-                {callToOrder ? 'Price on request' : formatPrice(product.price)}
-              </p>
-            </div>
-            <span className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-200 group-hover:bg-blue-700 transition-all">
-              {callToOrder ? 'View' : 'Shop'} <ChevronRight className="w-4 h-4" />
-            </span>
-          </div>
-        )}
+        <div className="mt-auto space-y-3 border-t border-gray-50 pt-4">
+          <p className="text-xl font-black text-gray-900">
+            {callToOrder ? 'Price on request' : formatPrice(product.price)}
+          </p>
+          <ListingActions product={product} whatsappNumber={product.brand_whatsapp_number} path={checkoutUrl} />
+        </div>
       </div>
     </div>
   );
@@ -159,7 +143,7 @@ export default function InfluencerStorefront() {
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <SEO
-        title={`${influencer.display_name}'s Curated Shop | Dexter`}
+        title={`${influencer.display_name}'s Curated Shop | Store254`}
         description={`Browse products curated by ${influencer.display_name}. Shop high-quality digital and physical products recommended by your favorite creator.`}
         image={influencer.profile_image_url}
         type="website"
@@ -254,17 +238,6 @@ export default function InfluencerStorefront() {
         )}
       </main>
 
-      {/* ── Sticky Footer CTA ─────────────────────────────────────────────── */}
-      <footer className="bg-white border-t border-gray-100 py-12">
-        <div className="max-w-5xl mx-auto px-4 text-center">
-          <Link to="/" className="inline-flex items-center gap-2 text-blue-600 font-black text-xl mb-4">
-            <LayoutDashboard className="w-6 h-6" /> Dexter
-          </Link>
-          <p className="text-gray-500 text-sm font-medium">
-            Influencer Commerce Platform. &copy; {new Date().getFullYear()} Dexter.
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

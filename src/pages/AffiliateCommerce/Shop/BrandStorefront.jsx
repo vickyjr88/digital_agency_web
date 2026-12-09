@@ -5,7 +5,6 @@ import {
   Package,
   ShoppingCart,
   Zap,
-  ChevronRight,
   ArrowLeft,
   Loader,
   MapPin,
@@ -19,8 +18,7 @@ import {
 } from 'lucide-react';
 import { productsApi } from '../../../services/affiliateApi';
 import SEO from '../../../components/SEO';
-import WhatsAppInquireButton from '../../../components/WhatsAppInquireButton';
-import { whatsappInquiryUrl } from '../../../utils/whatsapp';
+import ListingActions from '../../../components/shop/ListingActions';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -30,9 +28,6 @@ function formatPrice(value) {
 
 function ProductCard({ product, whatsappNumber }) {
   const callToOrder = !!product.call_to_order || product.price == null;
-  const whatsappHref = callToOrder
-    ? whatsappInquiryUrl(whatsappNumber, product.name, `/shop/p/${product.slug}`)
-    : null;
   const hasDiscount =
     !callToOrder &&
     product.compare_at_price &&
@@ -104,34 +99,19 @@ function ProductCard({ product, whatsappNumber }) {
           </p>
         )}
 
-        {whatsappHref ? (
-          <div className="relative z-20 mt-auto pt-3 border-t border-gray-100">
-            <WhatsAppInquireButton href={whatsappHref} />
-          </div>
-        ) : (
-          <div className="flex items-end justify-between mt-auto pt-3 border-t border-gray-100">
-            <div>
-              {callToOrder ? (
-                <p className="text-sm font-medium text-gray-600">Price on request</p>
-              ) : (
-                <>
-                  <p className="text-xl font-bold text-gray-900">
-                    {formatPrice(product.price)}
-                  </p>
-                  {hasDiscount && (
-                    <p className="text-sm text-gray-400 line-through">
-                      {formatPrice(product.compare_at_price)}
-                    </p>
-                  )}
-                </>
+        <div className="mt-auto space-y-3 border-t border-gray-100 pt-3">
+          {callToOrder ? (
+            <p className="text-sm font-medium text-gray-600">Price on request</p>
+          ) : (
+            <div className="flex items-baseline gap-2">
+              <p className="text-xl font-bold text-gray-900">{formatPrice(product.price)}</p>
+              {hasDiscount && (
+                <p className="text-sm text-gray-400 line-through">{formatPrice(product.compare_at_price)}</p>
               )}
             </div>
-            <span className="flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
-              {callToOrder ? 'View' : product.is_digital ? 'Buy now' : 'Order'}{' '}
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </div>
-        )}
+          )}
+          <ListingActions product={product} whatsappNumber={whatsappNumber} path={`/shop/p/${product.slug}`} />
+        </div>
       </div>
     </div>
   );
@@ -219,8 +199,8 @@ export default function BrandStorefront() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEO
-        title={brand ? `${brand.brand_name} — Shop on Dexter` : 'Brand Storefront — Dexter Shop'}
-        description={brand?.business_description || `Browse products from ${brand?.brand_name || 'this brand'} on Dexter Shop.`}
+        title={brand && brand.brand_name !== 'Store254' ? `${brand.brand_name} — Store254` : 'Store254'}
+        description={brand?.business_description || `Browse products from ${brand?.brand_name || 'this brand'} on Store254 Shop.`}
         type="website"
       />
 
@@ -421,26 +401,12 @@ export default function BrandStorefront() {
         {!loading && products.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {products.map(product => (
-              <ProductCard key={product.id} product={product} whatsappNumber={brand?.whatsapp_number} />
+              <ProductCard key={product.id} product={{ ...product, brand_profile_id: brandProfileId, brand_name: brand?.brand_name }} whatsappNumber={brand?.whatsapp_number} />
             ))}
           </div>
         )}
       </main>
 
-      {/* ── Footer ────────────────────────────────────────────────────────── */}
-      <footer className="border-t border-gray-200 mt-16 py-8 text-center text-sm text-gray-400">
-        <p>
-          Powered by{' '}
-          <Link to="/" className="text-blue-600 font-medium hover:underline">
-            Dexter
-          </Link>
-          . Want to sell your products?{' '}
-          <Link to="/signup" className="text-blue-600 font-medium hover:underline">
-            Sign up free
-          </Link>
-          .
-        </p>
-      </footer>
     </div>
   );
 }

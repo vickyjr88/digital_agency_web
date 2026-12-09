@@ -18,6 +18,7 @@ import {
   Eye
 } from 'lucide-react';
 import { ordersApi } from '../../../services/affiliateApi';
+import { askAndSetPrice, canSetPrice, isWhatsApp, needsPrice } from '../../../utils/whatsappOrders';
 
 export default function BrandOrders() {
   const navigate = useNavigate();
@@ -58,10 +59,22 @@ export default function BrandOrders() {
     }
   };
 
+  const handleSetPrice = async (order) => {
+    try {
+      if (await askAndSetPrice(order)) {
+        toast.success('Price saved');
+        loadOrders();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || error.message || 'Failed to save the price');
+    }
+  };
+
   const filteredOrders = orders.filter(order =>
     order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
     order.customer_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     order.customer_email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    order.customer_phone?.includes(searchQuery) ||
     order.product?.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -248,6 +261,11 @@ export default function BrandOrders() {
                             {getStatusIcon(order.status)}
                             {order.status.replace('_', ' ')}
                           </span>
+                          {isWhatsApp(order) && (
+                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              WhatsApp · {order.order_group}
+                            </span>
+                          )}
                         </div>
                         <p className="text-gray-600">
                           {order.product?.name} x {order.quantity}
@@ -259,7 +277,7 @@ export default function BrandOrders() {
                       <div className="text-right">
                         <p className="text-sm text-gray-500">Order Total</p>
                         <p className="text-2xl font-bold text-blue-600">
-                          KES {parseFloat(order.total_amount).toLocaleString()}
+                          {needsPrice(order) ? 'To confirm' : `KES ${parseFloat(order.total_amount).toLocaleString()}`}
                         </p>
                       </div>
                     </div>
@@ -277,13 +295,20 @@ export default function BrandOrders() {
                           <a href={`tel:${order.customer_phone}`} className="text-blue-600 hover:underline">
                             {order.customer_phone}
                           </a>
+                          {isWhatsApp(order) && (
+                            <a href={`https://wa.me/${order.customer_phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="text-green-700 font-medium hover:underline">
+                              Chat
+                            </a>
+                          )}
                         </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Mail className="w-4 h-4 text-gray-400" />
-                          <a href={`mailto:${order.customer_email}`} className="text-blue-600 hover:underline">
-                            {order.customer_email}
-                          </a>
-                        </div>
+                        {order.customer_email && (
+                          <div className="flex items-center gap-2 text-sm">
+                            <Mail className="w-4 h-4 text-gray-400" />
+                            <a href={`mailto:${order.customer_email}`} className="text-blue-600 hover:underline">
+                              {order.customer_email}
+                            </a>
+                          </div>
+                        )}
                       </div>
                       <div className="space-y-2">
                         {order.delivery_address && (
@@ -295,10 +320,10 @@ export default function BrandOrders() {
                             </div>
                           </div>
                         )}
-                        {order.notes && (
+                        {order.customer_notes && (
                           <div className="text-sm">
                             <span className="font-medium text-gray-700">Notes:</span>
-                            <p className="text-gray-900">{order.notes}</p>
+                            <p className="text-gray-900 whitespace-pre-line">{order.customer_notes}</p>
                           </div>
                         )}
                       </div>
@@ -329,6 +354,14 @@ export default function BrandOrders() {
 
                   {/* Actions */}
                   <div className="lg:w-48 flex flex-col gap-2">
+                    {canSetPrice(order) && (
+                      <button
+                        onClick={() => handleSetPrice(order)}
+                        className="px-4 py-2 border border-green-300 text-green-800 rounded-lg hover:bg-green-50 text-sm font-medium"
+                      >
+                        {needsPrice(order) ? 'Set price' : 'Change price'}
+                      </button>
+                    )}
                     {order.status !== 'fulfilled' && order.status !== 'cancelled' && (
                       <>
                         {order.status === 'pending' && (

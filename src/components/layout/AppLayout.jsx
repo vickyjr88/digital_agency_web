@@ -33,6 +33,11 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import PublicNavbar from './PublicNavbar';
 import PublicFooter from './PublicFooter';
+import StoreNavbar from './StoreNavbar';
+import StoreFooter from './StoreFooter';
+import FloatingWhatsApp from '../FloatingWhatsApp';
+import CartButton from '../shop/CartButton';
+import { isShopPage } from '../../config/store';
 
 export default function AppLayout() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -294,14 +299,17 @@ export default function AppLayout() {
     );
   }
 
-  // Public layout with navbar and footer
+  // Public layout with navbar and footer. The shop wears the Store254 brand.
+  const shop = isShopPage(location.pathname);
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <PublicNavbar />
+      {shop ? <StoreNavbar /> : <PublicNavbar />}
       <main className="flex-1 pt-0">
         <Outlet />
       </main>
-      <PublicFooter />
+      {shop ? <StoreFooter /> : <PublicFooter />}
+      <FloatingWhatsApp />
+      {shop && <CartButton floating />}
     </div>
   );
 }

@@ -74,7 +74,11 @@ export default function AdminDashboard({ defaultTab = 'overview', children }) {
     useEffect(() => {
         if (!children) {
             // Only fetch data if the tab requires data loading at this level
-            if (activeTab === 'subscriptions' || activeTab === 'wallet_transactions' || activeTab === 'campaigns' || activeTab === 'bids' || activeTab === 'commerce') return;
+            if (activeTab === 'subscriptions' || activeTab === 'wallet_transactions' || activeTab === 'campaigns' || activeTab === 'bids' || activeTab === 'commerce') {
+                // These tabs load their own data.
+                setLoading(false);
+                return;
+            }
             fetchAdminData();
         }
     }, [activeTab, children]);

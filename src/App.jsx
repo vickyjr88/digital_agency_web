@@ -5,6 +5,9 @@ import { FeatureFlagProvider } from './context/FeatureFlagContext';
 import { PostHogProvider } from './context/PostHogContext';
 import { Toaster } from 'sonner';
 import AppLayout from './components/layout/AppLayout';
+import CartDrawer from './components/shop/CartDrawer';
+import { CartProvider } from './context/CartContext';
+import { isShopHost } from './config/store';
 
 // Pages
 import Dashboard from './pages/dashboard/Dashboard';
@@ -129,9 +132,6 @@ function PageContainer({ children }) {
   );
 }
 
-// shop.vitaldigitalmedia.net opens on the shop; other hosts keep the landing page.
-const isShopHost = window.location.hostname.startsWith('shop.');
-
 function App() {
   return (
     <AuthProvider>
@@ -139,6 +139,8 @@ function App() {
         <Toaster richColors position="top-right" />
         <Router>
           <PostHogProvider>
+            <CartProvider>
+            <CartDrawer />
             <Routes>
               {/* Auth routes - no layout */}
               <Route path="/login" element={<Login />} />
@@ -667,6 +669,7 @@ function App() {
                 } />
               </Route>
             </Routes>
+            </CartProvider>
           </PostHogProvider>
         </Router>
       </FeatureFlagProvider>

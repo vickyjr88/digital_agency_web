@@ -7,19 +7,18 @@ import {
   ShoppingCart,
   Zap,
   Tag,
-  ChevronRight,
-  LayoutDashboard,
   Loader,
   SlidersHorizontal,
   X,
   Store,
   MapPin,
   ArrowRight,
+  MessageCircle,
 } from 'lucide-react';
 import { productsApi, brandProfileApi, systemCategoriesApi } from '../../../services/affiliateApi';
 import SEO from '../../../components/SEO';
-import WhatsAppInquireButton from '../../../components/WhatsAppInquireButton';
-import { whatsappInquiryUrl } from '../../../utils/whatsapp';
+import { whatsappMessageUrl } from '../../../utils/whatsapp';
+import ListingActions from '../../../components/shop/ListingActions';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -29,9 +28,6 @@ function formatPrice(value) {
 
 function ProductCard({ product }) {
   const callToOrder = !!product.call_to_order || product.price == null;
-  const whatsappHref = callToOrder
-    ? whatsappInquiryUrl(product.brand_whatsapp_number, product.name, `/shop/p/${product.slug}`)
-    : null;
   const hasDiscount =
     !callToOrder &&
     product.compare_at_price &&
@@ -116,45 +112,29 @@ function ProductCard({ product }) {
           </p>
         )}
 
-        {whatsappHref ? (
-          <div className="relative z-20 mt-auto pt-3 border-t border-gray-100">
-            <WhatsAppInquireButton href={whatsappHref} />
-          </div>
-        ) : (
-          <div className="flex items-end justify-between mt-auto pt-3 border-t border-gray-100">
-            <div>
-              {callToOrder ? (
-                <p className="text-sm font-medium text-gray-600">Price on request</p>
-              ) : (
-                <>
-                  <p className="text-xl font-bold text-gray-900">
-                    {formatPrice(product.price)}
-                  </p>
-                  {hasDiscount && (
-                    <p className="text-sm text-gray-400 line-through">
-                      {formatPrice(product.compare_at_price)}
-                    </p>
-                  )}
-                </>
+        <div className="mt-auto space-y-3 border-t border-gray-100 pt-3">
+          {callToOrder ? (
+            <p className="text-sm font-medium text-gray-600">Price on request</p>
+          ) : (
+            <div className="flex items-baseline gap-2">
+              <p className="text-xl font-bold text-gray-900">{formatPrice(product.price)}</p>
+              {hasDiscount && (
+                <p className="text-sm text-gray-400 line-through">{formatPrice(product.compare_at_price)}</p>
               )}
             </div>
-            <span className="flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
-              {callToOrder ? 'View' : product.is_digital ? 'Buy now' : 'Order'}{' '}
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </div>
-        )}
+          )}
+          <ListingActions product={product} whatsappNumber={product.brand_whatsapp_number} path={`/shop/p/${product.slug}`} />
+        </div>
       </div>
     </div>
   );
 }
 
 function StorefrontCard({ store }) {
+  const whatsappHref = whatsappMessageUrl(store.whatsapp_number, `Hi ${store.brand_name}, I'm browsing your store. ${window.location.origin}/shop/store/${store.id}`);
   return (
-    <Link
-      to={`/shop/store/${store.id}`}
-      className="group relative bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-5 flex flex-col gap-3"
-    >
+    <div className="group relative bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-5 flex flex-col gap-3">
+      <Link to={`/shop/store/${store.id}`} className="absolute inset-0 z-10" aria-label={store.brand_name} />
       <div className="flex items-start gap-3">
         {/* Avatar */}
         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-lg font-bold shrink-0 group-hover:scale-105 transition-transform">
@@ -187,7 +167,13 @@ function StorefrontCard({ store }) {
           {store.product_count} product{store.product_count !== 1 ? 's' : ''}
         </span>
       </div>
-    </Link>
+
+      {whatsappHref && (
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="relative z-20 flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-white hover:bg-[#20bd5a]">
+          <MessageCircle className="w-4 h-4" /> WhatsApp store
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -296,20 +282,15 @@ export default function PublicShop() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEO
-        title="Dexter Shop - Buy Digital & Physical Products Online in Kenya"
-        description="Browse and buy high-quality digital and physical products on Dexter Shop. Instant digital downloads, secure payments, and fast shipping across Kenya. Discover trending products today!"
-        keywords="online shopping Kenya, digital products, e-commerce, buy online, instant downloads, secure payments, Dexter marketplace"
+        title="Store254 - Shop online in Kenya, order on WhatsApp"
+        description="Computers, phones and more from Store254. Order on WhatsApp and we confirm price and delivery in the chat."
+        keywords="online shopping Kenya, digital products, e-commerce, buy online, instant downloads, secure payments, Store254"
         type="website"
         image="/og-images/shop.png"
       />
       {/* ── Topbar ──────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold text-blue-600 shrink-0">
-            <LayoutDashboard className="w-5 h-5" />
-            <span className="hidden sm:inline">Dexter</span>
-          </Link>
-
           {/* Search bar */}
           <div className="relative flex-1 max-w-xl">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -529,20 +510,6 @@ export default function PublicShop() {
         )}
       </main>
 
-      {/* ── Footer ──────────────────────────────────────────────────────────── */}
-      <footer className="border-t border-gray-200 mt-16 py-8 text-center text-sm text-gray-400">
-        <p>
-          Powered by{' '}
-          <Link to="/" className="text-blue-600 font-medium hover:underline">
-            Dexter
-          </Link>
-          . Want to sell your products?{' '}
-          <Link to="/signup" className="text-blue-600 font-medium hover:underline">
-            Sign up free
-          </Link>
-          .
-        </p>
-      </footer>
     </div>
   );
 }

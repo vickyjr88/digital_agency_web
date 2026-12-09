@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import PropTypes from 'prop-types';
+import { isShopPage, STORE_NAME } from '../../config/store';
 
 /**
  * SEO Component for managing meta tags for social media sharing
@@ -11,17 +12,22 @@ export default function SEO({
   image = null,
   url = null,
   type = 'website',
-  imageAlt = 'Dexter Platform',
-  siteName = 'Dexter',
+  imageAlt = null,
+  siteName = null,
   twitterCard = 'summary_large_image',
   twitterHandle = '@infinitydigy',
   keywords = 'influencer marketing, brand collaboration, content marketing, AI marketing, social media marketing',
-  author = 'Dexter',
+  author = null,
   publishedTime = null,
   modifiedTime = null,
   article = null,
   product = null,
 }) {
+  const brand = typeof window !== 'undefined' && isShopPage(window.location.pathname) ? STORE_NAME : 'Dexter';
+  siteName = siteName || brand;
+  author = author || brand;
+  imageAlt = imageAlt || brand;
+
   // Get current URL if not provided
   const currentUrl = url || (typeof window !== 'undefined' ? window.location.href : '');
 

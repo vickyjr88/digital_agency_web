@@ -8,10 +8,12 @@ export function whatsappDigits(number) {
   return digits;
 }
 
-export function whatsappInquiryUrl(number, productName, productPath) {
+export function whatsappMessageUrl(number, message) {
   const digits = whatsappDigits(number);
-  if (!digits) return null;
+  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
+}
+
+export function whatsappInquiryUrl(number, productName, productPath) {
   const link = productPath ? ` ${window.location.origin}${productPath}` : '';
-  const message = `Hi, I'm interested in "${productName}". What is the price and is it available?${link}`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return whatsappMessageUrl(number, `Hi, I'm interested in "${productName}". What is the price and is it available?${link}`);
 }

@@ -197,6 +197,12 @@ export const ordersApi = {
   // Place order (no payment)
   placeOrder: (data) => api.post('/orders/place', data),
 
+  // Cart checkout: saves the order and returns the WhatsApp link(s)
+  whatsappCheckout: (data) => api.post('/orders/whatsapp', data),
+
+  // Store records the price agreed in the chat
+  setPrice: (id, unitPrice) => api.put(`/orders/${id}/price`, { unit_price: unitPrice }),
+
   // Initialize payment for order
   initializePayment: (data) => api.post('/orders/initialize-payment', data),
 

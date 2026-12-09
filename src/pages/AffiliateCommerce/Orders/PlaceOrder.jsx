@@ -23,7 +23,8 @@ import {
 import { productsApi, ordersApi, affiliateApi, brandProfileApi, digitalProductsApi } from '../../../services/affiliateApi';
 import { useAuth } from '../../../context/AuthContext';
 import SEO from '../../../components/SEO';
-import { whatsappInquiryUrl } from '../../../utils/whatsapp';
+import { whatsappInquiryUrl, whatsappMessageUrl } from '../../../utils/whatsapp';
+import { cartItemFrom, useCart } from '../../../context/CartContext';
 import { trackEvent } from '../../../lib/posthog';
 
 export default function PlaceOrder() {
@@ -31,6 +32,7 @@ export default function PlaceOrder() {
   const [searchParams] = useSearchParams();
   const affiliateCode = searchParams.get('ref');
   const { user, isAuthenticated } = useAuth();
+  const cart = useCart();
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -75,7 +77,7 @@ export default function PlaceOrder() {
       setLoading(true);
       const response = await productsApi.getBySlug(slug);
       setProduct(response.data);
-      if ((response.data?.call_to_order || response.data?.price == null) && response.data?.brand_profile_id) {
+      if (response.data?.brand_profile_id) {
         try {
           const contact = await brandProfileApi.getContactInfo(response.data.brand_profile_id);
           setBrandContact(contact.data);
@@ -204,25 +206,40 @@ export default function PlaceOrder() {
     product.name,
     `/shop/p/${product.slug}${affiliateCode ? `?ref=${affiliateCode}` : ''}`
   );
+  const cartItem = cartItemFrom(product, {
+    brand_name: product.brand_name || null,
+    affiliate_code: affiliateCode,
+    variant_id: selectedVariant?.id || null,
+    thumbnail: product.thumbnail || product.images?.[0] || null,
+    ...(selectedVariant?.price ? { price: parseFloat(selectedVariant.price) } : {}),
+  });
+  const addToCart = () => {
+    cart.add(cartItem, quantity);
+    toast.success('Added to cart', { description: product.name });
+  };
+  const orderOnWhatsApp = () => {
+    if (!cart.has(cartItem)) cart.add(cartItem, quantity);
+    cart.open();
+  };
   const telHref = storePhone ? `tel:${storePhone.replace(/\s/g, '')}` : null;
 
   // ── Order form ───────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <SEO
-        title={`${product.name} - Buy on Dexter Shop`}
+        title={`${product.name} - Buy on Store254`}
         description={product.description || (callToOrder
           ? `${product.name}. Price on request. Inquire on WhatsApp for the price.`
-          : `Buy ${product.name} on Dexter Shop. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`)}
+          : `Buy ${product.name} on Store254. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`)}
         image={product.images && product.images.length > 0 ? product.images[0] : (product.thumbnail || null)}
         imageAlt={product.name}
         type="product"
-        keywords={`${product.category || 'product'}, ${product.name}, ${product.is_digital ? 'digital download' : 'buy online'}, Dexter shop, Kenya e-commerce`}
+        keywords={`${product.category || 'product'}, ${product.name}, ${product.is_digital ? 'digital download' : 'buy online'}, Store254, Kenya e-commerce`}
         product={callToOrder ? undefined : {
           price: product.price,
           currency: 'KES',
           availability: product.status === 'active' ? 'in stock' : 'out of stock',
-          brand: 'Dexter Shop',
+          brand: 'Store254',
           condition: 'new',
         }}
       />
@@ -349,6 +366,14 @@ export default function PlaceOrder() {
                       Inquire on WhatsApp
                     </a>
                   )}
+                  <button
+                    type="button"
+                    onClick={addToCart}
+                    className="w-full px-6 py-3 border border-gray-300 text-gray-800 rounded-lg hover:border-blue-500 hover:text-blue-600 flex items-center justify-center gap-2 font-semibold"
+                  >
+                    <ShoppingCart className="w-5 h-5" />
+                    Add to cart
+                  </button>
                   {telHref && (
                     <a
                       href={telHref}
@@ -369,6 +394,39 @@ export default function PlaceOrder() {
               <ShoppingCart className="w-6 h-6 text-blue-600" />
               {product.is_digital ? 'Get Instant Access' : 'Place Your Order'}
             </h2>
+
+            {!product.is_digital && storePhone && (
+              <div className="mb-6 space-y-3 border-b pb-6">
+                <button
+                  type="button"
+                  onClick={orderOnWhatsApp}
+                  className="w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                  Order on WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={addToCart}
+                  className="w-full px-6 py-3 border border-gray-300 text-gray-800 rounded-lg hover:border-blue-500 hover:text-blue-600 flex items-center justify-center gap-2 font-semibold"
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  Add to cart
+                </button>
+                <p className="text-center text-xs text-gray-400">or fill in the form below</p>
+              </div>
+            )}
+            {product.is_digital && storePhone && (
+              <a
+                href={whatsappMessageUrl(storePhone, `Hi, I have a question about "${product.name}". ${window.location.href}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mb-6 w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Ask on WhatsApp
+              </a>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Quantity (hide for digital – usually 1 licence) */}

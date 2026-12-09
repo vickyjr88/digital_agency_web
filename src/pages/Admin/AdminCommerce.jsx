@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { adminCommerceApi, productsApi } from '../../services/affiliateApi';
+import { askAndSetPrice, canSetPrice, isWhatsApp, needsPrice } from '../../utils/whatsappOrders';
 import {
     ShoppingCart, Package, Search, Download, RefreshCw, ChevronLeft, ChevronRight,
     ExternalLink, FileText, Filter, Eye
@@ -21,7 +22,8 @@ const STATUS_COLORS = {
     out_of_stock: 'bg-orange-100 text-orange-700',
 };
 
-const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'fulfilled', 'shipped', 'delivered', 'cancelled', 'refunded'];
+// The statuses the API accepts.
+const ORDER_STATUSES = ['pending', 'contacted', 'in_progress', 'fulfilled', 'cancelled'];
 const PRODUCT_STATUSES = ['active', 'draft', 'archived', 'out_of_stock'];
 
 export default function AdminCommerce() {
@@ -89,6 +91,17 @@ export default function AdminCommerce() {
             fetchOrders(orderMeta.page);
         } catch (err) {
             toast.error(err?.response?.data?.detail || 'Failed to update status');
+        }
+    };
+
+    const handleSetPrice = async (order) => {
+        try {
+            if (await askAndSetPrice(order)) {
+                toast.success('Price saved');
+                fetchOrders(orderMeta.page);
+            }
+        } catch (err) {
+            toast.error(err?.response?.data?.detail || err.message || 'Failed to save the price');
         }
     };
 
@@ -188,6 +201,7 @@ export default function AdminCommerce() {
                 <OrdersTable
                     orders={orders}
                     onStatusChange={handleStatusChange}
+                    onSetPrice={handleSetPrice}
                     onDownload={handleDownloadFromOrder}
                 />
             ) : (
@@ -239,7 +253,7 @@ export default function AdminCommerce() {
     );
 }
 
-function OrdersTable({ orders, onStatusChange, onDownload }) {
+function OrdersTable({ orders, onStatusChange, onSetPrice, onDownload }) {
     if (orders.length === 0) {
         return (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
@@ -269,13 +283,16 @@ function OrdersTable({ orders, onStatusChange, onDownload }) {
                             <tr key={order.id} className="hover:bg-gray-50/50 transition-colors">
                                 <td className="p-4">
                                     <div className="font-mono text-xs font-medium text-indigo-600">{order.order_number}</div>
+                                    {isWhatsApp(order) && (
+                                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-green-100 text-green-800">WhatsApp</span>
+                                    )}
                                     {order.affiliate_code && (
                                         <div className="text-[10px] text-gray-400 mt-0.5">via {order.affiliate_code}</div>
                                     )}
                                 </td>
                                 <td className="p-4">
                                     <div className="text-sm font-medium text-gray-900">{order.customer_name || '—'}</div>
-                                    <div className="text-xs text-gray-500">{order.customer_email}</div>
+                                    <div className="text-xs text-gray-500">{order.customer_email || order.customer_phone}</div>
                                 </td>
                                 <td className="p-4">
                                     <div className="text-sm text-gray-900 max-w-[180px] truncate">{order.product_name}</div>
@@ -290,8 +307,13 @@ function OrdersTable({ orders, onStatusChange, onDownload }) {
                                 </td>
                                 <td className="p-4">
                                     <div className="text-sm font-semibold text-gray-900">
-                                        {order.currency} {order.total_amount.toLocaleString()}
+                                        {needsPrice(order) ? 'To confirm' : `${order.currency} ${order.total_amount.toLocaleString()}`}
                                     </div>
+                                    {canSetPrice(order) && (
+                                        <button onClick={() => onSetPrice(order)} className="text-[11px] font-medium text-green-700 hover:underline">
+                                            {needsPrice(order) ? 'Set price' : 'Change price'}
+                                        </button>
+                                    )}
                                     {order.commission_amount > 0 && (
                                         <div className="text-[10px] text-gray-400">
                                             Commission: {order.currency} {order.commission_amount.toLocaleString()}
@@ -305,7 +327,7 @@ function OrdersTable({ orders, onStatusChange, onDownload }) {
                                         className={`px-2 py-1 rounded-full text-xs font-medium border-0 cursor-pointer ${STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-600'}`}
                                     >
                                         {ORDER_STATUSES.map(s => (
-                                            <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+                                            <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ')}</option>
                                         ))}
                                     </select>
                                 </td>
