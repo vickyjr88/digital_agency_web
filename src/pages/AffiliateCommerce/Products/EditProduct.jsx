@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -34,38 +34,22 @@ function uploadProblem(error) {
   return `the server answered ${error.response.status}`;
 }
 
-/**
- * Extract the MinIO object key from a presigned URL.
- * URL format: http(s)://{host}/{bucket}/{object_key}?X-Amz-...
- * We want everything between /{bucket}/ and the query string.
- */
-function extractObjectKey(url) {
-  try {
-    const parsed = new URL(url);
-    // pathname = "/{bucket}/{object_key...}"
-    const parts = parsed.pathname.split('/');
-    // parts[0] = "", parts[1] = bucket, parts[2..] = object key segments
-    if (parts.length < 3) return null;
-    return parts.slice(2).join('/');
-  } catch {
-    return null;
-  }
-}
-
 export default function EditProduct() {
   const { id } = useParams();
   const navigate = useNavigate();
+  // The admin's Commerce page asks to be returned to; a brand owner goes back to their own list.
+  const backTo = useLocation().state?.from || '/affiliate/products';
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState(null);
 
   // ── Image state ───────────────────────────────────────────────────────────
-  // Existing images already stored in MinIO: { url, object_key }
+  // Pictures the product already has: { url }
   const [existingImages, setExistingImages] = useState([]);
   // New images picked but not yet uploaded: { id, file, preview }
   const [pendingImages, setPendingImages] = useState([]);
   const [imageDragOver, setImageDragOver] = useState(false);
-  const [deletingKey, setDeletingKey] = useState(null); // object_key currently being deleted
+  const [deletingKey, setDeletingKey] = useState(null); // address of the picture being removed
   const [uploadingImages, setUploadingImages] = useState(false);
   const imageInputRef = useRef(null);
 
@@ -131,14 +115,8 @@ export default function EditProduct() {
         status: product.status || 'active',
       });
 
-      // Images are stored as presigned URLs; extract the object_key from the URL path.
-      // URL pattern: {endpoint}/{bucket}/{object_key}?X-Amz-...
-      // object_key pattern: product-images/{product_id}/...
       if (product.images && product.images.length > 0) {
-        setExistingImages(product.images.map(url => ({
-          url,
-          object_key: extractObjectKey(url),
-        })));
+        setExistingImages(product.images.map(url => ({ url })));
       }
 
       // Populate existing digital file info
@@ -152,7 +130,7 @@ export default function EditProduct() {
     } catch (error) {
       toast.error('Failed to load product');
       console.error(error);
-      navigate('/affiliate/products');
+      navigate(backTo);
     } finally {
       setLoading(false);
     }
@@ -248,16 +226,11 @@ export default function EditProduct() {
     });
   };
 
-  const handleDeleteExisting = async (objectKey, url) => {
-    if (!objectKey) {
-      // No object_key — just remove from display list (legacy URL)
-      setExistingImages(prev => prev.filter(img => img.url !== url));
-      return;
-    }
-    setDeletingKey(objectKey);
+  const handleDeleteExisting = async (url) => {
+    setDeletingKey(url);
     try {
-      await productsApi.deleteImage(id, objectKey);
-      setExistingImages(prev => prev.filter(img => img.object_key !== objectKey));
+      await productsApi.deleteImage(id, url);
+      setExistingImages(prev => prev.filter(img => img.url !== url));
       toast.success('Image removed.');
     } catch (err) {
       toast.error('Failed to remove image.');
@@ -385,7 +358,7 @@ export default function EditProduct() {
       }
 
       toast.success('Product updated successfully!');
-      navigate('/affiliate/products');
+      navigate(backTo);
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to update product');
       console.error(error);
@@ -401,7 +374,7 @@ export default function EditProduct() {
     try {
       await productsApi.delete(id);
       toast.success('Product deleted successfully');
-      navigate('/affiliate/products');
+      navigate(backTo);
     } catch (error) {
       toast.error('Failed to delete product');
     }
@@ -430,7 +403,7 @@ export default function EditProduct() {
         {/* Header */}
         <div className="mb-8">
           <button
-            onClick={() => navigate('/affiliate/products')}
+            onClick={() => navigate(backTo)}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -500,6 +473,10 @@ export default function EditProduct() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">Select a category</option>
+                    {/* Imported products can carry a category the list doesn't offer; keep it. */}
+                    {formData.category && !categories.some((cat) => cat.name === formData.category) && (
+                      <option value={formData.category}>{formData.category}</option>
+                    )}
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.name}>
                         {cat.name}
@@ -793,7 +770,7 @@ export default function EditProduct() {
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
                   {existingImages.map((img, idx) => (
                     <div
-                      key={img.object_key || img.url}
+                      key={img.url}
                       className="relative group rounded-lg overflow-hidden border border-gray-200 aspect-square bg-gray-100"
                     >
                       <img
@@ -811,12 +788,12 @@ export default function EditProduct() {
                       {/* Delete button */}
                       <button
                         type="button"
-                        disabled={deletingKey === img.object_key}
-                        onClick={() => handleDeleteExisting(img.object_key, img.url)}
+                        disabled={deletingKey === img.url}
+                        onClick={() => handleDeleteExisting(img.url)}
                         className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-60"
                         title="Remove image"
                       >
-                        {deletingKey === img.object_key
+                        {deletingKey === img.url
                           ? <Loader className="w-3 h-3 animate-spin" />
                           : <X className="w-3 h-3" />
                         }
@@ -1085,7 +1062,7 @@ export default function EditProduct() {
           <div className="flex justify-end gap-4 bg-white rounded-lg shadow-sm p-6">
             <button
               type="button"
-              onClick={() => navigate('/affiliate/products')}
+              onClick={() => navigate(backTo)}
               className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel

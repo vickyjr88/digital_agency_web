@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { adminCommerceApi, productsApi } from '../../services/affiliateApi';
 import { askAndSetPrice, canSetPrice, isWhatsApp, needsPrice } from '../../utils/whatsappOrders';
 import {
     ShoppingCart, Package, Search, Download, RefreshCw, ChevronLeft, ChevronRight,
-    ExternalLink, FileText, Filter, Eye
+    ExternalLink, FileText, Filter, Eye, Pencil
 } from 'lucide-react';
 
 const STATUS_COLORS = {
@@ -27,15 +28,18 @@ const ORDER_STATUSES = ['pending', 'contacted', 'in_progress', 'fulfilled', 'can
 const PRODUCT_STATUSES = ['active', 'draft', 'archived', 'out_of_stock'];
 
 export default function AdminCommerce() {
-    const [tab, setTab] = useState('orders'); // orders | products
+    // Tab and filters live in the address, so coming back from editing a product lands on the same list.
+    const [params, setParams] = useSearchParams();
+    const [tab, setTab] = useState(params.get('tab') === 'products' ? 'products' : 'orders');
     const [loading, setLoading] = useState(true);
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
     const [orderMeta, setOrderMeta] = useState({ total: 0, page: 1, pages: 1 });
     const [productMeta, setProductMeta] = useState({ total: 0, page: 1, pages: 1 });
-    const [search, setSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all');
-    const [page, setPage] = useState(1);
+    const [search, setSearch] = useState(params.get('q') || '');
+    const [statusFilter, setStatusFilter] = useState(params.get('status') || 'all');
+    const [typeFilter, setTypeFilter] = useState(params.get('type') || 'all'); // all | physical | digital
+    const [page, setPage] = useState(Number(params.get('page')) || 1);
 
     const fetchOrders = useCallback(async (p = 1) => {
         setLoading(true);
@@ -63,6 +67,7 @@ export default function AdminCommerce() {
                 limit: 30,
                 status_filter: statusFilter !== 'all' ? statusFilter : undefined,
                 search: search || undefined,
+                is_digital: typeFilter === 'all' ? undefined : typeFilter === 'digital',
             });
             setProducts(res.data.products);
             setProductMeta({ total: res.data.total, page: res.data.page, pages: res.data.pages });
@@ -71,18 +76,31 @@ export default function AdminCommerce() {
         } finally {
             setLoading(false);
         }
-    }, [statusFilter, search]);
+    }, [statusFilter, search, typeFilter]);
 
-    useEffect(() => {
+    const switchTab = (next) => {
+        if (next === tab) return;
+        setTab(next);
         setPage(1);
         setStatusFilter('all');
+        setTypeFilter('all');
         setSearch('');
-    }, [tab]);
+    };
+
+    useEffect(() => {
+        const next = {};
+        if (tab === 'products') next.tab = tab;
+        if (search) next.q = search;
+        if (statusFilter !== 'all') next.status = statusFilter;
+        if (typeFilter !== 'all') next.type = typeFilter;
+        if (page > 1) next.page = String(page);
+        setParams(next, { replace: true });
+    }, [tab, search, statusFilter, typeFilter, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (tab === 'orders') fetchOrders(page);
         else fetchProducts(page);
-    }, [tab, page, statusFilter, search, fetchOrders, fetchProducts]);
+    }, [tab, page, statusFilter, search, typeFilter, fetchOrders, fetchProducts]);
 
     const handleStatusChange = async (orderId, newStatus) => {
         try {
@@ -133,7 +151,7 @@ export default function AdminCommerce() {
             {/* Tab Switcher */}
             <div className="flex gap-2 mb-6">
                 <button
-                    onClick={() => setTab('orders')}
+                    onClick={() => switchTab('orders')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'orders'
                             ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
                             : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
@@ -142,7 +160,7 @@ export default function AdminCommerce() {
                     <ShoppingCart size={16} /> Orders
                 </button>
                 <button
-                    onClick={() => setTab('products')}
+                    onClick={() => switchTab('products')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'products'
                             ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
                             : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
@@ -177,6 +195,18 @@ export default function AdminCommerce() {
                         ))}
                     </select>
                 </div>
+                {tab === 'products' && (
+                    <select
+                        aria-label="Product type"
+                        value={typeFilter}
+                        onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
+                        className="px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white cursor-pointer"
+                    >
+                        <option value="all">All types</option>
+                        <option value="physical">Physical</option>
+                        <option value="digital">Digital</option>
+                    </select>
+                )}
                 <button
                     onClick={() => tab === 'orders' ? fetchOrders(page) : fetchProducts(page)}
                     className="p-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors text-gray-500"
@@ -362,6 +392,8 @@ function OrdersTable({ orders, onStatusChange, onSetPrice, onDownload }) {
 }
 
 function ProductsTable({ products, onDownload }) {
+    const location = useLocation();
+
     if (products.length === 0) {
         return (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
@@ -447,6 +479,15 @@ function ProductsTable({ products, onDownload }) {
                                 </td>
                                 <td className="p-4">
                                     <div className="flex gap-1">
+                                        <Link
+                                            to={`/affiliate/products/edit/${product.id}`}
+                                            state={{ from: `${location.pathname}${location.search}` }}
+                                            className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition-colors"
+                                            title="Edit product"
+                                            aria-label={`Edit ${product.name}`}
+                                        >
+                                            <Pencil size={15} />
+                                        </Link>
                                         {product.is_digital && product.has_digital_file && (
                                             <button
                                                 onClick={() => onDownload(product.id)}
