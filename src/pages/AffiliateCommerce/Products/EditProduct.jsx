@@ -24,6 +24,16 @@ const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
 const MAX_IMAGE_COUNT = 10;
 
+/** Why an upload failed, in words. A refusal by the web server in front of the API reaches the browser with no details. */
+function uploadProblem(error) {
+  const detail = error.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (!error.response || error.response.status === 413) {
+    return 'the server refused it, usually because the file is too large';
+  }
+  return `the server answered ${error.response.status}`;
+}
+
 /**
  * Extract the MinIO object key from a presigned URL.
  * URL format: http(s)://{host}/{bucket}/{object_key}?X-Amz-...
@@ -334,23 +344,23 @@ export default function EditProduct() {
 
       await productsApi.update(id, productData);
 
+      const problems = [];
+
       // Upload any newly picked images
       if (pendingImages.length > 0) {
         setUploadingImages(true);
-        let anyFailed = false;
         for (const entry of pendingImages) {
           if (!entry.file) continue;
           try {
             await productsApi.uploadImage(id, entry.file);
+            // Dropped as it goes up, so that saving again does not upload it twice.
+            removePendingImage(entry.id);
           } catch (imgErr) {
-            anyFailed = true;
+            problems.push(`Image "${entry.file.name}" did not upload: ${uploadProblem(imgErr)}.`);
             console.error('Image upload error:', imgErr);
           }
         }
         setUploadingImages(false);
-        if (anyFailed) {
-          toast.warning('Product saved but some images failed to upload.');
-        }
       }
 
       // Upload new digital file if one was picked
@@ -358,12 +368,20 @@ export default function EditProduct() {
         setUploadingFile(true);
         try {
           await productsApi.uploadFile(id, newDigitalFile);
+          setNewDigitalFile(null);
         } catch (fileErr) {
-          toast.warning('Product saved but digital file upload failed.');
+          problems.push(`The file did not upload: ${uploadProblem(fileErr)}.`);
           console.error('Digital file upload error:', fileErr);
         } finally {
           setUploadingFile(false);
         }
+      }
+
+      // Stay on the page when something is missing, showing what is stored now.
+      if (problems.length > 0) {
+        toast.error(`Details saved, but not everything. ${problems.join(' ')}`, { duration: 15000 });
+        await loadProduct();
+        return;
       }
 
       toast.success('Product updated successfully!');
