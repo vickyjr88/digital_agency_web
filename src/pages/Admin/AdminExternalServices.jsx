@@ -118,15 +118,8 @@ export default function AdminExternalServices() {
                                         <td className="p-4">
                                             <div className="flex items-center gap-2">
                                                 <code className="bg-gray-100 px-2 py-1 rounded text-xs text-gray-600 font-mono">
-                                                    {service.api_key.substring(0, 10)}...{service.api_key.substring(service.api_key.length - 4)}
+                                                    {service.key_hint}
                                                 </code>
-                                                <button
-                                                    onClick={() => copyToClipboard(service.api_key)}
-                                                    className="p-1 text-gray-400 hover:text-indigo-600 transition-colors"
-                                                    title="Copy full key"
-                                                >
-                                                    <Copy size={14} />
-                                                </button>
                                             </div>
                                         </td>
                                         <td className="p-4">

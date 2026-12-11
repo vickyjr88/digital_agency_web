@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../../context/AuthContext';
 import { toast } from 'sonner';
 import {
     Download,
@@ -15,10 +17,16 @@ import {
 import { digitalProductsApi } from '../../../services/affiliateApi';
 
 export default function DigitalLibrary() {
+    // Purchases are shown only to the signed-in owner of the email address.
+    const { user, isAuthenticated } = useAuth();
     const [email, setEmail] = useState('');
     const [purchases, setPurchases] = useState([]);
     const [loading, setLoading] = useState(false);
     const [searched, setSearched] = useState(false);
+
+    useEffect(() => {
+        if (user?.email) setEmail(user.email);
+    }, [user?.email]);
 
     const handleLookup = async (e) => {
         e.preventDefault();
@@ -76,37 +84,50 @@ export default function DigitalLibrary() {
                     </div>
                     <h1 className="text-3xl font-bold text-gray-900 mb-2">Your Digital Library</h1>
                     <p className="text-gray-600">
-                        Enter your email to access your digital product downloads.
+                        {isAuthenticated
+                            ? 'The downloads bought with your email address.'
+                            : 'Sign in with the email address you bought with to see your downloads.'}
                     </p>
                 </div>
 
-                {/* Email Lookup Form */}
-                <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
-                    <form onSubmit={handleLookup} className="flex gap-3">
-                        <div className="flex-1 relative">
-                            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                            <input
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="Enter your purchase email..."
-                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2 font-medium"
+                {!isAuthenticated ? (
+                    <div className="bg-white rounded-lg shadow-sm p-6 mb-8 text-center">
+                        <Link
+                            to="/login"
+                            className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
                         >
-                            {loading ? (
-                                <Loader className="w-5 h-5 animate-spin" />
-                            ) : (
-                                <Search className="w-5 h-5" />
-                            )}
-                            Look Up
-                        </button>
-                    </form>
-                </div>
+                            Sign in
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+                        <form onSubmit={handleLookup} className="flex gap-3">
+                            <div className="flex-1 relative">
+                                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    readOnly={user?.role !== 'admin'}
+                                    placeholder="Enter your purchase email..."
+                                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2 font-medium"
+                            >
+                                {loading ? (
+                                    <Loader className="w-5 h-5 animate-spin" />
+                                ) : (
+                                    <Search className="w-5 h-5" />
+                                )}
+                                Look Up
+                            </button>
+                        </form>
+                    </div>
+                )}
 
                 {/* Purchases List */}
                 {searched && (

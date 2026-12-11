@@ -117,7 +117,8 @@ function AdminRoute({ children }) {
       <p>Verifying Admin...</p>
     </div>
   );
-  if (!isAuthenticated || (user?.role?.toLowerCase() !== 'admin' && user?.user_type?.toLowerCase() !== 'admin')) {
+  // The role decides this; the account type is chosen by the user.
+  if (!isAuthenticated || user?.role?.toLowerCase() !== 'admin') {
     return <Navigate to="/dashboard" />;
   }
   return children;

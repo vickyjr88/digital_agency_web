@@ -122,7 +122,7 @@ export default function AppLayout() {
     }
 
     // Add Admin section for admins
-    if (user?.user_type?.toLowerCase() === 'admin' || user?.role?.toLowerCase() === 'admin') {
+    if (user?.role?.toLowerCase() === 'admin') {
       items.push(
         { type: 'divider', label: 'Admin' },
         { path: '/admin', icon: Shield, label: 'Admin Panel' },
