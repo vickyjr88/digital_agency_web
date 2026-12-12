@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, AlertCircle, Loader, Filter, ArrowUp, ArrowDown, X } from 'lucide-react';
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
+import { ROLE_LABELS } from '../../config/adminNav';
 import { api } from '../../services/api';
 
 export default function AdminUsersList() {
@@ -260,9 +261,9 @@ export default function AdminUsersList() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${user.role?.toLowerCase() === 'admin' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${user.role && user.role !== 'user' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
                           }`}>
-                          {user.role || 'user'}
+                          {user.role && user.role !== 'user' ? ROLE_LABELS[user.role] : 'User'}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600 capitalize">{user.subscription_tier || 'free'}</td>

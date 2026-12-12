@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { systemCategoriesApi } from '../../services/affiliateApi';
-import { Loader, Trash2, Plus, ArrowLeft, Tag } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Loader, Trash2, Plus, Tag } from 'lucide-react';
 
 export default function AdminCategories() {
-  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('ALL'); // 'ALL', 'product', 'brand'
@@ -69,21 +67,13 @@ export default function AdminCategories() {
   const filteredCategories = categories.filter(c => filterType === 'ALL' || c.type === filterType);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Optional: Add AdminSidebar component if available */}
-      
-      <div className="flex-1 p-8">
+    <div>
+      <div>
         <div className="max-w-4xl mx-auto">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div>
-              <button
-                onClick={() => navigate('/admin')}
-                className="flex items-center text-sm text-gray-500 hover:text-gray-900 mb-2"
-              >
-                <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
-              </button>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
                 <Tag className="w-6 h-6 text-blue-600" />
                 Category Management
               </h1>

@@ -410,7 +410,7 @@ export default function AdminDisputes() {
     }
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="space-y-6">
             <div className="flex justify-between items-center">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Dispute Center</h1>
@@ -425,7 +425,7 @@ export default function AdminDisputes() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-2xl w-fit">
+            <div className="flex flex-wrap gap-1 sm:gap-2 p-1 bg-gray-100 rounded-2xl w-fit max-w-full">
                 <button
                     className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${activeTab === 'pending' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                     onClick={() => setActiveTab('pending')}

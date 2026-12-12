@@ -1,0 +1,80 @@
+// Every admin page, in one place: the sidebar, the phone menu, the home screen and the route guards all read this.
+// `area` is a name from the server's permission table (backend auth/staff.py). The server enforces it; this only
+// decides what to show.
+import {
+  AlertTriangle, ArrowUpRight, BarChart3, Building2, FileText, Handshake, Home, KeyRound, Network,
+  Package, Receipt, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target, UserCheck, Users, Wallet,
+} from 'lucide-react';
+
+export const ADMIN_SECTIONS = [
+  {
+    label: null,
+    pages: [
+      { path: '/admin', label: 'Home', icon: Home, area: 'overview', exact: true },
+      { path: '/admin/analytics', label: 'Analytics', icon: BarChart3, area: 'overview' },
+    ],
+  },
+  {
+    label: 'Shop',
+    pages: [
+      { path: '/admin/commerce', label: 'Orders & products', short: 'Orders', icon: ShoppingCart, area: 'orders' },
+      { path: '/admin/categories', label: 'Categories', icon: Tags, area: 'catalogue' },
+    ],
+  },
+  {
+    label: 'Marketplace',
+    pages: [
+      { path: '/admin/influencers', label: 'Creators', icon: UserCheck, area: 'marketplace' },
+      { path: '/admin/campaigns', label: 'Campaigns', icon: Target, area: 'marketplace' },
+      { path: '/admin/bids', label: 'Bids & invites', icon: Handshake, area: 'marketplace' },
+      { path: '/admin/packages', label: 'Packages', icon: Package, area: 'marketplace' },
+      { path: '/admin/disputes', label: 'Disputes', icon: ShieldAlert, area: 'marketplace' },
+    ],
+  },
+  {
+    label: 'Money',
+    pages: [
+      { path: '/admin/withdrawals', label: 'Withdrawals', short: 'Payouts', icon: ArrowUpRight, area: 'money' },
+      { path: '/admin/wallet-transactions', label: 'Wallet transactions', short: 'Wallets', icon: Wallet, area: 'money' },
+      { path: '/admin/subscriptions', label: 'Subscription payments', short: 'Payments', icon: Receipt, area: 'money' },
+      { path: '/admin/affiliate-network', label: 'Affiliate earnings', icon: Network, area: 'money' },
+    ],
+  },
+  {
+    label: 'People',
+    pages: [
+      { path: '/admin/users', label: 'Users', icon: Users, area: 'users' },
+      { path: '/admin/brands', label: 'Brands', icon: Building2, area: 'users' },
+      { path: '/admin/team', label: 'Team & roles', short: 'Team', icon: ShieldCheck, area: 'team' },
+    ],
+  },
+  {
+    label: 'System',
+    pages: [
+      { path: '/admin/content', label: 'Generated content', icon: FileText, area: 'marketplace' },
+      { path: '/admin/failures', label: 'Failures', icon: AlertTriangle, area: 'marketplace' },
+      { path: '/admin/external-services', label: 'Access keys', icon: KeyRound, area: 'keys' },
+    ],
+  },
+];
+
+// What a phone shows along the bottom, in order of preference: the first four this person may open.
+export const PHONE_TABS = [
+  '/admin', '/admin/commerce', '/admin/withdrawals', '/admin/disputes', '/admin/users', '/admin/influencers',
+  '/admin/wallet-transactions', '/admin/subscriptions',
+];
+
+export const ROLE_LABELS = { admin: 'Owner', operations: 'Operations', finance: 'Finance', user: 'Not on the team' };
+
+export const ROLE_SUMMARIES = {
+  admin: 'Everything, including access keys and who is on the team.',
+  operations: 'Users, products, orders, creators, campaigns and disputes. No money.',
+  finance: 'Withdrawals, wallets, payments and affiliate earnings. Can look up users and orders.',
+};
+
+export const adminPages = () => ADMIN_SECTIONS.flatMap(section => section.pages);
+
+export function pageFor(pathname) {
+  if (pathname.startsWith('/admin/user/')) return adminPages().find(p => p.path === '/admin/users');
+  return adminPages().find(p => (p.exact ? pathname === p.path : pathname === p.path || pathname.startsWith(`${p.path}/`)));
+}

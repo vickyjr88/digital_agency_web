@@ -3,7 +3,7 @@
  * Comprehensive view of all bids and invites across the platform
  */
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { bidApi } from '../../services/marketplaceApi';
 import { toast } from 'sonner';
@@ -128,15 +128,15 @@ export default function AdminBids() {
     }
 
     return (
-        <div className="p-6 max-w-7xl mx-auto">
+        <div>
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">Bids & Invites Management</h1>
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">Bids & Invites Management</h1>
                 <p className="text-gray-600">Monitor and manage all campaign bids across the platform</p>
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mb-6">
                 <div className="bg-white rounded-xl p-4 border border-gray-200">
                     <div className="flex items-center justify-between">
                         <div>
@@ -253,8 +253,8 @@ export default function AdminBids() {
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {filteredBids.map((bid) => (
-                                    <>
-                                        <tr key={bid.id} className="hover:bg-gray-50">
+                                    <Fragment key={bid.id}>
+                                        <tr className="hover:bg-gray-50">
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <div className="flex items-center">
                                                     <Briefcase size={16} className="text-gray-400 mr-2" />
@@ -286,7 +286,7 @@ export default function AdminBids() {
                                                     {formatCurrency(bid.amount)}
                                                 </div>
                                                 <div className="text-xs text-gray-500">
-                                                    {bid.timeline_days} days
+                                                    {bid.timeline_days ? `${bid.timeline_days} days` : ''}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
@@ -393,7 +393,7 @@ export default function AdminBids() {
                                                 </td>
                                             </tr>
                                         )}
-                                    </>
+                                    </Fragment>
                                 ))}
                             </tbody>
                         </table>

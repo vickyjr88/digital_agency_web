@@ -7,6 +7,8 @@ import {
     ShoppingCart, Package, Search, Download, RefreshCw, ChevronLeft, ChevronRight,
     ExternalLink, FileText, Filter, Eye, Pencil
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { can } from '../../lib/access';
 
 const STATUS_COLORS = {
     pending: 'bg-yellow-100 text-yellow-800',
@@ -30,7 +32,10 @@ const PRODUCT_STATUSES = ['active', 'draft', 'archived', 'out_of_stock'];
 export default function AdminCommerce() {
     // Tab and filters live in the address, so coming back from editing a product lands on the same list.
     const [params, setParams] = useSearchParams();
-    const [tab, setTab] = useState(params.get('tab') === 'products' ? 'products' : 'orders');
+    const { user } = useAuth();
+    const catalogue = can(user, 'catalogue');
+    const manages = can(user, 'orders.manage');
+    const [tab, setTab] = useState(params.get('tab') === 'products' && catalogue ? 'products' : 'orders');
     const [loading, setLoading] = useState(true);
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
@@ -148,8 +153,10 @@ export default function AdminCommerce() {
 
     return (
         <div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">{catalogue ? 'Orders & products' : 'Orders'}</h1>
+
             {/* Tab Switcher */}
-            <div className="flex gap-2 mb-6">
+            <div className="flex flex-wrap gap-2 mb-4 sm:mb-6">
                 <button
                     onClick={() => switchTab('orders')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'orders'
@@ -159,15 +166,17 @@ export default function AdminCommerce() {
                 >
                     <ShoppingCart size={16} /> Orders
                 </button>
-                <button
-                    onClick={() => switchTab('products')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'products'
-                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                            : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-                        }`}
-                >
-                    <Package size={16} /> Products / Offerings
-                </button>
+                {catalogue && (
+                    <button
+                        onClick={() => switchTab('products')}
+                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'products'
+                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
+                                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                            }`}
+                    >
+                        <Package size={16} /> Products / Offerings
+                    </button>
+                )}
             </div>
 
             {/* Filters */}
@@ -229,6 +238,7 @@ export default function AdminCommerce() {
                 </div>
             ) : tab === 'orders' ? (
                 <OrdersTable
+                    manages={manages}
                     orders={orders}
                     onStatusChange={handleStatusChange}
                     onSetPrice={handleSetPrice}
@@ -283,7 +293,7 @@ export default function AdminCommerce() {
     );
 }
 
-function OrdersTable({ orders, onStatusChange, onSetPrice, onDownload }) {
+function OrdersTable({ manages, orders, onStatusChange, onSetPrice, onDownload }) {
     if (orders.length === 0) {
         return (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
@@ -339,7 +349,7 @@ function OrdersTable({ orders, onStatusChange, onSetPrice, onDownload }) {
                                     <div className="text-sm font-semibold text-gray-900">
                                         {needsPrice(order) ? 'To confirm' : `${order.currency} ${order.total_amount.toLocaleString()}`}
                                     </div>
-                                    {canSetPrice(order) && (
+                                    {manages && canSetPrice(order) && (
                                         <button onClick={() => onSetPrice(order)} className="text-[11px] font-medium text-green-700 hover:underline">
                                             {needsPrice(order) ? 'Set price' : 'Change price'}
                                         </button>
@@ -353,6 +363,8 @@ function OrdersTable({ orders, onStatusChange, onSetPrice, onDownload }) {
                                 <td className="p-4">
                                     <select
                                         value={order.status}
+                                        disabled={!manages}
+                                        aria-label={`Status of ${order.order_number}`}
                                         onChange={(e) => onStatusChange(order.id, e.target.value)}
                                         className={`px-2 py-1 rounded-full text-xs font-medium border-0 cursor-pointer ${STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-600'}`}
                                     >
@@ -366,7 +378,7 @@ function OrdersTable({ orders, onStatusChange, onSetPrice, onDownload }) {
                                 </td>
                                 <td className="p-4">
                                     <div className="flex gap-1">
-                                        {order.is_digital && order.has_digital_file && (
+                                        {manages && order.is_digital && order.has_digital_file && (
                                             <button
                                                 onClick={() => onDownload(order.id)}
                                                 className="p-1.5 rounded-lg text-purple-600 hover:bg-purple-50 transition-colors"

@@ -1,125 +1,54 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
-import { influencerApi, packageApi, campaignApi, walletApi } from '../../services/marketplaceApi';
+import { influencerApi, packageApi } from '../../services/marketplaceApi';
 import './AdminDashboard.css';
 import { toast } from 'sonner';
-import { Users, Building2, FileText, AlertTriangle, UserCheck, Package, Target, Menu, X, LayoutDashboard, LogOut, TrendingUp, Shield, Clock, Briefcase, ArrowUpRight, ShieldAlert, ShoppingCart, Key, MessageCircle } from 'lucide-react';
+import { Users, FileText, UserCheck, Clock, Briefcase, TrendingUp, Shield, LayoutDashboard, MessageCircle, RefreshCw } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
-import AdminWithdrawals from './AdminWithdrawals';
-import AdminSubscriptionTransactions from './AdminSubscriptionTransactions';
-import AdminWalletTransactions from './AdminWalletTransactions';
-import AdminDisputes from './AdminDisputes';
-import AdminCommerce from './AdminCommerce';
-import AdminExternalServices from './AdminExternalServices';
-import AdminUsersList from '../../features/admin/AdminUsersList';
-import AdminAffiliateOverview from './AdminAffiliateOverview';
+import { can } from '../../lib/access';
 
-import AdminBrandsList from '../../features/admin/AdminBrandsList';
-import { disputeApi } from '../../services/marketplaceApi';
+const TITLES = {
+    overview: 'Home', analytics: 'Analytics', content: 'Generated content', failures: 'Failures',
+    influencers: 'Creators', packages: 'Packages',
+};
 
-export default function AdminDashboard({ defaultTab = 'overview', children }) {
+// Package prices are stored in cents; subscription payments are stored in whole shillings.
+const formatShillings = amount => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', minimumFractionDigits: 0 }).format(amount || 0);
+const formatCents = cents => formatShillings((cents || 0) / 100);
+
+export default function AdminDashboard({ tab }) {
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState(defaultTab);
-    const [data, setData] = useState({
-        users: [],
-        brands: [],
-        content: [],
-        failures: [],
-        influencers: [],
-        packages: [],
-        campaigns: [],
-        analytics: null,
-        stats: null,
-        latest: null
-    });
-    const [showFundModal, setShowFundModal] = useState(false);
-    const [fundingUser, setFundingUser] = useState(null);
-    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-    const { logout } = useAuth();
+    const [data, setData] = useState({});
+    const { user } = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
+    const seesMoney = can(user, 'money');
 
-    // Determine active tab from current route
-    const getActiveTabFromPath = (path) => {
-        if (path === '/admin') return 'overview';
-        if (path.startsWith('/admin/users')) return 'users';
-        if (path.startsWith('/admin/brands')) return 'brands';
-        if (path.startsWith('/admin/categories')) return 'categories';
-        if (path.startsWith('/admin/content')) return 'content';
-        if (path.startsWith('/admin/analytics')) return 'analytics';
-        if (path.startsWith('/admin/failures')) return 'failures';
-        if (path.startsWith('/admin/subscriptions')) return 'subscriptions';
-        if (path.startsWith('/admin/wallet-transactions')) return 'wallet_transactions';
-        if (path.startsWith('/admin/withdrawals')) return 'withdrawals';
-        if (path.startsWith('/admin/influencers')) return 'influencers';
-        if (path.startsWith('/admin/packages')) return 'packages';
-        if (path.startsWith('/admin/campaigns')) return 'campaigns';
-        if (path.startsWith('/admin/bids')) return 'bids';
-        if (path.startsWith('/admin/disputes')) return 'disputes';
-        if (path.startsWith('/admin/commerce')) return 'commerce';
-        if (path.startsWith('/admin/external-services')) return 'external_services';
-        if (path.startsWith('/admin/affiliate-network')) return 'affiliate_network';
-        return defaultTab;
-
-    };
-
-    useEffect(() => {
-        const currentTab = getActiveTabFromPath(location.pathname);
-        setActiveTab(currentTab);
-    }, [location.pathname, defaultTab]);
-
-    useEffect(() => {
-        if (!children) {
-            // Only fetch data if the tab requires data loading at this level
-            if (activeTab === 'subscriptions' || activeTab === 'wallet_transactions' || activeTab === 'campaigns' || activeTab === 'bids' || activeTab === 'commerce') {
-                // These tabs load their own data.
-                setLoading(false);
-                return;
-            }
-            fetchAdminData();
-        }
-    }, [activeTab, children]);
-
-    const fetchAdminData = async () => {
+    const fetchAdminData = useCallback(async () => {
         setLoading(true);
         try {
-            // Users and brands tabs now handle their own data fetching with infinite scroll
-            if (activeTab === 'users' || activeTab === 'brands') {
-                setLoading(false);
-                return;
-            } else if (activeTab === 'content') {
-                const res = await api.getAdminContent();
-                setData(d => ({ ...d, content: res }));
-            } else if (activeTab === 'failures') {
-                const res = await api.getGeneratorFailures();
-                setData(d => ({ ...d, failures: res }));
-            } else if (activeTab === 'influencers') {
-                const allRes = await influencerApi.getAllAdmin().catch(() => ({ influencers: [] }));
-                setData(d => ({ ...d, influencers: allRes.influencers || [] }));
-            } else if (activeTab === 'packages') {
-                const allRes = await packageApi.getAllAdmin().catch(() => ({ packages: [] }));
-                setData(d => ({ ...d, packages: allRes.packages || [] }));
-            } else if (activeTab === 'campaigns') {
-                const allRes = await campaignApi.getAllAdmin().catch(() => ({ campaigns: [] }));
-                setData(d => ({ ...d, campaigns: allRes.campaigns || [] }));
-            } else if (activeTab === 'analytics') {
-                const [dashboard, revenue, users] = await Promise.all([
+            if (tab === 'content') {
+                const content = await api.getAdminContent();
+                setData(d => ({ ...d, content }));
+            } else if (tab === 'failures') {
+                const failures = await api.getGeneratorFailures();
+                setData(d => ({ ...d, failures }));
+            } else if (tab === 'influencers') {
+                const res = await influencerApi.getAllAdmin();
+                setData(d => ({ ...d, influencers: res.influencers || [] }));
+            } else if (tab === 'packages') {
+                const res = await packageApi.getAllAdmin();
+                setData(d => ({ ...d, packages: res.packages || [] }));
+            } else if (tab === 'analytics') {
+                const [dashboard, revenueChart, userChart] = await Promise.all([
                     api.getAnalyticsDashboard(),
-                    api.getRevenueChart(),
+                    seesMoney ? api.getRevenueChart() : null,
                     api.getUserGrowthChart()
                 ]);
-                setData(d => ({ ...d, analytics: { ...dashboard, revenueChart: revenue, userChart: users } }));
-            } else if (activeTab === 'disputes') {
-                const res = await disputeApi.getAll();
-                setData(d => ({ ...d, disputes: res || [] }));
-            } else if (activeTab === 'overview') {
-                const [stats, latest] = await Promise.all([
-                    api.getAdminStats(),
-                    api.request('/admin/latest')
-                ]);
+                setData(d => ({ ...d, analytics: { ...dashboard, revenueChart, userChart } }));
+            } else {
+                const [stats, latest] = await Promise.all([api.getAdminStats(), api.request('/admin/latest')]);
                 setData(d => ({ ...d, stats, latest }));
             }
         } catch (error) {
@@ -128,7 +57,9 @@ export default function AdminDashboard({ defaultTab = 'overview', children }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [tab, seesMoney]);
+
+    useEffect(() => { fetchAdminData(); }, [fetchAdminData]);
 
     const handleVerifyInfluencer = async (influencerId, action) => {
         try {
@@ -141,316 +72,36 @@ export default function AdminDashboard({ defaultTab = 'overview', children }) {
         }
     };
 
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('en-KE', {
-            style: 'currency',
-            currency: 'KES',
-            minimumFractionDigits: 0,
-        }).format((price || 0) / 100);
-    };
+    const plain = tab === 'overview' || tab === 'analytics';
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
-
-    const closeMobileSidebar = () => setMobileSidebarOpen(false);
-
-    const SidebarContent = ({ isMobile = false }) => (
-        <>
-            <div className="p-6 border-b border-gray-100">
-                <div className="flex items-center justify-between">
-                    <Link to="/dashboard" className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">
-                            A
-                        </div>
-                        <span className="text-xl font-bold text-gray-900">Admin</span>
-                    </Link>
-                    {isMobile && (
-                        <button
-                            onClick={closeMobileSidebar}
-                            className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
-                        >
-                            <X size={24} />
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            <nav className="p-4 space-y-1 flex-1 overflow-y-auto">
-                <Link to="/dashboard" className="w-full flex items-center gap-3 px-4 py-3 mb-2 rounded-xl text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors">
-                    <LayoutDashboard size={20} />
-                    Back to App
-                </Link>
-
-                <div className="px-4 py-2 border-b border-gray-100 mb-2">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Core Platform</span>
-                </div>
-
-                <Link to="/admin" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'overview' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Shield size={20} /> Overview
-                </Link>
-                <Link to="/admin/users" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'users' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Users size={20} /> Users
-                </Link>
-                <Link to="/admin/brands" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'brands' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Building2 size={20} /> Brands
-                </Link>
-                <Link to="/admin/categories" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'categories' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Package size={20} /> Categories
-                </Link>
-                <Link to="/admin/content" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'content' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <FileText size={20} /> Content
-                </Link>
-                <Link to="/admin/analytics" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'analytics' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <TrendingUp size={20} /> Analytics
-                </Link>
-                <Link to="/admin/failures" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'failures' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <AlertTriangle size={20} /> Failures/Logs
-                </Link>
-
-                <div className="px-4 py-2 border-b border-gray-100 mb-2 mt-4">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Financials</span>
-                </div>
-                <Link to="/admin/subscriptions" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'subscriptions' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Clock size={20} /> Subscription Txs
-                </Link>
-                <Link to="/admin/wallet-transactions" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'wallet_transactions' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Briefcase size={20} /> Wallet Txs
-                </Link>
-                <Link to="/admin/withdrawals" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'withdrawals' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <ArrowUpRight size={20} /> Withdrawals
-                </Link>
-
-                <div className="px-4 py-2 border-b border-gray-100 mb-2 mt-4">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Marketplace</span>
-                </div>
-
-                <Link to="/admin/influencers" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'influencers' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <UserCheck size={20} /> Influencers
-                </Link>
-                <Link to="/admin/packages" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'packages' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Package size={20} /> Packages
-                </Link>
-                <Link to="/admin/campaigns" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'campaigns' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Target size={20} /> Campaigns
-                </Link>
-                <Link to="/admin/bids" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'bids' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Briefcase size={20} /> Bids & Invites
-                </Link>
-                <Link to="/admin/commerce" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'commerce' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <ShoppingCart size={20} /> Orders & Products
-                </Link>
-                <Link to="/admin/disputes" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'disputes' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <ShieldAlert size={20} className={activeTab === 'disputes' ? 'text-indigo-600' : 'text-red-400'} /> Disputes
-                </Link>
-                <Link to="/admin/external-services" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'external_services' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <Key size={20} /> External Services
-                </Link>
-                <Link to="/admin/affiliate-network" onClick={isMobile ? closeMobileSidebar : undefined} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeTab === 'affiliate_network' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}>
-                    <TrendingUp size={20} /> Affiliate Network
-                </Link>
-
-            </nav>
-
-            <div className="p-4 border-t border-gray-100">
-                <Link to="/dashboard" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors mb-2">
-                    <LayoutDashboard size={20} />
-                    User Dashboard
-                </Link>
-                <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors text-sm font-medium"
-                >
-                    <LogOut size={16} />
-                    Sign Out
+    return (
+        <div>
+            <div className="flex justify-between items-center gap-3 mb-4 sm:mb-6">
+                <h1 className="text-2xl font-bold text-gray-900">{TITLES[tab]}</h1>
+                <button type="button" onClick={fetchAdminData} className="p-2 hover:bg-gray-200 rounded-lg text-gray-500" aria-label="Reload">
+                    <RefreshCw size={18} />
                 </button>
             </div>
-        </>
-    );
-
-    return (
-        <div className="min-h-screen bg-gray-50 font-sans flex text-left">
-            {/* Desktop Sidebar */}
-            <aside className="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-100 z-30 hidden md:flex flex-col h-screen overflow-hidden">
-                <SidebarContent />
-            </aside>
-
-            <div className="flex-1 flex flex-col md:pl-64 min-h-screen transition-all duration-300">
-                {/* Mobile Header */}
-                <div className="md:hidden sticky top-0 z-40 bg-white border-b border-gray-200 px-4 h-16 flex items-center justify-between shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">
-                            A
-                        </div>
-                        <span className="text-xl font-bold text-gray-900">Admin</span>
-                    </div>
-                    <button
-                        onClick={() => setMobileSidebarOpen(true)}
-                        className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
-                    >
-                        <Menu size={24} />
-                    </button>
+            {loading ? (
+                <div className="py-20 flex flex-col items-center justify-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4"></div>
+                    <p className="text-gray-500 font-medium">Loading data...</p>
                 </div>
-
-                {/* Mobile Sidebar Overlay */}
-                <AnimatePresence>
-                    {mobileSidebarOpen && (
-                        <>
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 md:hidden"
-                                onClick={closeMobileSidebar}
-                            />
-                            <motion.aside
-                                initial={{ x: '-100%' }}
-                                animate={{ x: 0 }}
-                                exit={{ x: '-100%' }}
-                                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                                className="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 z-50 flex flex-col md:hidden overflow-hidden"
-                            >
-                                <SidebarContent isMobile />
-                            </motion.aside>
-                        </>
-                    )}
-                </AnimatePresence>
-
-                {/* Main Content Area */}
-                <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
-                    {children ? (
-                        children
-                    ) : (
-                        loading ? (
-                            <div className="loading-state py-20 flex flex-col items-center justify-center h-[50vh]">
-                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4"></div>
-                                <p className="text-gray-500 font-medium">Loading data...</p>
-                            </div>
-                        ) : (
-                            <div className="max-w-7xl mx-auto animate-in fade-in duration-300">
-                                <div className="flex justify-between items-center mb-6">
-                                    <h2 className="text-2xl font-bold capitalize text-gray-900">{activeTab} Management</h2>
-                                    <button onClick={fetchAdminData} className="p-2 hover:bg-gray-200 rounded-lg text-gray-500 transition-colors" title="Reload Data">
-                                        <span className="text-xl">↻</span>
-                                    </button>
-                                </div>
-                                <div className={`${['analytics', 'overview', 'users', 'brands'].includes(activeTab) ? '' : 'bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'}`}>
-                                    {activeTab === 'overview' && <OverviewDashboard stats={data.stats} latest={data.latest} navigate={navigate} formatPrice={formatPrice} />}
-                                    {activeTab === 'users' && <AdminUsersList />}
-                                    {activeTab === 'brands' && <AdminBrandsList />}
-                                    {activeTab === 'content' && <ContentManagement content={data.content} />}
-                                    {activeTab === 'failures' && <FailureManagement failures={data.failures} />}
-                                    {activeTab === 'influencers' && <InfluencerManagement influencers={data.influencers} onVerify={handleVerifyInfluencer} />}
-                                    {activeTab === 'packages' && <PackageManagement packages={data.packages} formatPrice={formatPrice} />}
-                                    {activeTab === 'campaigns' && <CampaignManagement campaigns={data.campaigns} formatPrice={formatPrice} />}
-                                    {activeTab === 'analytics' && data.analytics && <AnalyticsDashboard data={data.analytics} formatPrice={formatPrice} />}
-                                    {activeTab === 'subscriptions' && <AdminSubscriptionTransactions />}
-                                    {activeTab === 'wallet_transactions' && <AdminWalletTransactions />}
-                                    {activeTab === 'withdrawals' && <AdminWithdrawals />}
-                                    {activeTab === 'commerce' && <AdminCommerce />}
-                                    {activeTab === 'disputes' && <AdminDisputes />}
-                                    {activeTab === 'external_services' && <AdminExternalServices />}
-                                    {activeTab === 'affiliate_network' && <AdminAffiliateOverview />}
-                                </div>
-                            </div>
-                        )
-                    )}
-                </main>
-            </div>
-
-            {/* Manual Fund Modal */}
-            <AnimatePresence>
-                {showFundModal && (
-                    <ManualFundModal
-                        user={fundingUser}
-                        onClose={() => { setShowFundModal(false); setFundingUser(null); }}
-                        onSuccess={() => { setShowFundModal(false); setFundingUser(null); fetchAdminData(); }}
-                    />
-                )}
-            </AnimatePresence>
+            ) : (
+                <div className={plain ? '' : 'bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'}>
+                    {tab === 'overview' && <OverviewDashboard stats={data.stats} latest={data.latest} navigate={navigate} seesMoney={seesMoney} />}
+                    {tab === 'content' && <ContentManagement content={data.content || []} />}
+                    {tab === 'failures' && <FailureManagement failures={data.failures || []} />}
+                    {tab === 'influencers' && <InfluencerManagement influencers={data.influencers || []} onVerify={handleVerifyInfluencer} />}
+                    {tab === 'packages' && <PackageManagement packages={data.packages || []} formatPrice={formatCents} />}
+                    {tab === 'analytics' && data.analytics && <AnalyticsDashboard data={data.analytics} />}
+                </div>
+            )}
         </div>
     );
 }
 
 // --- Sub-components ---
-
-// --- Sub-components ---
-
-function UserManagement({ users, onFund }) {
-    return (
-        <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse">
-                <thead>
-                    <tr className="text-left bg-gray-50 border-b border-gray-200">
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">User</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Role</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tier</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Joined</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                    {users.map(user => (
-                        <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                            <td className="p-4">
-                                <div className="font-medium text-gray-900">{user.name || 'Unknown User'}</div>
-                                <div className="text-sm text-gray-500">{user.email}</div>
-                            </td>
-                            <td className="p-4"><span className="px-2 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-600 capitalize">{user.role}</span></td>
-                            <td className="p-4"><span className="px-2 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold uppercase">{user.subscription_tier}</span></td>
-                            <td className="p-4 text-sm text-gray-600 capitalize">{user.subscription_status}</td>
-                            <td className="p-4 text-sm text-gray-500">{new Date(user.created_at).toLocaleDateString()}</td>
-                            <td className="p-4 flex gap-2">
-                                <Link to={`/admin/user/${user.id}`} className="text-indigo-600 text-sm font-medium hover:text-indigo-800 hover:underline">Manage</Link>
-                                <button
-                                    onClick={() => onFund(user)}
-                                    className="text-green-600 text-sm font-medium hover:text-green-800 hover:underline"
-                                >
-                                    Fund
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                    {users.length === 0 && <tr><td colSpan="6" className="p-8 text-center text-gray-500 italic">No users found</td></tr>}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-function BrandManagement({ brands }) {
-    return (
-        <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse">
-                <thead>
-                    <tr className="text-left bg-gray-50 border-b border-gray-200">
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Brand Name</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Owner</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Industry</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Created</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                    {brands.map(brand => (
-                        <tr key={brand.id} className="hover:bg-gray-50 transition-colors">
-                            <td className="p-4 font-medium text-gray-900">{brand.name}</td>
-                            <td className="p-4">
-                                <Link to={`/admin/user/${brand.owner?.id}`} className="text-indigo-600 hover:underline text-sm">
-                                    {brand.owner?.email}
-                                </Link>
-                            </td>
-                            <td className="p-4 text-sm text-gray-600">{brand.industry || 'N/A'}</td>
-                            <td className="p-4 text-sm text-gray-500">{new Date(brand.created_at).toLocaleDateString()}</td>
-                        </tr>
-                    ))}
-                    {brands.length === 0 && <tr><td colSpan="4" className="p-8 text-center text-gray-500 italic">No brands found</td></tr>}
-                </tbody>
-            </table>
-        </div>
-    );
-}
 
 function ContentManagement({ content }) {
     return (
@@ -616,52 +267,20 @@ function PackageManagement({ packages, formatPrice }) {
     );
 }
 
-function CampaignManagement({ campaigns, formatPrice }) {
-    return (
-        <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse">
-                <thead>
-                    <tr className="text-left bg-gray-50 border-b border-gray-200">
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Campaign ID</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Brand</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Influencer</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Value</th>
-                        <th className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                    {campaigns.map(cp => (
-                        <tr key={cp.id} className="hover:bg-gray-50 transition-colors">
-                            <td className="p-4 text-xs font-mono text-gray-500">{cp.id.substring(0, 8)}</td>
-                            <td className="p-4 text-sm font-medium text-gray-900">{cp.brand?.name}</td>
-                            <td className="p-4 text-sm text-gray-600">{cp.influencer?.display_name}</td>
-                            <td className="p-4 font-mono text-sm text-gray-900">{formatPrice(cp.package?.price)}</td>
-                            <td className="p-4">
-                                <span className="px-2 py-1 bg-gray-100 rounded-full text-xs font-medium uppercase text-gray-600">{cp.status}</span>
-                            </td>
-                        </tr>
-                    ))}
-                    {campaigns.length === 0 && <tr><td colSpan="5" className="p-8 text-center text-gray-500 italic">No campaigns found</td></tr>}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-function OverviewDashboard({ stats, latest, navigate, formatPrice }) {
+function OverviewDashboard({ stats, latest, navigate, seesMoney }) {
     if (!stats) return <div className="p-8 text-center text-gray-500">Loading overview...</div>;
 
     return (
-        <div className="p-6 space-y-8">
+        <div className="space-y-6">
             {/* Financial Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <StatsCard icon={Shield} title="Total Revenue" value={formatPrice(stats?.revenue?.total)} color="bg-green-50 text-green-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                {seesMoney && <StatsCard icon={Shield} title="Total Revenue" value={formatShillings(stats?.revenue?.total)} color="bg-green-50 text-green-600" />}
                 <StatsCard icon={Shield} title="Active Subscriptions" value={stats?.revenue?.active_subscriptions} color="bg-indigo-50 text-indigo-600" />
                 {/* Note: Pending transactions not yet in API */}
             </div>
 
             {/* Usage Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 <StatsCard icon={Users} title="Total Users" value={stats?.users?.total} color="bg-blue-50 text-blue-600" />
                 <StatsCard icon={Briefcase} title="Total Brands" value={stats?.users?.brands} color="bg-blue-50 text-blue-600" />
                 <StatsCard icon={UserCheck} title="Influencers" value={stats?.users?.influencers} color="bg-teal-50 text-teal-600" />
@@ -687,7 +306,7 @@ function OverviewDashboard({ stats, latest, navigate, formatPrice }) {
             )}
 
             {/* Recent Transactions Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            {seesMoney && <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                     <h3 className="font-bold text-gray-900 flex items-center gap-2">
                         <Clock size={18} className="text-gray-400" />
@@ -725,15 +344,15 @@ function OverviewDashboard({ stats, latest, navigate, formatPrice }) {
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div>}
 
             {/* Latest Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <LatestSection title="Latest Users" icon={Users} items={latest?.users} renderItem={user => (
-                    <div key={user.id} className="flex justify-between items-center py-3 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 px-2 -mx-2 rounded-lg transition-colors" onClick={() => navigate(`/admin/user/${user.id}`)}>
+                    <div key={user.id} className="flex justify-between items-center gap-3 py-3 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 px-2 -mx-2 rounded-lg transition-colors" onClick={() => navigate(`/admin/user/${user.id}`)}>
                         <div>
                             <p className="font-medium text-sm text-gray-900">{user.name}</p>
-                            <p className="text-xs text-gray-500">{user.email}</p>
+                            <p className="text-xs text-gray-500 break-all">{user.email}</p>
                         </div>
                         <span className="text-xs text-gray-400">{new Date(user.created_at).toLocaleDateString()}</span>
                     </div>
@@ -775,8 +394,8 @@ function OverviewDashboard({ stats, latest, navigate, formatPrice }) {
 
 function StatsCard({ icon: Icon, title, value, color }) {
     return (
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${color}`}>
+        <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3 sm:gap-4">
+            <div className={`hidden sm:flex w-12 h-12 shrink-0 rounded-lg items-center justify-center ${color}`}>
                 <Icon size={24} />
             </div>
             <div>
@@ -801,20 +420,20 @@ function LatestSection({ title, icon: Icon, items, renderItem }) {
     );
 }
 
-function AnalyticsDashboard({ data, formatPrice }) {
+function AnalyticsDashboard({ data }) {
     if (!data) return null;
 
     return (
-        <div className="p-6 space-y-8">
+        <div className="space-y-6">
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg shadow-indigo-200">
+                {data.revenue && <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg shadow-indigo-200">
                     <div className="opacity-80 text-sm font-medium mb-1">Total Revenue</div>
-                    <div className="text-3xl font-bold">{formatPrice(data.revenue.total)}</div>
+                    <div className="text-3xl font-bold">{formatShillings(data.revenue.total)}</div>
                     <div className="text-xs opacity-70 mt-2">
-                        {formatPrice(data.revenue.this_month)} this month
+                        {formatShillings(data.revenue.this_month)} this month
                     </div>
-                </div>
+                </div>}
 
                 <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
                     <div className="text-gray-500 text-sm font-medium mb-1">Users</div>
@@ -898,7 +517,7 @@ function AnalyticsDashboard({ data, formatPrice }) {
             {/* Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Revenue Chart */}
-                <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                {data.revenueChart && <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
                     <h3 className="text-lg font-bold text-gray-900 mb-6">Revenue Trend (30 Days)</h3>
                     <div className="h-[300px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
@@ -922,7 +541,7 @@ function AnalyticsDashboard({ data, formatPrice }) {
                                     tickFormatter={(val) => `KSh ${val / 1000}k`}
                                 />
                                 <Tooltip
-                                    formatter={(value) => formatPrice(value)}
+                                    formatter={(value) => formatShillings(value)}
                                     labelFormatter={(label) => new Date(label).toLocaleDateString()}
                                 />
                                 <Area
@@ -935,7 +554,7 @@ function AnalyticsDashboard({ data, formatPrice }) {
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
-                </div>
+                </div>}
 
                 {/* User Growth Chart */}
                 <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
@@ -963,104 +582,6 @@ function AnalyticsDashboard({ data, formatPrice }) {
                     </div>
                 </div>
             </div>
-        </div>
-    );
-}
-
-function ManualFundModal({ user, onClose, onSuccess }) {
-    const [amount, setAmount] = useState('');
-    const [description, setDescription] = useState('');
-    const [loading, setLoading] = useState(false);
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!amount || !description) {
-            toast.error('Please fill in all fields');
-            return;
-        }
-
-        setLoading(true);
-        try {
-            await walletApi.manualFund(user.id, parseInt(amount), description);
-            toast.success(`Successfully funded ${user.email}`);
-            onSuccess();
-        } catch (error) {
-            console.error('Manual funding error:', error);
-            toast.error(error.message || 'Failed to fund wallet');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden"
-                onClick={e => e.stopPropagation()}
-            >
-                <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-green-50">
-                    <h3 className="text-xl font-bold text-green-900">Manual Wallet Funding</h3>
-                    <button onClick={onClose} className="p-2 hover:bg-green-100 rounded-full transition-colors text-green-900">
-                        <X size={20} />
-                    </button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                        <p className="text-sm text-blue-800">
-                            <strong>Target User:</strong> {user.name || 'N/A'}<br />
-                            <strong>Email:</strong> {user.email}
-                        </p>
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-sm font-bold text-gray-700">Amount (KES)</label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">KES</span>
-                            <input
-                                type="number"
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                                className="w-full pl-14 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-500 outline-none transition-all"
-                                placeholder="e.g. 1000"
-                                required
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-sm font-bold text-gray-700">Reason / Reference</label>
-                        <textarea
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-500 outline-none transition-all min-h-[100px]"
-                            placeholder="e.g. Bank transfer ref: #12345"
-                            required
-                        />
-                        <p className="text-xs text-gray-400 italic">This will be shown to the user in their notifications.</p>
-                    </div>
-
-                    <div className="pt-4 flex gap-3">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-all"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className={`flex-1 px-4 py-3 rounded-xl font-bold text-white shadow-lg transition-all ${loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 shadow-green-200'}`}
-                        >
-                            {loading ? 'Processing...' : 'Confirm Funding'}
-                        </button>
-                    </div>
-                </form>
-            </motion.div>
         </div>
     );
 }

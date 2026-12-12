@@ -31,6 +31,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { isStaff } from '../../lib/access';
 import PublicNavbar from './PublicNavbar';
 import PublicFooter from './PublicFooter';
 import StoreNavbar from './StoreNavbar';
@@ -122,10 +123,10 @@ export default function AppLayout() {
     }
 
     // Add Admin section for admins
-    if (user?.role?.toLowerCase() === 'admin') {
+    if (isStaff(user)) {
       items.push(
         { type: 'divider', label: 'Admin' },
-        { path: '/admin', icon: Shield, label: 'Admin Panel' },
+        { path: '/admin', icon: Shield, label: 'Admin' },
 
       );
     }

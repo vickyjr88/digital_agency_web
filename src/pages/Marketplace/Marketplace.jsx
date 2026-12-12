@@ -150,7 +150,7 @@ export default function Marketplace() {
                     </div>
 
                     {/* View Toggle */}
-                    <div className="flex bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                    <div className="flex max-w-full overflow-x-auto bg-white p-1 rounded-xl shadow-sm border border-gray-200">
                         <button
                             onClick={() => handleViewChange('influencers')}
                             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === 'influencers'

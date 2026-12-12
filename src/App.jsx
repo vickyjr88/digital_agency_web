@@ -32,6 +32,15 @@ import CampaignDetail from './pages/Campaign/CampaignDetail';
 import CampaignDetailRouter from './pages/Campaign/CampaignDetailRouter';
 import BrandDashboard from './pages/Brand/BrandDashboard';
 import Wallet from './pages/Wallet/Wallet';
+import AdminCommerce from './pages/Admin/AdminCommerce';
+import AdminSubscriptionTransactions from './pages/Admin/AdminSubscriptionTransactions';
+import AdminWalletTransactions from './pages/Admin/AdminWalletTransactions';
+import AdminAffiliateOverview from './pages/Admin/AdminAffiliateOverview';
+import AdminUsersList from './features/admin/AdminUsersList';
+import AdminBrandsList from './features/admin/AdminBrandsList';
+import AdminTeam from './pages/Admin/AdminTeam';
+import ResponsiveTables from './components/ResponsiveTables';
+import AdminLayout, { RequireArea } from './components/admin/AdminLayout';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 
 // Open Campaigns (Bidding System)
@@ -109,21 +118,6 @@ function ProtectedRoute({ children }) {
 }
 
 // Admin Route Component
-function AdminRoute({ children }) {
-  const { user, isAuthenticated, loading } = useAuth();
-  if (loading) return (
-    <div className="initial-loader">
-      <div className="spinner"></div>
-      <p>Verifying Admin...</p>
-    </div>
-  );
-  // The role decides this; the account type is chosen by the user.
-  if (!isAuthenticated || user?.role?.toLowerCase() !== 'admin') {
-    return <Navigate to="/dashboard" />;
-  }
-  return children;
-}
-
 // Wrapper component for pages that need padding/max-width
 function PageContainer({ children }) {
   return (
@@ -138,6 +132,7 @@ function App() {
     <AuthProvider>
       <FeatureFlagProvider>
         <Toaster richColors position="top-right" />
+        <ResponsiveTables />
         <Router>
           <PostHogProvider>
             <CartProvider>
@@ -185,124 +180,33 @@ function App() {
                     <PageContainer><Dashboard defaultTab="profile" /></PageContainer>
                   </ProtectedRoute>
                 } />
-                {/* Admin Dashboard */}
-                <Route path="/admin" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin User Details with Sidebar */}
-                <Route path="/admin/user/:id" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="users">
-                        <UserDetails />
-                      </AdminDashboard>
-                    </PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Campaigns Management */}
-                <Route path="/admin/campaigns" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="campaigns">
-                        <AdminCampaigns />
-                      </AdminDashboard>
-                    </PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Users */}
-                <Route path="/admin/users" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="users" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Brands */}
-                <Route path="/admin/brands" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="brands" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Content */}
-                <Route path="/admin/content" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="content" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Analytics */}
-                <Route path="/admin/analytics" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="analytics" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Failures */}
-                <Route path="/admin/failures" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="failures" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Subscriptions */}
-                <Route path="/admin/subscriptions" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="subscriptions" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Wallet Transactions */}
-                <Route path="/admin/wallet-transactions" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="wallet_transactions" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Influencers */}
-                <Route path="/admin/influencers" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="influencers" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Packages */}
-                <Route path="/admin/packages" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard defaultTab="packages" /></PageContainer>
-                  </AdminRoute>
-                } />
-                {/* Admin Bids */}
-                <Route path="/admin/bids" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="bids">
-                        <AdminBids />
-                      </AdminDashboard>
-                    </PageContainer>
-                  </AdminRoute>
-                } />
-
-                {/* Admin Disputes */}
-                <Route path="/admin/disputes" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="disputes">
-                        <AdminDisputes />
-                      </AdminDashboard>
-                    </PageContainer>
-                  </AdminRoute>
-                } />
-
-                {/* Admin Commerce (Orders & Products) */}
-                <Route path="/admin/commerce" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="commerce" />
-                    </PageContainer>
-                  </AdminRoute>
-                } />
-
-                <Route path="/admin/affiliate-network" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="affiliate_network" />
-                    </PageContainer>
-                  </AdminRoute>
-                } />
+                {/* Admin: one layout; each page names the area (backend auth/staff.py) it belongs to */}
+                <Route path="/admin" element={<AdminLayout />}>
+                  {[
+                    ['', 'overview', <AdminDashboard key="overview" tab="overview" />],
+                    ['analytics', 'overview', <AdminDashboard key="analytics" tab="analytics" />],
+                    ['commerce', 'orders', <AdminCommerce />],
+                    ['categories', 'catalogue', <AdminCategories />],
+                    ['influencers', 'marketplace', <AdminDashboard key="influencers" tab="influencers" />],
+                    ['campaigns', 'marketplace', <AdminCampaigns />],
+                    ['bids', 'marketplace', <AdminBids />],
+                    ['packages', 'marketplace', <AdminDashboard key="packages" tab="packages" />],
+                    ['disputes', 'marketplace', <AdminDisputes />],
+                    ['withdrawals', 'money', <AdminWithdrawals />],
+                    ['wallet-transactions', 'money', <AdminWalletTransactions />],
+                    ['subscriptions', 'money', <AdminSubscriptionTransactions />],
+                    ['affiliate-network', 'money', <AdminAffiliateOverview />],
+                    ['users', 'users', <AdminUsersList />],
+                    ['user/:id', 'users', <UserDetails />],
+                    ['brands', 'users', <AdminBrandsList />],
+                    ['team', 'team', <AdminTeam />],
+                    ['content', 'marketplace', <AdminDashboard key="content" tab="content" />],
+                    ['failures', 'marketplace', <AdminDashboard key="failures" tab="failures" />],
+                    ['external-services', 'keys', <AdminExternalServices />],
+                  ].map(([path, area, page]) => (
+                    <Route key={path} path={path || undefined} index={!path} element={<RequireArea area={area}>{page}</RequireArea>} />
+                  ))}
+                </Route>
 
                 {/* Brand Pages wrapped in Dashboard for Sidebar */}
                 <Route path="/dashboard/brands/new" element={
@@ -610,34 +514,6 @@ function App() {
                   <ProtectedRoute>
                     <BrandDashboard />
                   </ProtectedRoute>
-                } />
-
-                {/* Admin Withdrawals */}
-                <Route path="/admin/withdrawals" element={
-                  <ProtectedRoute>
-                    <PageContainer><AdminWithdrawals /></PageContainer>
-                  </ProtectedRoute>
-                } />
-
-                {/* Admin Routes */}
-                <Route path="/admin" element={
-                  <AdminRoute>
-                    <PageContainer><AdminDashboard /></PageContainer>
-                  </AdminRoute>
-                } />
-                <Route path="/admin/categories" element={
-                  <AdminRoute>
-                    <PageContainer><AdminCategories /></PageContainer>
-                  </AdminRoute>
-                } />
-                <Route path="/admin/external-services" element={
-                  <AdminRoute>
-                    <PageContainer>
-                      <AdminDashboard defaultTab="external_services">
-                        <AdminExternalServices />
-                      </AdminDashboard>
-                    </PageContainer>
-                  </AdminRoute>
                 } />
 
                 {/* Add direct brand routes for public/legacy links */}

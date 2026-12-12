@@ -240,7 +240,7 @@ export default function MyBids() {
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <div className="text-right mr-4">
                                                 <p className="text-sm text-gray-500 mb-1">Bid Amount</p>
                                                 <p className="text-xl font-bold text-gray-900">

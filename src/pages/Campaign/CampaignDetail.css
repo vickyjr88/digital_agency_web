@@ -1028,52 +1028,9 @@
     font-size: 0.875rem;
 }
 
-/* Utility Classes */
-.px-2 {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-}
+/* No utility classes here: Tailwind provides them, and copies in a page stylesheet override
+   responsive ones (like md:hidden) across the whole site. */
 
-.py-1 {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-}
-
-.bg-gray-100 {
-    background-color: #f3f4f6;
-}
-
-.rounded {
-    border-radius: 0.25rem;
-}
-
-.text-sm {
-    font-size: 0.875rem;
-}
-
-.capitalize {
-    text-transform: capitalize;
-}
-
-.flex {
-    display: flex;
-}
-
-.gap-2 {
-    gap: 0.5rem;
-}
-
-.flex-wrap {
-    flex-wrap: wrap;
-}
-
-.text-blue-600 {
-    color: #2563eb;
-}
-
-.hover\:underline:hover {
-    text-decoration: underline;
-}
 /* AI Generated Content */
 .generated-contents-list {
     display: flex;

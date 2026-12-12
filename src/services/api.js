@@ -206,7 +206,7 @@ class ApiService {
 
   async updateUserRole(userId, role) {
     return this.request(`/admin/users/${userId}/role`, {
-      method: 'PATCH',
+      method: 'PUT',
       body: JSON.stringify({ role }),
     });
   }

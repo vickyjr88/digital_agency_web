@@ -118,14 +118,14 @@ export default function Wallet() {
 
     return (
         <div className="space-y-6">
-            <header className="flex justify-between items-center">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
                         My Wallet
                     </h1>
                     <p className="text-gray-500 mt-1">Manage your funds, deposits, and withdrawals</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-2 sm:gap-3">
                     <Link
                         to="/payment-methods"
                         className="px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors flex items-center gap-2"
@@ -222,7 +222,7 @@ export default function Wallet() {
 
             {/* Tabs */}
             <div className="border-b border-gray-200">
-                <div className="flex gap-6">
+                <div className="flex gap-4 sm:gap-6 overflow-x-auto whitespace-nowrap">
                     <TabButton
                         active={activeTab === 'overview'}
                         onClick={() => setActiveTab('overview')}
