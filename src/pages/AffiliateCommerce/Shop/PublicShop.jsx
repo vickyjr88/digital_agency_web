@@ -20,7 +20,7 @@ import { whatsappMessageUrl } from '../../../utils/whatsapp';
 import ListingActions from '../../../components/shop/ListingActions';
 import ShopAnswers from '../../../components/shop/ShopAnswers';
 import { SHOP_INTRO, shopGraph } from '../../../components/shop/shopFacts';
-import { canonicalUrl, isShopHost, SHOP_ORIGIN } from '../../../config/store';
+import { canonicalUrl, SHOP_ORIGIN } from '../../../config/store';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -287,7 +287,7 @@ export default function PublicShop() {
         type="website"
         image="/volt254-og.png"
         url={canonicalUrl('/shop', searchParams.toString())}
-        jsonLd={shopGraph(isShopHost ? SHOP_ORIGIN : window.location.origin, products)}
+        jsonLd={shopGraph(SHOP_ORIGIN, products)}
       />
       {/* ── Topbar ──────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">

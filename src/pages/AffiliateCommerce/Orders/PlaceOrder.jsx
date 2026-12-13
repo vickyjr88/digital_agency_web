@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { isShopHost, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
+import { SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
 import { productGraph } from '../../../components/shop/shopFacts';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -246,8 +246,8 @@ export default function PlaceOrder() {
           brand: STORE_NAME,
           condition: 'new',
         }}
-        url={`${isShopHost ? SHOP_ORIGIN : window.location.origin}/shop/p/${product.slug}`}
-        jsonLd={productGraph(isShopHost ? SHOP_ORIGIN : window.location.origin, product)}
+        url={`${SHOP_ORIGIN}/shop/p/${product.slug}`}
+        jsonLd={productGraph(SHOP_ORIGIN, product)}
       />
       <div className="max-w-4xl mx-auto px-4">
         <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-500">

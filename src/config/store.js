@@ -13,7 +13,9 @@ export const isShopPage = (pathname) =>
 // One address for a page. Drops affiliate and ad parameters so shared links
 // do not create extra copies in search.
 export function canonicalUrl(pathname, search = '') {
-  const origin = isShopHost ? SHOP_ORIGIN : window.location.origin;
+  // The catalogue also shows on the Dexter host; its address for search is Volt254's.
+  const catalogue = /^\/shop(\/?$|\/(p|store|i)\/)/.test(pathname);
+  const origin = isShopHost || catalogue ? SHOP_ORIGIN : window.location.origin;
   const url = new URL(pathname || '/', origin);
   const params = new URLSearchParams(String(search).replace(/^\?/, ''));
   const category = params.get('cat');
