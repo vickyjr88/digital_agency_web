@@ -607,6 +607,60 @@ class ApiService {
       method: 'DELETE',
     });
   }
+
+  // Shop connections, social posting, and the WhatsApp Status kit.
+  async getConnections() {
+    return this.request('/admin/connections');
+  }
+
+  async saveConnection(provider, body) {
+    return this.request(`/admin/connections/${provider}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async testConnection(provider) {
+    return this.request(`/admin/connections/${provider}/test`, { method: 'POST' });
+  }
+
+  async getSocial() {
+    return this.request('/admin/social');
+  }
+
+  async saveSocialSettings(body) {
+    return this.request('/admin/social/settings', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async previewSocial(channel) {
+    return this.request(`/admin/social/preview?channel=${encodeURIComponent(channel)}`);
+  }
+
+  async postSocialNow(body) {
+    return this.request('/admin/social/post-now', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async takeDownSocialPost(postId) {
+    return this.request(`/admin/social/posts/${postId}`, { method: 'DELETE' });
+  }
+
+  async getStatusKit() {
+    return this.request('/admin/status-kit');
+  }
+
+  async markStatusPosted(postId) {
+    return this.request(`/admin/status-kit/${postId}/posted`, { method: 'POST' });
+  }
+
+  async swapStatusCard(postId) {
+    return this.request(`/admin/status-kit/${postId}/swap`, { method: 'POST' });
+  }
 }
 
 

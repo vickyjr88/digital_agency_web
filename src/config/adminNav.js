@@ -2,8 +2,9 @@
 // `area` is a name from the server's permission table (backend auth/staff.py). The server enforces it; this only
 // decides what to show.
 import {
-  AlertTriangle, ArrowUpRight, BarChart3, Building2, FileText, Handshake, Home, KeyRound, Network,
-  Package, Receipt, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target, UserCheck, Users, Wallet,
+  AlertTriangle, ArrowUpRight, BarChart3, Building2, Cable, FileText, Handshake, Home, KeyRound,
+  Megaphone, Network, Package, Receipt, Share2, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target,
+  UserCheck, Users, Wallet,
 } from 'lucide-react';
 
 export const ADMIN_SECTIONS = [
@@ -19,6 +20,8 @@ export const ADMIN_SECTIONS = [
     pages: [
       { path: '/admin/commerce', label: 'Orders & products', short: 'Orders', icon: ShoppingCart, area: 'orders' },
       { path: '/admin/categories', label: 'Categories', icon: Tags, area: 'catalogue' },
+      { path: '/admin/status-kit', label: 'Status kit', icon: Share2, area: 'catalogue' },
+      { path: '/admin/social', label: 'Social', icon: Megaphone, area: 'catalogue' },
     ],
   },
   {
@@ -53,6 +56,7 @@ export const ADMIN_SECTIONS = [
     pages: [
       { path: '/admin/content', label: 'Generated content', icon: FileText, area: 'marketplace' },
       { path: '/admin/failures', label: 'Failures', icon: AlertTriangle, area: 'marketplace' },
+      { path: '/admin/connections', label: 'Connections', icon: Cable, area: 'keys' },
       { path: '/admin/external-services', label: 'Access keys', icon: KeyRound, area: 'keys' },
     ],
   },

@@ -71,6 +71,9 @@ import AdminBids from './pages/Admin/AdminBids';
 import AdminDisputes from './pages/Admin/AdminDisputes';
 import AdminCategories from './pages/Admin/AdminCategories';
 import AdminExternalServices from './pages/Admin/AdminExternalServices';
+import AdminConnections from './pages/Admin/AdminConnections';
+import AdminSocial from './pages/Admin/AdminSocial';
+import AdminStatusKit from './pages/Admin/AdminStatusKit';
 
 // Affiliate Commerce Pages
 import BrandProfileSetup from './pages/AffiliateCommerce/BrandProfile/BrandProfileSetup';
@@ -202,6 +205,9 @@ function App() {
                     ['team', 'team', <AdminTeam />],
                     ['content', 'marketplace', <AdminDashboard key="content" tab="content" />],
                     ['failures', 'marketplace', <AdminDashboard key="failures" tab="failures" />],
+                    ['connections', 'keys', <AdminConnections />],
+                    ['status-kit', 'catalogue', <AdminStatusKit />],
+                    ['social', 'catalogue', <AdminSocial />],
                     ['external-services', 'keys', <AdminExternalServices />],
                   ].map(([path, area, page]) => (
                     <Route key={path} path={path || undefined} index={!path} element={<RequireArea area={area}>{page}</RequireArea>} />
