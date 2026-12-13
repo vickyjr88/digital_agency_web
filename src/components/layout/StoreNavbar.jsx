@@ -14,6 +14,7 @@ export default function StoreNavbar() {
         </Link>
         <div className="flex items-center gap-2 sm:gap-5">
           <Link to="/shop" className="hidden font-medium text-gray-300 hover:text-white sm:block">Shop</Link>
+          <Link to="/shop/stores" className="text-sm font-medium text-gray-300 hover:text-white sm:text-base">Stores</Link>
           <Link
             to={isAuthenticated ? '/dashboard' : '/login'}
             className="text-sm font-medium text-gray-300 hover:text-white"

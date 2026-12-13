@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
+import { useState, useEffect, useRef } from 'react';
+import { PAGE_SIZE, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -139,31 +139,54 @@ export default function BrandStorefront() {
     return () => clearTimeout(t);
   }, [search]);
 
-  // Load storefront data
+  // Page 1 replaces the list; "Load more" adds the next page to it. A new store or
+  // filter starts again at page 1, and a late answer to an older request is dropped.
+  const view = JSON.stringify([brandProfileId, debouncedSearch, category]);
+  const [paging, setPaging] = useState({ view, page: 1 });
+  if (paging.view !== view) setPaging({ view, page: 1 });
+  const page = paging.view === view ? paging.page : 1;
+  const [loadingMore, setLoadingMore] = useState(false);
+  const latestRequest = useRef(0);
+
   useEffect(() => {
     loadStorefront();
-    // Sync URL
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, page]);
+
+  // Sync URL
+  useEffect(() => {
     const params = {};
     if (debouncedSearch) params.q = debouncedSearch;
     if (category !== 'all') params.cat = category;
     setSearchParams(params, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandProfileId, debouncedSearch, category]);
+  }, [view]);
 
   const loadStorefront = async () => {
+    const request = ++latestRequest.current;
+    const first = page === 1;
     try {
-      setLoading(true);
+      setLoading(first);
+      setLoadingMore(!first);
       setError(null);
-      const params = {};
+      const params = { page, page_size: PAGE_SIZE };
       if (debouncedSearch) params.search = debouncedSearch;
       if (category !== 'all') params.category = category;
       const res = await productsApi.getStorefront(brandProfileId, params);
-      setStorefront(res.data);
+      if (request !== latestRequest.current) return;
+      setStorefront(prev => {
+        if (first) return res.data;
+        const seen = new Set((prev?.products || []).map(p => p.id));
+        return { ...res.data, products: [...(prev?.products || []), ...res.data.products.filter(p => !seen.has(p.id))] };
+      });
     } catch (err) {
       console.error('Failed to load storefront:', err);
-      setError('This storefront could not be found.');
+      if (request === latestRequest.current && first) setError('This storefront could not be found.');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -409,10 +432,23 @@ export default function BrandStorefront() {
 
         {/* Product grid */}
         {!loading && products.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
             {products.map(product => (
               <ProductCard key={product.id} product={{ ...product, brand_profile_id: brandProfileId, brand_name: brand?.brand_name }} whatsappNumber={brand?.whatsapp_number} />
             ))}
+          </div>
+        )}
+
+        {!loading && products.length > 0 && products.length < (storefront?.total || 0) && (
+          <div className="flex flex-col items-center gap-2 mt-10">
+            <p className="text-sm text-gray-500">Showing {products.length} of {storefront.total}</p>
+            <button
+              onClick={() => setPaging({ view, page: page + 1 })}
+              disabled={loadingMore}
+              className="px-6 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 font-medium text-sm disabled:opacity-60"
+            >
+              {loadingMore ? 'Loading…' : 'Load more'}
+            </button>
           </div>
         )}
       </main>

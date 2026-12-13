@@ -7,6 +7,9 @@ export const SHOP_ORIGIN = 'https://volt254.co.ke';
 // volt254.co.ke (and the old shop. address) opens on the shop; other hosts keep the landing page.
 export const isShopHost = /^(www\.)?volt254\.co\.ke$|^shop\./.test(window.location.hostname);
 
+// How many products or stores a shop page shows at a time.
+export const PAGE_SIZE = 25;
+
 export const isShopPage = (pathname) =>
   isShopHost || pathname === '/shop' || pathname.startsWith('/shop/');
 

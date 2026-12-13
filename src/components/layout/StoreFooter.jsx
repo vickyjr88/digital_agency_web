@@ -11,6 +11,7 @@ export default function StoreFooter() {
         <p>Order on WhatsApp. We confirm price and delivery in the chat.</p>
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
           <Link to="/shop" className="hover:text-white">Shop</Link>
+          <Link to="/shop/stores" className="hover:text-white">All stores</Link>
           <a href={whatsappMessageUrl(STORE_WHATSAPP, `Hi ${STORE_NAME}, I have a question.`)} target="_blank" rel="noopener noreferrer" className="hover:text-white">
             WhatsApp {STORE_WHATSAPP}
           </a>

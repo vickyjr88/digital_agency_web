@@ -93,6 +93,7 @@ import BrandInfluencers from './pages/AffiliateCommerce/Influencers/BrandInfluen
 import InfluencerAffiliateDashboard from './pages/AffiliateCommerce/Analytics/InfluencerDashboard';
 import PublicShop from './pages/AffiliateCommerce/Shop/PublicShop';
 import BrandStorefront from './pages/AffiliateCommerce/Shop/BrandStorefront';
+import ShopStores from './pages/AffiliateCommerce/Shop/ShopStores';
 import InfluencerStorefront from './pages/AffiliateCommerce/Shop/InfluencerStorefront';
 import MyLinks from './pages/AffiliateCommerce/MyLinks/MyLinks';
 
@@ -352,6 +353,7 @@ function App() {
                 <Route path="/shop/p/:slug" element={
                   <PlaceOrder />
                 } />
+                <Route path="/shop/stores" element={<ShopStores />} />
                 <Route path="/shop/store/:brandProfileId" element={
                   <BrandStorefront />
                 } />
