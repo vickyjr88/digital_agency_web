@@ -1,0 +1,38 @@
+// Shop events for Google Analytics. window.dataLayer only exists where Tag Manager
+// was loaded (see index.html), so this does nothing elsewhere. No names or phone
+// numbers are ever sent.
+const GA_ID = 'G-4DPGTJQK2Q';
+
+function gtag() {
+  // Tag Manager's Google tag reads these commands only as an arguments object.
+  window.dataLayer.push(arguments); // eslint-disable-line prefer-rest-params
+}
+
+export function track(name, params = {}) {
+  if (!window.dataLayer) return;
+  gtag('event', name, { ...params, send_to: GA_ID });
+}
+
+export const gaItem = (item, quantity = item.quantity || 1) => ({
+  item_id: item.product_id,
+  item_name: item.name,
+  item_brand: item.brand_name || undefined,
+  price: item.price ?? undefined,
+  quantity,
+});
+
+export const gaValue = (items) => ({
+  currency: 'KES',
+  value: items.reduce((sum, i) => sum + (i.price ?? 0) * (i.quantity || 1), 0),
+});
+
+// Every WhatsApp link on a shop page. Buttons that are not links call track() themselves.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest?.('a[href^="https://wa.me/"]');
+  if (!link || !window.location.pathname.startsWith('/shop')) return;
+  track('whatsapp_click', {
+    button: link.dataset.wa || 'chat',
+    item_name: link.dataset.item,
+    page_path: window.location.pathname,
+  });
+}, true);

@@ -26,6 +26,7 @@ import { useAuth } from '../../../context/AuthContext';
 import SEO from '../../../components/SEO';
 import { whatsappInquiryUrl, whatsappMessageUrl } from '../../../utils/whatsapp';
 import { cartItemFrom, useCart } from '../../../context/CartContext';
+import { track } from '../../../utils/analytics';
 import { trackEvent } from '../../../lib/posthog';
 
 export default function PlaceOrder() {
@@ -219,6 +220,7 @@ export default function PlaceOrder() {
     toast.success('Added to cart', { description: product.name });
   };
   const orderOnWhatsApp = () => {
+    track('whatsapp_click', { button: 'order', item_name: product.name, page_path: window.location.pathname });
     if (!cart.has(cartItem)) cart.add(cartItem, quantity);
     cart.open();
   };
@@ -359,6 +361,8 @@ export default function PlaceOrder() {
                   {whatsappHref && (
                     <a
                       href={whatsappHref}
+                      data-wa="inquire"
+                      data-item={product.name}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
@@ -420,6 +424,8 @@ export default function PlaceOrder() {
             {product.is_digital && storePhone && (
               <a
                 href={whatsappMessageUrl(storePhone, `Hi, I have a question about "${product.name}". ${window.location.href}`)}
+                data-wa="ask"
+                data-item={product.name}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mb-6 w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"

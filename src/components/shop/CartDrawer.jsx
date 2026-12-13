@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle, Loader, MessageCircle, Minus, Package, Plus, Trash2, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { ordersApi } from '../../services/affiliateApi';
+import { gaItem, gaValue, track } from '../../utils/analytics';
 
 const CUSTOMER_KEY = 'store254_customer';
 const EMPTY = { customer_name: '', customer_phone: '', delivery_area: '', notes: '' };
@@ -61,6 +62,7 @@ export default function CartDrawer() {
         )),
       });
       localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ ...form, notes: '' }));
+      track('whatsapp_order', { ...gaValue(items), transaction_id: data.reference, items: items.map((i) => gaItem(i)) });
       setSent(data);
       clear();
       if (tab && data.stores.length === 1) {
@@ -103,6 +105,7 @@ export default function CartDrawer() {
               <a
                 key={store.brand_profile_id}
                 href={store.whatsapp_url}
+                data-wa="send_order"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-3 font-semibold text-white hover:bg-[#20bd5a]"

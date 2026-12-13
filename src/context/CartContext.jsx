@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { gaItem, gaValue, track } from '../utils/analytics';
 
 const KEY = 'store254_cart';
 const CartContext = createContext(null);
@@ -46,11 +47,14 @@ export function CartProvider({ children }) {
     open: () => setIsOpen(true),
     close: () => setIsOpen(false),
     has: (item) => items.some((i) => lineKey(i) === lineKey(item)),
-    add: (item, quantity = 1) => setItems((current) => {
-      const found = current.find((i) => lineKey(i) === lineKey(item));
-      if (!found) return [...current, { ...item, quantity }];
-      return current.map((i) => (i === found ? { ...i, ...item, quantity: Math.min(i.quantity + quantity, 99) } : i));
-    }),
+    add: (item, quantity = 1) => {
+      track('add_to_cart', { ...gaValue([{ ...item, quantity }]), items: [gaItem(item, quantity)] });
+      setItems((current) => {
+        const found = current.find((i) => lineKey(i) === lineKey(item));
+        if (!found) return [...current, { ...item, quantity }];
+        return current.map((i) => (i === found ? { ...i, ...item, quantity: Math.min(i.quantity + quantity, 99) } : i));
+      });
+    },
     setQuantity: (item, quantity) => setItems((current) =>
       current.map((i) => (lineKey(i) === lineKey(item) ? { ...i, quantity: Math.min(Math.max(quantity, 1), 99) } : i))),
     remove: (item) => setItems((current) => current.filter((i) => lineKey(i) !== lineKey(item))),
