@@ -277,9 +277,9 @@ export default function PublicShop() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEO
-        title="Store254 - Shop online in Kenya, order on WhatsApp"
-        description="Computers, phones and more from Store254. Order on WhatsApp and we confirm price and delivery in the chat."
-        keywords="online shopping Kenya, digital products, e-commerce, buy online, instant downloads, secure payments, Store254"
+        title="Volt254 - Shop online in Kenya, order on WhatsApp"
+        description="Computers, phones and more from Volt254. Order on WhatsApp and we confirm price and delivery in the chat."
+        keywords="online shopping Kenya, digital products, e-commerce, buy online, instant downloads, secure payments, Volt254"
         type="website"
         image="/og-images/shop.png"
       />

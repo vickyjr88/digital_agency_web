@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
-import { STORE_NAME, STORE_WHATSAPP } from '../../config/store';
+import { STORE_HANDLE, STORE_NAME, STORE_WHATSAPP } from '../../config/store';
+import VoltLogo from './VoltLogo';
 import { whatsappMessageUrl } from '../../utils/whatsapp';
 
 export default function StoreFooter() {
   return (
-    <footer className="bg-gray-900 py-10 pb-24 text-gray-400">
+    <footer className="bg-[#0B0D12] py-10 pb-24 text-gray-400">
       <div className="mx-auto max-w-7xl space-y-4 px-4 text-center text-sm">
-        <p className="text-xl font-bold text-white">{STORE_NAME}</p>
+        <div className="flex justify-center"><VoltLogo /></div>
         <p>Order on WhatsApp. We confirm price and delivery in the chat.</p>
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
           <Link to="/shop" className="hover:text-white">Shop</Link>
@@ -17,7 +18,7 @@ export default function StoreFooter() {
           <Link to="/privacy" className="hover:text-white">Privacy</Link>
           <Link to="/terms" className="hover:text-white">Terms</Link>
         </div>
-        <p className="text-gray-500">&copy; {new Date().getFullYear()} {STORE_NAME}.</p>
+        <p className="text-gray-500">&copy; {new Date().getFullYear()} {STORE_NAME} · {STORE_HANDLE}</p>
       </div>
     </footer>
   );

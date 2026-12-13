@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { STORE_NAME } from '../../../config/store';
 import { useParams, Link } from 'react-router-dom';
 import {
   Package,
@@ -143,7 +144,7 @@ export default function InfluencerStorefront() {
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <SEO
-        title={`${influencer.display_name}'s Curated Shop | Store254`}
+        title={`${influencer.display_name}'s Curated Shop | ${STORE_NAME}`}
         description={`Browse products curated by ${influencer.display_name}. Shop high-quality digital and physical products recommended by your favorite creator.`}
         image={influencer.profile_image_url}
         type="website"

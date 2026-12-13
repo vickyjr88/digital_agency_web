@@ -2053,3 +2053,50 @@ body {
     content: none;
   }
 }
+
+/* Volt254 shop theme: near black and volt yellow. Applied to <body> on shop pages only. */
+body.volt {
+  --volt: #e6ff2b;
+  --volt-strong: #d3ec12;
+  --volt-ink: #0b0d12;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+
+  /* The shop's blue and indigo classes become ink on light backgrounds and volt tints behind it. */
+  --color-blue-50: #fbffe6;
+  --color-blue-100: #f3ffb8;
+  --color-blue-200: #e9ff6e;
+  --color-blue-300: #e6ff2b;
+  --color-blue-400: #c4db1f;
+  --color-blue-500: #0b0d12;
+  --color-blue-600: #0b0d12;
+  --color-blue-700: #1f2330;
+  --color-blue-800: #0b0d12;
+  --color-blue-900: #0b0d12;
+  --color-indigo-50: #fbffe6;
+  --color-indigo-100: #f3ffb8;
+  --color-indigo-500: #0b0d12;
+  --color-indigo-600: #1f2330;
+  --color-indigo-700: #0b0d12;
+  --color-indigo-900: #0b0d12;
+}
+
+body.volt h1,
+body.volt h2,
+body.volt h3,
+.volt-heading {
+  font-family: "Space Grotesk", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Main actions are volt yellow with ink text. */
+body.volt .bg-blue-600,
+body.volt .bg-indigo-600,
+body.volt .bg-blue-600\/90 {
+  background-color: var(--volt);
+  color: var(--volt-ink);
+}
+
+body.volt .hover\:bg-blue-700:hover,
+body.volt .hover\:bg-indigo-700:hover {
+  background-color: var(--volt-strong);
+  color: var(--volt-ink);
+}

@@ -11,7 +11,7 @@ export default function CartButton({ floating = false }) {
       aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}
       className={floating
         ? 'fixed bottom-24 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl hover:bg-blue-700'
-        : 'relative rounded-lg p-2 text-gray-700 hover:bg-gray-100'}
+        : 'relative rounded-lg p-2 text-white hover:bg-white/10'}
     >
       <ShoppingCart className="h-6 w-6" />
       {count > 0 && (

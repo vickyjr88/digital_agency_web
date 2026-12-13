@@ -23,7 +23,8 @@ export default function SEO({
   article = null,
   product = null,
 }) {
-  const brand = typeof window !== 'undefined' && isShopPage(window.location.pathname) ? STORE_NAME : 'Dexter';
+  const onShop = typeof window !== 'undefined' && isShopPage(window.location.pathname);
+  const brand = onShop ? STORE_NAME : 'Dexter';
   siteName = siteName || brand;
   author = author || brand;
   imageAlt = imageAlt || brand;
@@ -33,7 +34,7 @@ export default function SEO({
 
   // Default OG image if none provided
   const defaultImage = typeof window !== 'undefined'
-    ? `${window.location.origin}/og-image.png`
+    ? `${window.location.origin}${onShop ? '/volt254-og.png' : '/og-image.png'}`
     : '/og-image.png';
 
   const ogImage = image || defaultImage;

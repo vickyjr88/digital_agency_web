@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -47,6 +47,14 @@ export default function AppLayout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const closeMobileSidebar = () => setMobileSidebarOpen(false);
+
+  // The Volt254 colours and fonts apply to the shop only. Set on <body> so the
+  // cart drawer, which sits outside this layout, is themed too.
+  const themed = isShopPage(location.pathname) && !/^\/(admin|dashboard)/.test(location.pathname);
+  useEffect(() => {
+    document.body.classList.toggle('volt', themed);
+    return () => document.body.classList.remove('volt');
+  }, [themed]);
 
   // Define public routes that should never show sidebar (even when authenticated)
   const publicRoutes = [
@@ -300,7 +308,7 @@ export default function AppLayout() {
     );
   }
 
-  // Public layout with navbar and footer. The shop wears the Store254 brand.
+  // Public layout with navbar and footer. The shop wears the Volt254 brand.
   const shop = isShopPage(location.pathname);
   return (
     <div className="min-h-screen flex flex-col bg-white">

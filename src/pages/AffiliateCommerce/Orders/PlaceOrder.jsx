@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { STORE_NAME } from '../../../config/store';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -227,19 +228,19 @@ export default function PlaceOrder() {
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <SEO
-        title={`${product.name} - Buy on Store254`}
+        title={`${product.name} - Buy on ${STORE_NAME}`}
         description={product.description || (callToOrder
           ? `${product.name}. Price on request. Inquire on WhatsApp for the price.`
-          : `Buy ${product.name} on Store254. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`)}
+          : `Buy ${product.name} on ${STORE_NAME}. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`)}
         image={product.images && product.images.length > 0 ? product.images[0] : (product.thumbnail || null)}
         imageAlt={product.name}
         type="product"
-        keywords={`${product.category || 'product'}, ${product.name}, ${product.is_digital ? 'digital download' : 'buy online'}, Store254, Kenya e-commerce`}
+        keywords={`${product.category || 'product'}, ${product.name}, ${product.is_digital ? 'digital download' : 'buy online'}, ${STORE_NAME}, Kenya e-commerce`}
         product={callToOrder ? undefined : {
           price: product.price,
           currency: 'KES',
           availability: product.status === 'active' ? 'in stock' : 'out of stock',
-          brand: 'Store254',
+          brand: STORE_NAME,
           condition: 'new',
         }}
       />
