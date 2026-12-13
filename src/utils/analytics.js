@@ -11,6 +11,20 @@ function gtag() {
 export function track(name, params = {}) {
   if (!window.dataLayer) return;
   gtag('event', name, { ...params, send_to: GA_ID });
+  if (params.items) pushCatalogEvent(name, params);
+}
+
+// For ad pixels set up in Tag Manager: catalog_view_item, catalog_add_to_cart and
+// catalog_whatsapp_order carry the same product ids as the feeds, so dynamic ads can match them.
+function pushCatalogEvent(name, { items, value }) {
+  window.dataLayer.push({
+    event: `catalog_${name}`,
+    content_type: 'product',
+    content_ids: items.map((i) => i.item_id),
+    contents: items.map((i) => ({ id: i.item_id, quantity: i.quantity, item_price: i.price })),
+    value,
+    currency: 'KES',
+  });
 }
 
 export const gaItem = (item, quantity = item.quantity || 1) => ({

@@ -3,7 +3,7 @@
 // decides what to show.
 import {
   AlertTriangle, ArrowUpRight, BarChart3, Building2, Cable, FileText, Handshake, Home, KeyRound,
-  Megaphone, Network, Package, Receipt, Share2, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target,
+  Megaphone, Network, Package, Receipt, Rss, Share2, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target,
   UserCheck, Users, Wallet,
 } from 'lucide-react';
 
@@ -22,6 +22,7 @@ export const ADMIN_SECTIONS = [
       { path: '/admin/categories', label: 'Categories', icon: Tags, area: 'catalogue' },
       { path: '/admin/status-kit', label: 'Status kit', icon: Share2, area: 'catalogue' },
       { path: '/admin/social', label: 'Social', icon: Megaphone, area: 'catalogue' },
+      { path: '/admin/ad-feeds', label: 'Ad feeds', icon: Rss, area: 'catalogue' },
     ],
   },
   {

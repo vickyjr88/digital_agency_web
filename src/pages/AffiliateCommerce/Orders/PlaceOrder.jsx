@@ -27,7 +27,7 @@ import { useAuth } from '../../../context/AuthContext';
 import SEO from '../../../components/SEO';
 import { whatsappInquiryUrl, whatsappMessageUrl } from '../../../utils/whatsapp';
 import { cartItemFrom, useCart } from '../../../context/CartContext';
-import { track } from '../../../utils/analytics';
+import { gaItem, track } from '../../../utils/analytics';
 import { trackEvent } from '../../../lib/posthog';
 
 export default function PlaceOrder() {
@@ -80,6 +80,15 @@ export default function PlaceOrder() {
       setLoading(true);
       const response = await productsApi.getBySlug(slug);
       setProduct(response.data);
+      const viewed = response.data;
+      if (viewed?.id) {
+        const price = viewed.price == null ? undefined : Number(viewed.price);
+        track('view_item', {
+          currency: 'KES',
+          value: price ?? 0,
+          items: [gaItem({ product_id: viewed.id, name: viewed.name, brand_name: viewed.brand_name, price })],
+        });
+      }
       if (response.data?.brand_profile_id) {
         try {
           const contact = await brandProfileApi.getContactInfo(response.data.brand_profile_id);

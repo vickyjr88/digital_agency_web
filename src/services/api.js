@@ -650,6 +650,10 @@ class ApiService {
     return this.request(`/admin/social/posts/${postId}`, { method: 'DELETE' });
   }
 
+  async getAdFeeds() {
+    return this.request('/admin/feeds');
+  }
+
   async getStatusKit() {
     return this.request('/admin/status-kit');
   }
