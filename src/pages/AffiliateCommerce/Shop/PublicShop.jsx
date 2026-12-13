@@ -240,11 +240,12 @@ export default function PublicShop() {
         jsonLd={shopGraph(SHOP_ORIGIN, products)}
       />
       {/* ── Topbar ──────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+      {/* The search row stays put under the top bar; categories and sorting scroll away. */}
+      <header className="sticky top-16 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <SearchBox
             id="shop-search"
-            placeholder="Search products, stores, categories…"
+            placeholder="Search the shop…"
             className="flex-1 max-w-xl"
             value={search}
             onChange={text => { setSearch(text); setPage(1); }}
@@ -276,83 +277,83 @@ export default function PublicShop() {
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Category chips + filter row */}
-        <div className={`${showFilters ? 'block' : 'hidden md:block'} border-t border-gray-100 bg-white`}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-            {/* Category chips row */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-2 scrollbar-hide">
-              <Tag className="w-4 h-4 text-gray-400 shrink-0" />
+      {/* Category chips + filter row */}
+      <div className={`${showFilters ? 'block max-md:sticky max-md:top-32 max-md:z-30' : 'hidden md:block'} border-b border-gray-200 bg-white`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+          {/* Category chips row */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-2 scrollbar-hide">
+            <Tag className="w-4 h-4 text-gray-400 shrink-0" />
+            <Link
+              to="/shop"
+              onClick={() => { setCategory('all'); setPage(1); }}
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
+                category === 'all'
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              All Categories
+            </Link>
+            {categories.map(cat => (
               <Link
-                to="/shop"
-                onClick={() => { setCategory('all'); setPage(1); }}
+                key={cat}
+                to={`/shop?cat=${encodeURIComponent(cat)}`}
+                onClick={() => { setCategory(cat); setPage(1); }}
                 className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
-                  category === 'all'
+                  category === cat
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
-                All Categories
+                {cat}
               </Link>
-              {categories.map(cat => (
-                <Link
-                  key={cat}
-                  to={`/shop?cat=${encodeURIComponent(cat)}`}
-                  onClick={() => { setCategory(cat); setPage(1); }}
-                  className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
-                    category === cat
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
-                >
-                  {cat}
-                </Link>
-              ))}
+            ))}
+          </div>
+
+          {/* Additional filters */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Type */}
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4 text-gray-400" />
+              <select
+                value={productType}
+                onChange={e => { setProductType(e.target.value); setPage(1); }}
+                className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="all">All Types</option>
+                <option value="digital">Digital only</option>
+                <option value="physical">Physical only</option>
+              </select>
             </div>
 
-            {/* Additional filters */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Type */}
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-gray-400" />
-                <select
-                  value={productType}
-                  onChange={e => { setProductType(e.target.value); setPage(1); }}
-                  className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="all">All Types</option>
-                  <option value="digital">Digital only</option>
-                  <option value="physical">Physical only</option>
-                </select>
-              </div>
-
-              {/* Sort */}
-              <div className="flex items-center gap-2 ml-auto">
-                <span className="text-sm text-gray-500">Sort:</span>
-                <select
-                  value={sortBy}
-                  onChange={e => { setSortBy(e.target.value); setPage(1); }}
-                  className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="newest">{debouncedSearch ? 'Best match' : 'Newest'}</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                </select>
-              </div>
-
-              {/* Clear filters */}
-              {hasActiveFilters && (
-                <button
-                  onClick={clearFilters}
-                  className="flex items-center gap-1 text-sm text-red-600 hover:text-red-700 font-medium"
-                >
-                  <X className="w-3 h-3" /> Clear
-                </button>
-              )}
+            {/* Sort */}
+            <div className="flex items-center gap-2 ml-auto">
+              <span className="text-sm text-gray-500">Sort:</span>
+              <select
+                value={sortBy}
+                onChange={e => { setSortBy(e.target.value); setPage(1); }}
+                className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="newest">{debouncedSearch ? 'Best match' : 'Newest'}</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
             </div>
+
+            {/* Clear filters */}
+            {hasActiveFilters && (
+              <button
+                onClick={clearFilters}
+                className="flex items-center gap-1 text-sm text-red-600 hover:text-red-700 font-medium"
+              >
+                <X className="w-3 h-3" /> Clear
+              </button>
+            )}
           </div>
         </div>
-      </header>
+      </div>
 
       {/* ── Body ────────────────────────────────────────────────────────────── */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

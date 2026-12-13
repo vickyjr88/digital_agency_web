@@ -56,6 +56,8 @@ export default function SearchBox({ id, value, onChange, onCategory, onSeeAll, s
     setOpen(false);
     document.getElementById(id)?.blur();
     item?.pick?.();
+    // The box is still on screen when scrolled down, so start the chosen page at its top.
+    window.scrollTo(0, 0);
     if (item?.to) navigate(item.to);
   };
 

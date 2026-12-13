@@ -339,7 +339,7 @@ export default function BrandStorefront() {
       </div>
 
       {/* ── Filters ──────────────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+      <div className="sticky top-16 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-3">
           <SearchBox
             id="store-search"
