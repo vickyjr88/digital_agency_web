@@ -18,6 +18,9 @@ export default function ProfileSettings({ user, setUser }) {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
+    // The server asks for the current password before it changes either of these.
+    const needsPassword = formData.email !== (user?.email || '') || Boolean(formData.newPassword);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage({ type: '', text: '' });
@@ -38,8 +41,15 @@ export default function ProfileSettings({ user, setUser }) {
             if (formData.newPassword) {
                 updateData.password = formData.newPassword;
             }
+            if (needsPassword) {
+                updateData.current_password = formData.currentPassword;
+            }
 
-            await api.updateProfile(updateData);
+            const result = await api.updateProfile(updateData);
+            // A new email comes with a new session token.
+            if (result?.access_token) {
+                localStorage.setItem('token', result.access_token);
+            }
 
             // Refresh user data locally
             setUser(prev => ({ ...prev, name: formData.name, email: formData.email, user_type: formData.user_type }));
@@ -144,6 +154,8 @@ export default function ProfileSettings({ user, setUser }) {
                                     name="newPassword"
                                     value={formData.newPassword}
                                     onChange={handleChange}
+                                    minLength={8}
+                                    autoComplete="new-password"
                                     placeholder="Leave blank to keep current"
                                     className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                                 />
@@ -165,6 +177,26 @@ export default function ProfileSettings({ user, setUser }) {
                         </div>
                     </div>
                 </div>
+
+                {needsPassword && (
+                    <div className="space-y-2">
+                        <label htmlFor="currentPassword" className="text-sm font-medium text-gray-700">Current Password</label>
+                        <div className="relative">
+                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                            <input
+                                id="currentPassword"
+                                type="password"
+                                name="currentPassword"
+                                value={formData.currentPassword}
+                                onChange={handleChange}
+                                required
+                                autoComplete="current-password"
+                                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                            />
+                        </div>
+                        <p className="text-xs text-gray-500">Needed to change your email or password.</p>
+                    </div>
+                )}
 
                 <div className="pt-4 flex justify-end">
                     <button
