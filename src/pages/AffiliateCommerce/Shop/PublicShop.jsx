@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Search,
   Filter,
   Package,
   Zap,
@@ -16,6 +15,7 @@ import SEO from '../../../components/SEO';
 import ListingActions from '../../../components/shop/ListingActions';
 import ShopAnswers from '../../../components/shop/ShopAnswers';
 import StorefrontCard from '../../../components/shop/StorefrontCard';
+import SearchBox from '../../../components/shop/SearchBox';
 import { SHOP_INTRO, shopGraph } from '../../../components/shop/shopFacts';
 import { canonicalUrl, PAGE_SIZE, SHOP_ORIGIN } from '../../../config/store';
 
@@ -190,7 +190,8 @@ export default function PublicShop() {
         status: 'active',
         page,
         page_size: PAGE_SIZE,
-        sort: sortBy,
+        // While searching, the default order is the closest match first.
+        sort: debouncedSearch && sortBy === 'newest' ? 'relevance' : sortBy,
       };
       if (debouncedSearch) params.search = debouncedSearch;
       if (category !== 'all') params.category = category;
@@ -241,30 +242,15 @@ export default function PublicShop() {
       {/* ── Topbar ──────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Search bar */}
-          <form role="search" className="relative flex-1 max-w-xl" onSubmit={event => event.preventDefault()}>
-            <label htmlFor="shop-search" className="sr-only">Search Volt254 products</label>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              id="shop-search"
-              name="q"
-              type="search"
-              value={search}
-              onChange={e => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Search products…"
-              className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => { setSearch(''); setPage(1); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </form>
+          <SearchBox
+            id="shop-search"
+            placeholder="Search products, stores, categories…"
+            className="flex-1 max-w-xl"
+            value={search}
+            onChange={text => { setSearch(text); setPage(1); }}
+            onCategory={name => { setSearch(''); setCategory(name); setPage(1); }}
+            onSeeAll={() => { setCategory('all'); setProductType('all'); setPage(1); }}
+          />
 
           {/* Storefronts & Filter toggles */}
           <div className="flex items-center gap-2">
@@ -348,7 +334,7 @@ export default function PublicShop() {
                   onChange={e => { setSortBy(e.target.value); setPage(1); }}
                   className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="newest">Newest</option>
+                  <option value="newest">{debouncedSearch ? 'Best match' : 'Newest'}</option>
                   <option value="price_asc">Price: Low to High</option>
                   <option value="price_desc">Price: High to Low</option>
                 </select>

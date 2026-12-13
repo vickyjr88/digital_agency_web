@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { PAGE_SIZE, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  Search,
   Package,
   ShoppingCart,
   Zap,
@@ -20,6 +19,7 @@ import {
 import { productsApi } from '../../../services/affiliateApi';
 import SEO from '../../../components/SEO';
 import ListingActions from '../../../components/shop/ListingActions';
+import SearchBox from '../../../components/shop/SearchBox';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -341,25 +341,16 @@ export default function BrandStorefront() {
       {/* ── Filters ──────────────────────────────────────────────────────── */}
       <div className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-3">
-          {/* Search */}
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search products…"
-              className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+          <SearchBox
+            id="store-search"
+            storeId={brandProfileId}
+            placeholder="Search this store…"
+            className="flex-1 min-w-[14rem] max-w-sm"
+            value={search}
+            onChange={setSearch}
+            onCategory={name => { setSearch(''); setCategory(name); }}
+            onSeeAll={() => setCategory('all')}
+          />
 
           {/* Category chips */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 flex-1">

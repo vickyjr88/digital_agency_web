@@ -82,6 +82,10 @@ export const brandProfileApi = {
 // PRODUCTS
 // ============================================================================
 
+export const searchApi = {
+  suggest: (params, config) => api.get('/search/suggest', { params, ...config }),
+};
+
 export const productsApi = {
   // Create product
   create: (data) => api.post('/products/', data),
