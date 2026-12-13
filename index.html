@@ -9,6 +9,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" />
     <title>Dexter - Content Generation</title>
+    <!-- Google Tag Manager: the Volt254 shop only, never the dashboard or admin pages -->
+    <script>
+      if (/^(www\.)?volt254\.co\.ke$|^shop\.vitaldigitalmedia\.net$/.test(location.hostname) && !/^\/(admin|dashboard)/.test(location.pathname)) {
+        (function (w, d, s, l, i) {
+          w[l] = w[l] || [];
+          w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var f = d.getElementsByTagName(s)[0], j = d.createElement(s);
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;
+          f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-K7967D6Z');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
