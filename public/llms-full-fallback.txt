@@ -1,0 +1,9 @@
+# Volt254
+
+> Volt254 is an online shop for Kenya. You browse products at volt254.co.ke and order on WhatsApp. The shop confirms the price and delivery in the chat. Prices are in Kenyan shillings (KES).
+
+The live catalogue is published at this address when the shop API is reachable. Until then, start at https://volt254.co.ke/shop.
+
+Categories: Computers & Laptops, Smartphones & Gadgets, Clothing & Accessories, E-Books & Guides.
+
+WhatsApp: +254727206415.

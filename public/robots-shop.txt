@@ -1,0 +1,83 @@
+User-agent: *
+Allow: /shop
+Allow: /privacy
+Allow: /terms
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+Disallow: /affiliate
+Disallow: /wallet
+Disallow: /campaigns
+Disallow: /billing
+Disallow: /profile
+Disallow: /trends
+Disallow: /my-brands
+Disallow: /marketplace
+Disallow: /shop/payment
+Disallow: /shop/digital-library
+
+# AI search and answer engines may read the public shop.
+# Facts for language models: /llms.txt and the full catalogue at /llms-full.txt
+
+User-agent: GPTBot
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /shop
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://volt254.co.ke/sitemap.xml

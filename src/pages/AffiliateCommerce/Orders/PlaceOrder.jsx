@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { STORE_NAME } from '../../../config/store';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { isShopHost, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
+import { productGraph } from '../../../components/shop/shopFacts';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Package,
@@ -245,8 +246,21 @@ export default function PlaceOrder() {
           brand: STORE_NAME,
           condition: 'new',
         }}
+        url={`${isShopHost ? SHOP_ORIGIN : window.location.origin}/shop/p/${product.slug}`}
+        jsonLd={productGraph(isShopHost ? SHOP_ORIGIN : window.location.origin, product)}
       />
       <div className="max-w-4xl mx-auto px-4">
+        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-500">
+          <Link to="/shop" className="hover:text-blue-700">Shop</Link>
+          {product.category && (
+            <>
+              <span aria-hidden="true"> / </span>
+              <Link to={`/shop?cat=${encodeURIComponent(product.category)}`} className="hover:text-blue-700">{product.category}</Link>
+            </>
+          )}
+          <span aria-hidden="true"> / </span>
+          <span className="text-gray-900">{product.name}</span>
+        </nav>
         <div className="grid md:grid-cols-2 gap-8">
           {/* Product Details */}
           <div className="bg-white rounded-lg shadow-md p-6">
@@ -279,6 +293,13 @@ export default function PlaceOrder() {
                 </span>
               )}
             </div>
+            <p className="answer-lead mb-4 text-sm leading-6 text-gray-600">
+              {callToOrder
+                ? `${product.name} is listed on Volt254 with the price on request. Message the shop on WhatsApp to confirm the price and whether it is available.`
+                : product.is_digital
+                  ? `${product.name} is a digital product on Volt254 for KES ${parseFloat(product.price).toLocaleString()}. You buy it on the product page.`
+                  : `${product.name} is sold on Volt254 in Kenya for KES ${parseFloat(product.price).toLocaleString()}. Order it on WhatsApp and the shop confirms delivery.`}
+            </p>
 
             <div className="mb-4">
               {callToOrder ? (

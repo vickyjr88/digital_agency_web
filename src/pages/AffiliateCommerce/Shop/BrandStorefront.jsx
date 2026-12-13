@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { STORE_NAME } from '../../../config/store';
+import { isShopHost, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -203,6 +203,15 @@ export default function BrandStorefront() {
         title={brand && brand.brand_name !== STORE_NAME ? `${brand.brand_name} — ${STORE_NAME}` : STORE_NAME}
         description={brand?.business_description || `Browse products from ${brand?.brand_name || 'this brand'} on ${STORE_NAME}.`}
         type="website"
+        url={brand ? `${isShopHost ? SHOP_ORIGIN : window.location.origin}/shop/store/${brand.id}` : undefined}
+        jsonLd={brand ? {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: brand.brand_name,
+          description: brand.business_description || `${brand.brand_name} sells on Volt254 in Kenya.`,
+          url: `${isShopHost ? SHOP_ORIGIN : window.location.origin}/shop/store/${brand.id}`,
+          isPartOf: { '@id': `${isShopHost ? SHOP_ORIGIN : window.location.origin}/shop#website` },
+        } : undefined}
       />
 
       {/* ── Header / Hero ────────────────────────────────────────────────── */}

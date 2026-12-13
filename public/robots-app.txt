@@ -1,0 +1,15 @@
+User-agent: *
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+Disallow: /affiliate
+Disallow: /wallet
+Disallow: /campaigns
+Disallow: /billing
+Disallow: /profile
+Disallow: /shop/payment
+Disallow: /shop/digital-library
+
+Sitemap: https://dexter.vitaldigitalmedia.net/sitemap.xml

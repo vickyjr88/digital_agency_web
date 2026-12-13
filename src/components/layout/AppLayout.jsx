@@ -39,6 +39,8 @@ import StoreFooter from './StoreFooter';
 import FloatingWhatsApp from '../FloatingWhatsApp';
 import CartButton from '../shop/CartButton';
 import { isShopPage } from '../../config/store';
+import { Helmet } from 'react-helmet-async';
+import { robotsFor } from '../SEO/indexing';
 
 export default function AppLayout() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -236,6 +238,9 @@ export default function AppLayout() {
   if (isAdminRoute) {
     return (
       <div className="min-h-screen bg-gray-50">
+        <Helmet>
+          <meta name="robots" content={robotsFor(location.pathname, location.search)} />
+        </Helmet>
         <Outlet />
       </div>
     );
@@ -245,6 +250,9 @@ export default function AppLayout() {
   if (isAuthenticated && !isPublicRoute) {
     return (
       <div className="min-h-screen bg-gray-50 font-sans">
+        <Helmet>
+          <meta name="robots" content={robotsFor(location.pathname, location.search)} />
+        </Helmet>
         {/* Mobile Header */}
         <div className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-40 px-4 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
@@ -312,6 +320,9 @@ export default function AppLayout() {
   const shop = isShopPage(location.pathname);
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      <Helmet>
+        <meta name="robots" content={robotsFor(location.pathname, location.search)} />
+      </Helmet>
       {shop ? <StoreNavbar /> : <PublicNavbar />}
       <main className="flex-1 pt-0">
         <Outlet />

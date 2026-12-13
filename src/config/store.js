@@ -2,9 +2,23 @@
 export const STORE_NAME = 'Volt254';
 export const STORE_HANDLE = '@volt254';
 export const STORE_WHATSAPP = import.meta.env.VITE_STORE_WHATSAPP || '+254727206415';
+export const SHOP_ORIGIN = 'https://volt254.co.ke';
 
 // volt254.co.ke (and the old shop. address) opens on the shop; other hosts keep the landing page.
 export const isShopHost = /^(www\.)?volt254\.co\.ke$|^shop\./.test(window.location.hostname);
 
 export const isShopPage = (pathname) =>
   isShopHost || pathname === '/shop' || pathname.startsWith('/shop/');
+
+// One address for a page. Drops affiliate and ad parameters so shared links
+// do not create extra copies in search.
+export function canonicalUrl(pathname, search = '') {
+  const origin = isShopHost ? SHOP_ORIGIN : window.location.origin;
+  const url = new URL(pathname || '/', origin);
+  const params = new URLSearchParams(String(search).replace(/^\?/, ''));
+  const category = params.get('cat');
+  if (url.pathname === '/shop' && category && category !== 'all') {
+    url.searchParams.set('cat', category);
+  }
+  return url.toString();
+}

@@ -1,6 +1,15 @@
 import { Helmet } from 'react-helmet-async';
 import PropTypes from 'prop-types';
-import { isShopPage, STORE_NAME } from '../../config/store';
+import { canonicalUrl, isShopPage, STORE_HANDLE, STORE_NAME } from '../../config/store';
+import { jsonLdScript } from '../shop/shopFacts';
+
+function clip(text, max) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[.,;:–—-]+$/, '');
+}
 
 /**
  * SEO Component for managing meta tags for social media sharing
@@ -22,15 +31,24 @@ export default function SEO({
   modifiedTime = null,
   article = null,
   product = null,
+  jsonLd = null,
 }) {
   const onShop = typeof window !== 'undefined' && isShopPage(window.location.pathname);
   const brand = onShop ? STORE_NAME : 'Dexter';
   siteName = siteName || brand;
   author = author || brand;
   imageAlt = imageAlt || brand;
+  if (onShop && title === 'Dexter - Influencer Marketing Platform') {
+    title = 'Volt254 — computers, phones and more in Kenya';
+  }
+  if (onShop && description.startsWith('Connect brands with authentic influencers')) {
+    description = 'Order computers, phones, gadgets and e-books from Volt254 in Kenya. Prices in KES. Order on WhatsApp and the shop confirms delivery.';
+  }
+  if (onShop) twitterHandle = twitterHandle === '@infinitydigy' ? STORE_HANDLE : twitterHandle;
 
-  // Get current URL if not provided
-  const currentUrl = url || (typeof window !== 'undefined' ? window.location.href : '');
+  const currentUrl = url || (typeof window !== 'undefined'
+    ? canonicalUrl(window.location.pathname, window.location.search)
+    : '');
 
   // Default OG image if none provided
   const defaultImage = typeof window !== 'undefined'
@@ -44,11 +62,9 @@ export default function SEO({
     ? ogImage
     : (typeof window !== 'undefined' ? `${window.location.origin}${ogImage}` : ogImage);
 
-  // Clean title (remove extra spaces, ensure max length)
-  const cleanTitle = title.trim().substring(0, 60);
-
-  // Clean description (remove extra spaces, ensure max length)
-  const cleanDescription = description.trim().substring(0, 160);
+  const cleanTitle = clip(title, 60);
+  const socialTitle = clip(title, 90);
+  const cleanDescription = clip(description, 155);
 
   return (
     <Helmet>
@@ -60,7 +76,7 @@ export default function SEO({
 
       {/* Open Graph Meta Tags (Facebook, LinkedIn, WhatsApp, etc.) */}
       <meta property="og:site_name" content={siteName} />
-      <meta property="og:title" content={cleanTitle} />
+      <meta property="og:title" content={socialTitle} />
       <meta property="og:description" content={cleanDescription} />
       <meta property="og:type" content={type} />
       <meta property="og:url" content={currentUrl} />
@@ -69,13 +85,14 @@ export default function SEO({
       {absoluteImageUrl && <meta property="og:image:alt" content={imageAlt} />}
       {absoluteImageUrl && <meta property="og:image:width" content="1200" />}
       {absoluteImageUrl && <meta property="og:image:height" content="630" />}
-      <meta property="og:locale" content="en_US" />
+      <meta property="og:locale" content={onShop ? 'en_KE' : 'en_US'} />
+      {onShop && <link rel="alternate" hrefLang="en-ke" href={currentUrl} />}
 
       {/* Twitter Card Meta Tags */}
       <meta name="twitter:card" content={twitterCard} />
       <meta name="twitter:site" content={twitterHandle} />
       <meta name="twitter:creator" content={twitterHandle} />
-      <meta name="twitter:title" content={cleanTitle} />
+      <meta name="twitter:title" content={socialTitle} />
       <meta name="twitter:description" content={cleanDescription} />
       {absoluteImageUrl && <meta name="twitter:image" content={absoluteImageUrl} />}
       {absoluteImageUrl && <meta name="twitter:image:alt" content={imageAlt} />}
@@ -120,12 +137,15 @@ export default function SEO({
       {/* Canonical URL */}
       <link rel="canonical" href={currentUrl} />
 
+      {jsonLd && (
+        <script type="application/ld+json">{jsonLdScript(jsonLd)}</script>
+      )}
+
       {/* Mobile Web App Capable */}
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
-      {/* Theme Color (already in index.html but can be overridden) */}
-      <meta name="theme-color" content="#4F46E5" />
+      <meta name="theme-color" content={onShop ? '#0B0D12' : '#4F46E5'} />
     </Helmet>
   );
 }
@@ -156,4 +176,5 @@ SEO.propTypes = {
     brand: PropTypes.string,
     condition: PropTypes.string,
   }),
+  jsonLd: PropTypes.object,
 };

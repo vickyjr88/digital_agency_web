@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://volt254.co.ke/shop</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://volt254.co.ke/shop?cat=Computers%20%26%20Laptops</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://volt254.co.ke/shop?cat=Smartphones%20%26%20Gadgets</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://volt254.co.ke/shop?cat=Clothing%20%26%20Accessories</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://volt254.co.ke/shop?cat=E-Books%20%26%20Guides</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://volt254.co.ke/privacy</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://volt254.co.ke/terms</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+</urlset>

@@ -1,0 +1,34 @@
+# Volt254
+
+> Volt254 is an online shop for Kenya. You browse products at volt254.co.ke and order on WhatsApp. The shop confirms the price and delivery in the chat. Prices are in Kenyan shillings (KES).
+
+Volt254 sells to customers in Kenya. Physical goods are ordered on WhatsApp. The shop confirms the latest price, payment and delivery in the chat. Digital products are bought on the product page. WhatsApp: +254727206415.
+
+## Shop
+- [Volt254 shop](https://volt254.co.ke/shop): Computers and laptops, smartphones and gadgets, clothing and accessories, and e-books and guides.
+- [Computers and laptops in Kenya](https://volt254.co.ke/shop?cat=Computers%20%26%20Laptops)
+- [Smartphones and gadgets in Kenya](https://volt254.co.ke/shop?cat=Smartphones%20%26%20Gadgets)
+- [Clothing and accessories in Kenya](https://volt254.co.ke/shop?cat=Clothing%20%26%20Accessories)
+- [E-books and guides in Kenya](https://volt254.co.ke/shop?cat=E-Books%20%26%20Guides)
+
+## Questions
+### What is Volt254?
+Volt254 is an online shop for Kenya. You browse products at volt254.co.ke and order on WhatsApp. The shop confirms the price and delivery in the chat. Prices are in Kenyan shillings (KES).
+
+### What can I buy on Volt254?
+Volt254 lists computers and laptops, smartphones and gadgets, clothing and accessories, and e-books and guides. Some items show a price in KES. Others say price on request, and the shop confirms the latest price on a call or on WhatsApp before you order.
+
+### How do I order on Volt254?
+Open the product and tap Order on WhatsApp, or add it to the cart and send the order on WhatsApp. For an item with no public price, tap Inquire on WhatsApp. Digital products are bought on the product page. WhatsApp is there if you have a question.
+
+### How much does Volt254 delivery cost?
+Delivery cost is confirmed in the WhatsApp chat. It depends on the item and your town in Kenya.
+
+### What currency does Volt254 use?
+Volt254 prices are in Kenyan shillings, written as KES.
+
+## Policies
+- [Privacy](https://volt254.co.ke/privacy)
+- [Terms](https://volt254.co.ke/terms)
+
+Product pages live at https://volt254.co.ke/shop/p/{slug}. The live catalogue, with every product, is at https://volt254.co.ke/llms-full.txt.

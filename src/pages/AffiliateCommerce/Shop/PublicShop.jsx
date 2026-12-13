@@ -4,7 +4,6 @@ import {
   Search,
   Filter,
   Package,
-  ShoppingCart,
   Zap,
   Tag,
   Loader,
@@ -19,6 +18,9 @@ import { productsApi, brandProfileApi, systemCategoriesApi } from '../../../serv
 import SEO from '../../../components/SEO';
 import { whatsappMessageUrl } from '../../../utils/whatsapp';
 import ListingActions from '../../../components/shop/ListingActions';
+import ShopAnswers from '../../../components/shop/ShopAnswers';
+import { SHOP_INTRO, shopGraph } from '../../../components/shop/shopFacts';
+import { canonicalUrl, isShopHost, SHOP_ORIGIN } from '../../../config/store';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -277,20 +279,27 @@ export default function PublicShop() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEO
-        title="Volt254 - Shop online in Kenya, order on WhatsApp"
-        description="Computers, phones and more from Volt254. Order on WhatsApp and we confirm price and delivery in the chat."
-        keywords="online shopping Kenya, digital products, e-commerce, buy online, instant downloads, secure payments, Volt254"
+        title={category !== 'all' ? `${category} in Kenya | Volt254` : 'Volt254 — computers, phones and more in Kenya'}
+        description={category !== 'all'
+          ? `Browse ${category.toLowerCase()} on Volt254 in Kenya. Order on WhatsApp. Prices in KES. Delivery is confirmed in the chat.`
+          : 'Order computers, phones, gadgets and e-books from Volt254 in Kenya. Prices in KES. Order on WhatsApp and the shop confirms delivery.'}
+        keywords="Volt254, online shop Kenya, computers Kenya, laptops Kenya, smartphones Kenya, gadgets Kenya, order on WhatsApp, KES"
         type="website"
-        image="/og-images/shop.png"
+        image="/volt254-og.png"
+        url={canonicalUrl('/shop', searchParams.toString())}
+        jsonLd={shopGraph(isShopHost ? SHOP_ORIGIN : window.location.origin, products)}
       />
       {/* ── Topbar ──────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Search bar */}
-          <div className="relative flex-1 max-w-xl">
+          <form role="search" className="relative flex-1 max-w-xl" onSubmit={event => event.preventDefault()}>
+            <label htmlFor="shop-search" className="sr-only">Search Volt254 products</label>
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
-              type="text"
+              id="shop-search"
+              name="q"
+              type="search"
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search products…"
@@ -298,13 +307,15 @@ export default function PublicShop() {
             />
             {search && (
               <button
+                type="button"
                 onClick={() => setSearch('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
-          </div>
+          </form>
 
           {/* Storefronts & Filter toggles */}
           <div className="flex items-center gap-2">
@@ -337,7 +348,8 @@ export default function PublicShop() {
             {/* Category chips row */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-2 scrollbar-hide">
               <Tag className="w-4 h-4 text-gray-400 shrink-0" />
-              <button
+              <Link
+                to="/shop"
                 onClick={() => { setCategory('all'); setPage(1); }}
                 className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
                   category === 'all'
@@ -346,10 +358,11 @@ export default function PublicShop() {
                 }`}
               >
                 All Categories
-              </button>
+              </Link>
               {categories.map(cat => (
-                <button
+                <Link
                   key={cat}
+                  to={`/shop?cat=${encodeURIComponent(cat)}`}
                   onClick={() => { setCategory(cat); setPage(1); }}
                   className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
                     category === cat
@@ -358,7 +371,7 @@ export default function PublicShop() {
                   }`}
                 >
                   {cat}
-                </button>
+                </Link>
               ))}
             </div>
 
@@ -434,10 +447,10 @@ export default function PublicShop() {
         {/* Page title row */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <ShoppingCart className="w-6 h-6 text-blue-600" />
-              Shop
+            <h1 className="text-2xl font-bold text-gray-900">
+              {category === 'all' ? 'Shop computers, phones and more in Kenya' : `${category} in Kenya`}
             </h1>
+            <p className="answer-lead mt-1 max-w-3xl text-sm leading-6 text-gray-600">{SHOP_INTRO}</p>
             {!firstLoad && (
               <p className="text-sm text-gray-500 mt-0.5">
                 {totalCount} product{totalCount !== 1 ? 's' : ''} available
@@ -505,6 +518,8 @@ export default function PublicShop() {
             </button>
           </div>
         )}
+
+        <ShopAnswers />
       </main>
 
     </div>
