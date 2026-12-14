@@ -42,6 +42,7 @@ import AdminTeam from './pages/Admin/AdminTeam';
 import ResponsiveTables from './components/ResponsiveTables';
 import AdminLayout, { RequireArea } from './components/admin/AdminLayout';
 import AdminDashboard from './pages/Admin/AdminDashboard';
+import AdminAnalytics from './pages/Admin/AdminAnalytics';
 
 // Open Campaigns (Bidding System)
 import CreateCampaign from './pages/OpenCampaigns/CreateCampaign';
@@ -189,7 +190,7 @@ function App() {
                 <Route path="/admin" element={<AdminLayout />}>
                   {[
                     ['', 'overview', <AdminDashboard key="overview" tab="overview" />],
-                    ['analytics', 'overview', <AdminDashboard key="analytics" tab="analytics" />],
+                    ['analytics', 'overview', <AdminAnalytics />],
                     ['commerce', 'orders', <AdminCommerce />],
                     ['categories', 'catalogue', <AdminCategories />],
                     ['influencers', 'marketplace', <AdminDashboard key="influencers" tab="influencers" />],

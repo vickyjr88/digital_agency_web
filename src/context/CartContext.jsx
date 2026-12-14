@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { gaItem, gaValue, track } from '../utils/analytics';
+import { record } from '../utils/shopEvents';
 
 const KEY = 'store254_cart';
 const CartContext = createContext(null);
@@ -49,6 +50,7 @@ export function CartProvider({ children }) {
     has: (item) => items.some((i) => lineKey(i) === lineKey(item)),
     add: (item, quantity = 1) => {
       track('add_to_cart', { ...gaValue([{ ...item, quantity }]), items: [gaItem(item, quantity)] });
+      record('cart', { product_id: item.product_id });
       setItems((current) => {
         const found = current.find((i) => lineKey(i) === lineKey(item));
         if (!found) return [...current, { ...item, quantity }];

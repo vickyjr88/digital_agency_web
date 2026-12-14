@@ -5,12 +5,11 @@ import { influencerApi, packageApi } from '../../services/marketplaceApi';
 import './AdminDashboard.css';
 import { toast } from 'sonner';
 import { Users, FileText, UserCheck, Clock, Briefcase, TrendingUp, Shield, LayoutDashboard, MessageCircle, RefreshCw } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { can } from '../../lib/access';
 
 const TITLES = {
-    overview: 'Home', analytics: 'Analytics', content: 'Generated content', failures: 'Failures',
+    overview: 'Home', content: 'Generated content', failures: 'Failures',
     influencers: 'Creators', packages: 'Packages',
 };
 
@@ -40,13 +39,6 @@ export default function AdminDashboard({ tab }) {
             } else if (tab === 'packages') {
                 const res = await packageApi.getAllAdmin();
                 setData(d => ({ ...d, packages: res.packages || [] }));
-            } else if (tab === 'analytics') {
-                const [dashboard, revenueChart, userChart] = await Promise.all([
-                    api.getAnalyticsDashboard(),
-                    seesMoney ? api.getRevenueChart() : null,
-                    api.getUserGrowthChart()
-                ]);
-                setData(d => ({ ...d, analytics: { ...dashboard, revenueChart, userChart } }));
             } else {
                 const [stats, latest] = await Promise.all([api.getAdminStats(), api.request('/admin/latest')]);
                 setData(d => ({ ...d, stats, latest }));
@@ -57,7 +49,7 @@ export default function AdminDashboard({ tab }) {
         } finally {
             setLoading(false);
         }
-    }, [tab, seesMoney]);
+    }, [tab]);
 
     useEffect(() => { fetchAdminData(); }, [fetchAdminData]);
 
@@ -72,7 +64,7 @@ export default function AdminDashboard({ tab }) {
         }
     };
 
-    const plain = tab === 'overview' || tab === 'analytics';
+    const plain = tab === 'overview';
 
     return (
         <div>
@@ -94,7 +86,6 @@ export default function AdminDashboard({ tab }) {
                     {tab === 'failures' && <FailureManagement failures={data.failures || []} />}
                     {tab === 'influencers' && <InfluencerManagement influencers={data.influencers || []} onVerify={handleVerifyInfluencer} />}
                     {tab === 'packages' && <PackageManagement packages={data.packages || []} formatPrice={formatCents} />}
-                    {tab === 'analytics' && data.analytics && <AnalyticsDashboard data={data.analytics} />}
                 </div>
             )}
         </div>
@@ -415,172 +406,6 @@ function LatestSection({ title, icon: Icon, items, renderItem }) {
             </div>
             <div className="px-6 py-2">
                 {items?.length > 0 ? items.map(renderItem) : <p className="py-4 text-sm text-gray-500 text-center">No activity yet</p>}
-            </div>
-        </div>
-    );
-}
-
-function AnalyticsDashboard({ data }) {
-    if (!data) return null;
-
-    return (
-        <div className="space-y-6">
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {data.revenue && <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg shadow-indigo-200">
-                    <div className="opacity-80 text-sm font-medium mb-1">Total Revenue</div>
-                    <div className="text-3xl font-bold">{formatShillings(data.revenue.total)}</div>
-                    <div className="text-xs opacity-70 mt-2">
-                        {formatShillings(data.revenue.this_month)} this month
-                    </div>
-                </div>}
-
-                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                    <div className="text-gray-500 text-sm font-medium mb-1">Users</div>
-                    <div className="text-3xl font-bold text-gray-900">{data.users.total}</div>
-                    <div className="text-xs text-green-600 font-medium mt-2">
-                        +{data.users.new_today} today
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                    <div className="text-gray-500 text-sm font-medium mb-1">Content Generated</div>
-                    <div className="text-3xl font-bold text-gray-900">{data.content.total}</div>
-                    <div className="text-xs text-indigo-600 font-medium mt-2">
-                        +{data.content.generated_today} today
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                    <div className="text-gray-500 text-sm font-medium mb-1">Marketplace</div>
-                    <div className="flex gap-4 mt-2">
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.marketplace?.influencers || 0}</div>
-                            <div className="text-xs text-gray-400">Profiles</div>
-                        </div>
-                        <div className="w-px bg-gray-200"></div>
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.marketplace?.campaigns || 0}</div>
-                            <div className="text-xs text-gray-400">Campaigns</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                    <div className="text-gray-500 text-sm font-medium mb-1">Influencers</div>
-                    <div className="flex gap-4 mt-2">
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.influencers?.total_users || 0}</div>
-                            <div className="text-xs text-gray-400">Raw Users</div>
-                        </div>
-                        <div className="w-px bg-gray-200"></div>
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.influencers?.profiles || 0}</div>
-                            <div className="text-xs text-gray-400">Profiles</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                    <div className="text-gray-500 text-sm font-medium mb-1">Commerce</div>
-                    <div className="flex gap-4 mt-2">
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.commerce?.products || 0}</div>
-                            <div className="text-xs text-gray-400">Products</div>
-                        </div>
-                        <div className="w-px bg-gray-200"></div>
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.commerce?.orders || 0}</div>
-                            <div className="text-xs text-gray-400">Orders</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-                    <div className="text-gray-500 text-sm font-medium mb-1">Brands</div>
-                    <div className="flex gap-4 mt-2">
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.brands?.total || 0}</div>
-                            <div className="text-xs text-gray-400">Raw Brands</div>
-                        </div>
-                        <div className="w-px bg-gray-200"></div>
-                        <div>
-                            <div className="text-xl font-bold text-gray-900">{data.brands?.profiles || 0}</div>
-                            <div className="text-xs text-gray-400">Profiles</div>
-                        </div>
-                    </div>
-                </div>
-
-
-            </div>
-
-            {/* Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Revenue Chart */}
-                {data.revenueChart && <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-                    <h3 className="text-lg font-bold text-gray-900 mb-6">Revenue Trend (30 Days)</h3>
-                    <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={data.revenueChart}>
-                                <defs>
-                                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.8} />
-                                        <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                                <XAxis
-                                    dataKey="date"
-                                    tickFormatter={(str) => new Date(str).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                                    stroke="#9CA3AF"
-                                    fontSize={12}
-                                />
-                                <YAxis
-                                    stroke="#9CA3AF"
-                                    fontSize={12}
-                                    tickFormatter={(val) => `KSh ${val / 1000}k`}
-                                />
-                                <Tooltip
-                                    formatter={(value) => formatShillings(value)}
-                                    labelFormatter={(label) => new Date(label).toLocaleDateString()}
-                                />
-                                <Area
-                                    type="monotone"
-                                    dataKey="amount"
-                                    stroke="#4F46E5"
-                                    fillOpacity={1}
-                                    fill="url(#colorRevenue)"
-                                />
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>}
-
-                {/* User Growth Chart */}
-                <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-                    <h3 className="text-lg font-bold text-gray-900 mb-6">User Growth (30 Days)</h3>
-                    <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={data.userChart}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                                <XAxis
-                                    dataKey="date"
-                                    tickFormatter={(str) => new Date(str).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                                    stroke="#9CA3AF"
-                                    fontSize={12}
-                                />
-                                <YAxis
-                                    stroke="#9CA3AF"
-                                    fontSize={12}
-                                />
-                                <Tooltip
-                                    labelFormatter={(label) => new Date(label).toLocaleDateString()}
-                                />
-                                <Bar dataKey="count" fill="#10B981" radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
             </div>
         </div>
     );

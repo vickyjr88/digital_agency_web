@@ -233,16 +233,8 @@ class ApiService {
   }
 
   // Analytics
-  async getAnalyticsDashboard() {
-    return this.request('/v2/analytics/dashboard');
-  }
-
-  async getRevenueChart(days = 30) {
-    return this.request(`/v2/analytics/revenue-chart?days=${days}`);
-  }
-
-  async getUserGrowthChart(days = 30) {
-    return this.request(`/v2/analytics/users-chart?days=${days}`);
+  async getShopAnalytics(days = 30) {
+    return this.request(`/admin/shop-analytics?days=${days}`);
   }
 
   // Payments

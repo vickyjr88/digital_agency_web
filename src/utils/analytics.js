@@ -1,6 +1,8 @@
 // Shop events for Google Analytics. window.dataLayer only exists where Tag Manager
 // was loaded (see index.html), so this does nothing elsewhere. No names or phone
 // numbers are ever sent.
+import { record } from './shopEvents';
+
 const GA_ID = 'G-4DPGTJQK2Q';
 
 function gtag() {
@@ -48,5 +50,10 @@ document.addEventListener('click', (event) => {
     button: link.dataset.wa || 'chat',
     item_name: link.dataset.item,
     page_path: window.location.pathname,
+  });
+  record('whatsapp', {
+    detail: link.dataset.wa || 'chat',
+    product_id: link.dataset.product,
+    brand_profile_id: link.dataset.store,
   });
 }, true);

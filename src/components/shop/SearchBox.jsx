@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Package, Search, Store, Tag, X } from 'lucide-react';
 import { searchApi } from '../../services/affiliateApi';
+import { record } from '../../utils/shopEvents';
 
 const price = (product) => (product.call_to_order ? 'Price on request' : `KES ${product.price.toLocaleString()}`);
 const count = (n) => `${n} product${n === 1 ? '' : 's'}`;
@@ -29,6 +30,24 @@ export default function SearchBox({ id, value, onChange, onCategory, onSeeAll, s
     return () => { clearTimeout(timer); request.abort(); };
   }, [typed, storeId, open]);
 
+  // A search counts once someone settles on it: they pause, or act on it.
+  const counted = useRef('');
+  const noteSearch = () => {
+    if (found?.q !== typed || counted.current === typed) return;
+    counted.current = typed;
+    record('search', {
+      detail: typed,
+      brand_profile_id: storeId,
+      results: found.total_products + found.stores.length + found.categories.length,
+    });
+  };
+  useEffect(() => {
+    if (!open || found?.q !== typed) return undefined;
+    const timer = setTimeout(noteSearch, 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found, typed, open]);
+
   const shown = open && typed.length >= 2;
   // The last answer stays up while the next one is on its way.
   const results = typed.length >= 2 ? found : null;
@@ -53,6 +72,7 @@ export default function SearchBox({ id, value, onChange, onCategory, onSeeAll, s
   }
 
   const choose = (item) => {
+    noteSearch();
     setOpen(false);
     document.getElementById(id)?.blur();
     item?.pick?.();

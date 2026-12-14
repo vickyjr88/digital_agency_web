@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { identifyUser, resetUser, setUserProperties } from '../lib/posthog';
+import { markStaffDevice } from '../utils/shopEvents';
 
 const AuthContext = createContext(null);
 
@@ -16,6 +17,10 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   }, [token]);
+
+  useEffect(() => {
+    if (user?.areas?.length) markStaffDevice();
+  }, [user]);
 
   const loadUser = async () => {
     try {

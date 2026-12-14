@@ -41,7 +41,7 @@ export default function StorefrontCard({ store }) {
       </div>
 
       {whatsappHref && (
-        <a href={whatsappHref} data-wa="store" data-item={store.brand_name} target="_blank" rel="noopener noreferrer" className="relative z-20 flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-white hover:bg-[#20bd5a]">
+        <a href={whatsappHref} data-wa="store" data-item={store.brand_name} data-store={store.id} target="_blank" rel="noopener noreferrer" className="relative z-20 flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-white hover:bg-[#20bd5a]">
           <MessageCircle className="w-4 h-4" /> WhatsApp store
         </a>
       )}

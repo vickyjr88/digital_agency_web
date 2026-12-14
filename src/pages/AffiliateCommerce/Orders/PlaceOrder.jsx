@@ -28,6 +28,7 @@ import SEO from '../../../components/SEO';
 import { whatsappInquiryUrl, whatsappMessageUrl } from '../../../utils/whatsapp';
 import { cartItemFrom, useCart } from '../../../context/CartContext';
 import { gaItem, track } from '../../../utils/analytics';
+import { record } from '../../../utils/shopEvents';
 import { trackEvent } from '../../../lib/posthog';
 
 export default function PlaceOrder() {
@@ -82,6 +83,7 @@ export default function PlaceOrder() {
       setProduct(response.data);
       const viewed = response.data;
       if (viewed?.id) {
+        record('view', { product_id: viewed.id });
         const price = viewed.price == null ? undefined : Number(viewed.price);
         track('view_item', {
           currency: 'KES',
@@ -231,6 +233,7 @@ export default function PlaceOrder() {
   };
   const orderOnWhatsApp = () => {
     track('whatsapp_click', { button: 'order', item_name: product.name, page_path: window.location.pathname });
+    record('whatsapp', { detail: 'order', product_id: product.id });
     if (!cart.has(cartItem)) cart.add(cartItem, quantity);
     cart.open();
   };
@@ -393,6 +396,7 @@ export default function PlaceOrder() {
                       href={whatsappHref}
                       data-wa="inquire"
                       data-item={product.name}
+                      data-product={product.id}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
@@ -456,6 +460,7 @@ export default function PlaceOrder() {
                 href={whatsappMessageUrl(storePhone, `Hi, I have a question about "${product.name}". ${window.location.href}`)}
                 data-wa="ask"
                 data-item={product.name}
+                data-product={product.id}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mb-6 w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
