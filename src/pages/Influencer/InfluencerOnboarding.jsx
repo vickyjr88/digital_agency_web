@@ -1,6 +1,6 @@
 /**
  * Influencer Onboarding Page
- * Multi-step form for becoming an influencer on Dexter
+ * Multi-step form for becoming an creator on Volt254
  */
 
 import { useState } from 'react';
@@ -106,7 +106,9 @@ export default function InfluencerOnboarding() {
         setError('');
 
         try {
-            const response = await influencerApi.onboard(formData);
+            // Blank fields are left out: the server rejects '' where it expects a number.
+            const filled = Object.fromEntries(Object.entries(formData).filter(([, value]) => value !== ''));
+            const response = await influencerApi.onboard(filled);
 
             // Success! Redirect to influencer dashboard
             navigate('/influencer/dashboard', {
@@ -215,7 +217,7 @@ function WelcomeStep() {
     return (
         <div className="welcome-step">
             <div className="welcome-emoji">🎉</div>
-            <h1>Become a Dexter Influencer</h1>
+            <h1>Become a Volt254 creator</h1>
             <p className="welcome-subtitle">
                 Join our marketplace and connect with brands looking for authentic creators like you.
             </p>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { adminCommerceApi, productsApi } from '../../services/affiliateApi';
 import { askAndSetPrice, canSetPrice, isWhatsApp, needsPrice } from '../../utils/whatsappOrders';
@@ -27,15 +27,22 @@ const STATUS_COLORS = {
 
 // The statuses the API accepts.
 const ORDER_STATUSES = ['pending', 'contacted', 'in_progress', 'fulfilled', 'cancelled'];
-const PRODUCT_STATUSES = ['active', 'draft', 'archived', 'out_of_stock'];
+const PRODUCT_STATUSES = ['active', 'paused', 'archived'];
 
-export default function AdminCommerce() {
+// The old address for the product list keeps working.
+export function AdminOrders() {
+    const [params] = useSearchParams();
+    if (params.get('tab') !== 'products') return <AdminCommerce key="orders" tab="orders" />;
+    const kept = new URLSearchParams(params);
+    kept.delete('tab');
+    return <Navigate to={`/admin/products?${kept}`} replace />;
+}
+
+export default function AdminCommerce({ tab }) {
     // Tab and filters live in the address, so coming back from editing a product lands on the same list.
     const [params, setParams] = useSearchParams();
     const { user } = useAuth();
-    const catalogue = can(user, 'catalogue');
     const manages = can(user, 'orders.manage');
-    const [tab, setTab] = useState(params.get('tab') === 'products' && catalogue ? 'products' : 'orders');
     const [loading, setLoading] = useState(true);
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
@@ -83,18 +90,8 @@ export default function AdminCommerce() {
         }
     }, [statusFilter, search, typeFilter]);
 
-    const switchTab = (next) => {
-        if (next === tab) return;
-        setTab(next);
-        setPage(1);
-        setStatusFilter('all');
-        setTypeFilter('all');
-        setSearch('');
-    };
-
     useEffect(() => {
         const next = {};
-        if (tab === 'products') next.tab = tab;
         if (search) next.q = search;
         if (statusFilter !== 'all') next.status = statusFilter;
         if (typeFilter !== 'all') next.type = typeFilter;
@@ -153,31 +150,7 @@ export default function AdminCommerce() {
 
     return (
         <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">{catalogue ? 'Orders & products' : 'Orders'}</h1>
-
-            {/* Tab Switcher */}
-            <div className="flex flex-wrap gap-2 mb-4 sm:mb-6">
-                <button
-                    onClick={() => switchTab('orders')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'orders'
-                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                            : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-                        }`}
-                >
-                    <ShoppingCart size={16} /> Orders
-                </button>
-                {catalogue && (
-                    <button
-                        onClick={() => switchTab('products')}
-                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${tab === 'products'
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-                            }`}
-                    >
-                        <Package size={16} /> Products / Offerings
-                    </button>
-                )}
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">{tab === 'orders' ? 'Orders' : 'Products'}</h1>
 
             {/* Filters */}
             <div className="flex flex-wrap gap-3 mb-4">

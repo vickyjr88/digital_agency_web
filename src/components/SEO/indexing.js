@@ -1,6 +1,6 @@
 import { isShopHost } from '../../config/store';
 
-const PRIVATE = /^\/(admin|dashboard|login|signup|api|affiliate|wallet|campaigns|billing|profile|trends|my-brands|marketplace)(\/|$)/;
+const PRIVATE = /^\/(admin|dashboard|login|signup|api|affiliate|wallet|campaigns|billing|profile|trends|my-brands|marketplace|home|account|sell|start|welcome|payment-methods)(\/|$)/;
 const PRIVATE_INFLUENCER = /^\/influencer\/(dashboard|onboarding|packages|profile)(\/|$)/;
 const PRIVATE_SHOP = /^\/shop\/(payment|digital-library|wishlist)(\/|$)/;
 

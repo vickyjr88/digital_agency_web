@@ -421,7 +421,7 @@ export default function OpenCampaignDetail() {
                                         </div>
                                         <button
                                             className="btn-secondary btn-sm"
-                                            onClick={() => navigate(`/content/${content.id}`)}
+                                            onClick={() => navigate(`/campaign-content/${content.id}/edit`)}
                                         >
                                             <Eye size={14} /> View
                                         </button>
@@ -975,7 +975,7 @@ export default function OpenCampaignDetail() {
                         </div>
                         <form onSubmit={handleRaiseDispute} className="p-6 space-y-4">
                             <div className="bg-red-50 p-3 rounded-lg text-xs text-red-700">
-                                <strong>Warning:</strong> Disputes are reviewed by the Dexter team. Please provide as much detail as possible.
+                                <strong>Warning:</strong> Disputes are reviewed by the Volt254 team. Please provide as much detail as possible.
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Reason for Dispute</label>

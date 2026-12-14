@@ -169,16 +169,16 @@ export default function ProductsList() {
             <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5">
               <AlertCircle className="w-8 h-8 text-amber-500" />
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Set up a brand profile first</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">Open your shop first</h2>
             <p className="text-gray-500 mb-8">
-              You need at least one brand profile before you can create products. Select one of your brands to get started.
+              Products live in your shop. Set one up and add your first product.
             </p>
             <Link
-              to="/affiliate/brand-profile"
+              to="/start/sell"
               className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-semibold transition-colors"
             >
               <Building2 className="w-5 h-5" />
-              Set up brand profile
+              Set up my shop
             </Link>
           </div>
         </div>
@@ -228,7 +228,7 @@ export default function ProductsList() {
                 to="/affiliate/brand-profile"
                 className="text-blue-600 hover:text-blue-800 font-medium underline-offset-2 hover:underline shrink-0 ml-3"
               >
-                Manage profiles
+                Shop details
               </Link>
             </div>
           )}

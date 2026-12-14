@@ -131,7 +131,7 @@ export default function InfluencerOrders() {
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">My Orders</h1>
+          <h1 className="text-3xl font-bold text-gray-900">My earnings</h1>
           <p className="text-gray-600 mt-2">
             Track orders from your affiliate links and view your earnings
           </p>
@@ -203,7 +203,7 @@ export default function InfluencerOrders() {
         {/* My Affiliate Links */}
         {myLinks.length > 0 && (
           <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">My Affiliate Links</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">My links</h2>
             <div className="grid md:grid-cols-2 gap-4">
               {myLinks.slice(0, 4).map((link) => (
                 <div key={link.id} className="border border-gray-200 rounded-lg p-4">

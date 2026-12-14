@@ -1,9 +1,11 @@
+import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { STORE_HANDLE, STORE_NAME, STORE_WHATSAPP } from '../../config/store';
 import VoltLogo from './VoltLogo';
 import { whatsappMessageUrl } from '../../utils/whatsapp';
 
 export default function StoreFooter() {
+  const { isAuthenticated } = useAuth();
   return (
     <footer className="bg-[#0B0D12] py-10 pb-24 text-gray-400">
       <div className="mx-auto max-w-7xl space-y-4 px-4 text-center text-sm">
@@ -16,7 +18,7 @@ export default function StoreFooter() {
           <a href={whatsappMessageUrl(STORE_WHATSAPP, `Hi ${STORE_NAME}, I have a question.`)} target="_blank" rel="noopener noreferrer" className="hover:text-white">
             WhatsApp {STORE_WHATSAPP}
           </a>
-          <Link to="/signup" className="hover:text-white">Sell with us</Link>
+          <Link to={isAuthenticated ? '/start/sell' : '/signup?next=/start/sell'} className="hover:text-white">Sell with us</Link>
           <Link to="/privacy" className="hover:text-white">Privacy</Link>
           <Link to="/terms" className="hover:text-white">Terms</Link>
         </div>

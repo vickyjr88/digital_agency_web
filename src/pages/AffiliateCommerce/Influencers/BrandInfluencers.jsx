@@ -57,7 +57,7 @@ export default function BrandInfluencers() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
             <Users className="w-8 h-8 text-blue-600" />
-            My Influencers
+            Creators selling for me
           </h1>
           <p className="mt-2 text-gray-600">
             Manage and communicate with influencers promoting your products.

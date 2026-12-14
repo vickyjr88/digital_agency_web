@@ -113,7 +113,7 @@ export default function AdminTeam() {
 
       <section className="bg-white border border-gray-200 rounded-xl p-4">
         <h2 className="font-bold text-gray-900 flex items-center gap-2"><UserPlus size={18} /> Add someone</h2>
-        <p className="text-sm text-gray-600 mt-1">They sign up on Dexter first, then you find them here.</p>
+        <p className="text-sm text-gray-600 mt-1">They sign up on Volt254 first, then you find them here.</p>
         <form onSubmit={search} className="mt-3 flex gap-2">
           <label className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />

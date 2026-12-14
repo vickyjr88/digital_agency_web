@@ -15,12 +15,16 @@
     background: white;
     border: 1px solid #e5e7eb;
     border-radius: 24px;
-    padding: 2.5rem;
+    padding: clamp(1rem, 5vw, 2.5rem);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
-/* Progress Bar */
-.progress-bar {
+/* Progress Bar. Scoped: the site also has a thin filled bar with this class name. */
+.onboarding-container .progress-bar {
+    height: auto;
+    background: none;
+    overflow: visible;
+    border-radius: 0;
     display: flex;
     justify-content: space-between;
     margin-bottom: 3rem;
@@ -586,7 +590,7 @@
         padding: 1.5rem;
     }
 
-    .progress-bar {
+    .onboarding-container .progress-bar {
         margin-bottom: 2rem;
     }
 

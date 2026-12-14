@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, AlertCircle, Loader } from 'lucide-react';
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
 import { api } from '../../services/api';
@@ -19,11 +19,10 @@ export default function AdminBrandsList() {
 
     // Handle both array response and paginated response
     if (Array.isArray(response)) {
-      return {
-        items: response,
-        hasMore: false,
-        total: response.length
-      };
+      const wanted = (search || '').trim().toLowerCase();
+      const items = response.filter(b => !wanted
+        || [b.name, b.owner?.name, b.owner?.email].some(v => v?.toLowerCase().includes(wanted)));
+      return { items, hasMore: false, total: items.length };
     }
 
     return {
@@ -65,12 +64,12 @@ export default function AdminBrandsList() {
     <div className="space-y-4">
       {/* Header with Search */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-lg font-bold text-gray-900">All Brands</h2>
+        <h2 className="text-lg font-bold text-gray-900">Shops &amp; brands</h2>
         <div className="relative w-full sm:w-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
           <input
             type="text"
-            placeholder="Search brands or owners..."
+            placeholder="Search shops or owners..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none w-full sm:w-64"
@@ -84,7 +83,8 @@ export default function AdminBrandsList() {
           <table className="w-full text-left">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Brand</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Name</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Shop</th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Industry</th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Owner</th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
@@ -94,7 +94,7 @@ export default function AdminBrandsList() {
             <tbody className="divide-y divide-gray-50">
               {brands.length === 0 && !loading ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-sm text-gray-500">
+                  <td colSpan="6" className="px-6 py-12 text-center text-sm text-gray-500">
                     {searchTerm ? `No brands found matching "${searchTerm}"` : 'No brands found'}
                   </td>
                 </tr>
@@ -121,6 +121,14 @@ export default function AdminBrandsList() {
                             <div className="font-medium text-sm text-gray-900">{brand.name}</div>
                           </div>
                         </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm">
+                        {brand.shop ? (
+                          <Link to={`/shop/store/${brand.shop.id}`} onClick={e => e.stopPropagation()} className="font-semibold text-indigo-600 hover:underline">
+                            {brand.shop.products} live product{brand.shop.products === 1 ? '' : 's'}
+                          </Link>
+                        ) : <span className="text-gray-400">No shop</span>}
+                        {brand.shop && <div className="text-xs text-gray-500">{brand.shop.whatsapp_number}</div>}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">{brand.industry || 'N/A'}</td>
                       <td className="px-6 py-4">

@@ -21,6 +21,14 @@ api.interceptors.request.use((config) => {
 });
 
 
+// The signed-in person: what they have set up and what they bought.
+export const meApi = {
+  get: () => api.get('/me'),
+  saveDetails: (details) => api.put('/me/details', details),
+  myOrders: () => api.get('/me/orders'),
+  claimOrders: (orders) => api.post('/me/orders/claim', { orders }),
+};
+
 // ============================================================================
 // SYSTEM CATEGORIES
 // ============================================================================
@@ -47,6 +55,7 @@ export const systemCategoriesApi = {
 export const brandsApi = {
   // List all brands owned by the current user
   list: () => api.get('/brands'),
+  create: (data) => api.post('/brands', data),
 };
 
 export const brandProfileApi = {

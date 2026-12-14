@@ -171,7 +171,7 @@ export default function InfluencerProfile() {
                             className="btn-primary"
                             onClick={() => {
                                 if (profile?.contact_email) {
-                                    window.location.href = `mailto:${profile.contact_email}?subject=Collaboration Inquiry via Dexter`;
+                                    window.location.href = `mailto:${profile.contact_email}?subject=Collaboration Inquiry via Volt254`;
                                 } else {
                                     alert('Contact information not available');
                                 }

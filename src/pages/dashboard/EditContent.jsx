@@ -89,7 +89,7 @@ export default function EditContent() {
   if (!data)
     return (
       <div className="p-8">
-        No content found. <button onClick={() => navigate('/dashboard')} className="text-blue-500 underline">Go Back home</button>
+        No content found. <button onClick={() => navigate('/my-brands')} className="text-blue-500 underline">Go Back home</button>
       </div>
     );
 

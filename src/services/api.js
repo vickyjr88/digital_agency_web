@@ -37,7 +37,11 @@ class ApiService {
 
       if (error.response) {
         // Server responded with a status other than 2xx
-        const errorMessage = error.response.data?.message || error.response.data?.detail || error.response.statusText || 'Request failed';
+        const detail = error.response.data?.detail;
+        // Validation errors arrive as a list; show the first in words.
+        const errorMessage = error.response.data?.message
+          || (Array.isArray(detail) ? detail[0]?.msg?.replace(/^Value error, /, '') : detail)
+          || error.response.statusText || 'Request failed';
         const apiError = new Error(errorMessage);
         apiError.status = error.response.status;
         apiError.data = error.response.data;

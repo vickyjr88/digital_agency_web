@@ -4,6 +4,10 @@ import { CheckCircle, Loader, MessageCircle, Minus, Package, Plus, Trash2, X } f
 import { useCart } from '../../context/CartContext';
 import { ordersApi } from '../../services/affiliateApi';
 import { gaItem, gaValue, track } from '../../utils/analytics';
+import { useAuth } from '../../context/AuthContext';
+import { useMe } from '../../context/MeContext';
+import { meApi } from '../../services/affiliateApi';
+import { rememberOrder } from '../../utils/pendingOrders';
 
 const CUSTOMER_KEY = 'store254_customer';
 const EMPTY = { customer_name: '', customer_phone: '', delivery_area: '', notes: '' };
@@ -30,6 +34,19 @@ export default function CartDrawer() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(null);
+  const { user, isAuthenticated } = useAuth();
+  const { me, refresh } = useMe();
+
+  // Fill in what the account already knows, without overwriting what was typed.
+  useEffect(() => {
+    if (!isOpen || !user) return;
+    setForm(current => ({
+      ...current,
+      customer_name: current.customer_name || user.name || '',
+      customer_phone: current.customer_phone || me?.details.phone || '',
+      delivery_area: current.delivery_area || me?.details.delivery_area || '',
+    }));
+  }, [isOpen, user, me]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -65,6 +82,16 @@ export default function CartDrawer() {
       track('whatsapp_order', { ...gaValue(items), transaction_id: data.reference, items: items.map((i) => gaItem(i)) });
       setSent(data);
       clear();
+      if (isAuthenticated) {
+        const known = me?.details || {};
+        const fill = {
+          ...(!known.phone && { phone: form.customer_phone }),
+          ...(!known.delivery_area && form.delivery_area && { delivery_area: form.delivery_area }),
+        };
+        (Object.keys(fill).length ? meApi.saveDetails(fill) : Promise.resolve()).then(refresh).catch(() => {});
+      } else {
+        rememberOrder(data.reference, form.customer_phone);
+      }
       if (tab && data.stores.length === 1) {
         tab.opener = null;
         tab.location.href = data.stores[0].whatsapp_url;
@@ -114,6 +141,14 @@ export default function CartDrawer() {
                 Send to {store.brand_name} on WhatsApp
               </a>
             ))}
+            {isAuthenticated ? (
+              <Link to="/account/orders" onClick={close} className="block text-sm font-semibold text-blue-700 underline">See it in My orders</Link>
+            ) : (
+              <p className="text-sm text-gray-600">
+                <Link to="/signup?next=/account/orders" onClick={close} className="font-semibold text-blue-700 underline">Create an account</Link> or{' '}
+                <Link to="/login?next=/account/orders" onClick={close} className="font-semibold text-blue-700 underline">sign in</Link> to keep track of this order.
+              </p>
+            )}
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-gray-500">

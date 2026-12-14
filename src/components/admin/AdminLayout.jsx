@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, Menu, Search, X } from 'lucide-react';
+import { ArrowLeft, LogOut, Menu, Search, ShoppingBag, X, Zap } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ADMIN_SECTIONS, PHONE_TABS, ROLE_LABELS, adminPages, pageFor } from '../../config/adminNav';
 import { can, isStaff } from '../../lib/access';
@@ -83,7 +83,10 @@ function Account({ user }) {
         <p className="text-sm font-semibold text-gray-900 truncate">{user.name || user.email}</p>
         <p className="text-xs text-gray-500">{ROLE_LABELS[user.role]}</p>
       </div>
-      <Link to="/dashboard" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
+      <Link to="/shop" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
+        <ShoppingBag size={16} /> View the shop
+      </Link>
+      <Link to="/home" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
         <ArrowLeft size={16} /> Leave admin
       </Link>
       <button
@@ -99,8 +102,8 @@ function Account({ user }) {
 
 const Brand = () => (
   <Link to="/admin" className="flex items-center gap-2">
-    <span className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center">D</span>
-    <span className="font-bold text-gray-900">Dexter admin</span>
+    <span className="w-8 h-8 rounded-lg bg-[#0B0D12] text-[#E6FF2B] flex items-center justify-center"><Zap size={18} fill="currentColor" /></span>
+    <span className="font-bold text-gray-900">Volt254 admin</span>
   </Link>
 );
 
@@ -124,7 +127,7 @@ export default function AdminLayout() {
     return <div className="initial-loader"><div className="spinner"></div><p>Checking your access...</p></div>;
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (!isStaff(user)) return <Navigate to="/dashboard" replace />;
+  if (!isStaff(user)) return <Navigate to="/home" replace />;
 
   const page = pageFor(pathname);
 

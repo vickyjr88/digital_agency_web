@@ -9,6 +9,7 @@ import ProfileSettings from '../../features/profile/ProfileSettings';
 import SubscriptionManager from '../../features/billing/SubscriptionManager';
 import Wallet from '../Wallet/Wallet';
 import InfluencerDashboard from '../Influencer/InfluencerDashboard';
+import DeliveryDetails from '../../components/account/DeliveryDetails';
 import NextActionWidget from '../../components/NextActionWidget';
 import MarketplaceActionWidget from '../../components/MarketplaceActionWidget';
 
@@ -169,8 +170,9 @@ export default function Dashboard({ defaultTab = 'trends', onLogout, children })
 						)}
 
 						{activeTab === 'profile' && (
-							<div className="max-w-4xl mx-auto">
+							<div className="max-w-4xl mx-auto space-y-6">
 								<ProfileSettings user={user} setUser={setUser} />
+								<DeliveryDetails />
 							</div>
 						)}
 

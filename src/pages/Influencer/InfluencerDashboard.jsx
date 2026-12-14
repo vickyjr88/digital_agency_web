@@ -77,7 +77,7 @@ export default function InfluencerDashboard({ defaultTab: propDefaultTab }) {
             <div className="no-profile">
                 <div className="no-profile-content">
                     <span className="icon">👋</span>
-                    <h2>Welcome to Dexter Marketplace</h2>
+                    <h2>Welcome to Promote & earn</h2>
                     <p>Complete your influencer profile to start receiving campaign requests</p>
                     <Link to="/influencer/onboarding" className="btn-primary">
                         Complete Your Profile →

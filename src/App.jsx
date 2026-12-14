@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Signup from './pages/auth/Signup';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { FeatureFlagProvider } from './context/FeatureFlagContext';
@@ -8,6 +8,14 @@ import AppLayout from './components/layout/AppLayout';
 import CartDrawer from './components/shop/CartDrawer';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { MeProvider } from './context/MeContext';
+import Home from './pages/account/Home';
+import MyOrders from './pages/account/MyOrders';
+import SellHome from './pages/account/SellHome';
+import Features from './pages/account/Features';
+import Welcome from './pages/start/Welcome';
+import SellWizard from './pages/start/SellWizard';
+import EarnStart from './pages/start/EarnStart';
 import { isShopHost } from './config/store';
 
 // Pages
@@ -33,7 +41,7 @@ import CampaignDetail from './pages/Campaign/CampaignDetail';
 import CampaignDetailRouter from './pages/Campaign/CampaignDetailRouter';
 import BrandDashboard from './pages/Brand/BrandDashboard';
 import Wallet from './pages/Wallet/Wallet';
-import AdminCommerce from './pages/Admin/AdminCommerce';
+import AdminCommerce, { AdminOrders } from './pages/Admin/AdminCommerce';
 import AdminSubscriptionTransactions from './pages/Admin/AdminSubscriptionTransactions';
 import AdminWalletTransactions from './pages/Admin/AdminWalletTransactions';
 import AdminAffiliateOverview from './pages/Admin/AdminAffiliateOverview';
@@ -116,18 +124,22 @@ import Careers from './pages/public/Careers';
 // Protected Route Component (Simplified for now)
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
+  const { pathname, search } = useLocation();
   if (loading) return (
     <div className="initial-loader">
       <div className="spinner"></div>
       <p>Verifying Access...</p>
     </div>
   );
-  return isAuthenticated ? children : <Navigate to="/login" />;
+  // Come back here after signing in.
+  return isAuthenticated ? children : <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />;
 }
 
 // Admin Route Component
-// Wrapper component for pages that need padding/max-width
+// Signed-in pages are padded by their frame; public ones need their own.
 function PageContainer({ children }) {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return children;
   return (
     <div className="p-4 sm:p-6 md:p-8">
       {children}
@@ -145,6 +157,7 @@ function App() {
           <PostHogProvider>
             <CartProvider>
             <WishlistProvider>
+            <MeProvider>
             <CartDrawer />
             <Routes>
               {/* Auth routes - no layout */}
@@ -164,11 +177,20 @@ function App() {
                 <Route path="/api" element={<API />} />
                 <Route path="/integrations" element={<Integrations />} />
                 <Route path="/careers" element={<Careers />} />
-                <Route path="/dashboard" element={
-                  <ProtectedRoute>
-                    <PageContainer><Dashboard defaultTab="trends" /></PageContainer>
-                  </ProtectedRoute>
-                } />
+                {/* Signed-in home, orders, selling and the set-up steps */}
+                {[
+                  ['/home', <Home />],
+                  ['/account/orders', <MyOrders />],
+                  ['/account/features', <Features />],
+                  ['/sell', <SellHome />],
+                  ['/welcome', <Welcome />],
+                  ['/start/sell', <SellWizard />],
+                  ['/start/earn', <EarnStart />],
+                ].map(([path, page]) => (
+                  <Route key={path} path={path} element={<ProtectedRoute>{page}</ProtectedRoute>} />
+                ))}
+                <Route path="/account" element={<Navigate to="/home" replace />} />
+                <Route path="/dashboard" element={<Navigate to="/home" replace />} />
                 <Route path="/trends" element={
                   <ProtectedRoute>
                     <PageContainer><Dashboard defaultTab="trends" /></PageContainer>
@@ -194,7 +216,8 @@ function App() {
                   {[
                     ['', 'overview', <AdminDashboard key="overview" tab="overview" />],
                     ['analytics', 'overview', <AdminAnalytics />],
-                    ['commerce', 'orders', <AdminCommerce />],
+                    ['commerce', 'orders', <AdminOrders />],
+                    ['products', 'catalogue', <AdminCommerce key="products" tab="products" />],
                     ['categories', 'catalogue', <AdminCategories />],
                     ['influencers', 'marketplace', <AdminDashboard key="influencers" tab="influencers" />],
                     ['campaigns', 'marketplace', <AdminCampaigns />],
@@ -561,6 +584,7 @@ function App() {
                 } />
               </Route>
             </Routes>
+            </MeProvider>
             </WishlistProvider>
             </CartProvider>
           </PostHogProvider>

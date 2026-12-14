@@ -248,6 +248,7 @@ export default function CreateProduct() {
     try {
       // Prepare data for API
       const productData = {
+        brand_profile_id: selectedProfile?.id,
         name: formData.name,
         description: formData.description,
         category: formData.category,
@@ -338,16 +339,16 @@ export default function CreateProduct() {
           <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5">
             <AlertCircle className="w-8 h-8 text-amber-500" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Brand profile required</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Open your shop first</h2>
           <p className="text-gray-500 mb-8">
-            Before you can list products, set up a brand profile for one of your brands. This gives buyers a way to contact you.
+            Products live in your shop. Setting one up gives buyers a way to reach you.
           </p>
           <Link
-            to="/affiliate/brand-profile"
+            to="/start/sell"
             className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-semibold transition-colors"
           >
             <Building2 className="w-5 h-5" />
-            Set up brand profile
+            Set up my shop
           </Link>
           <button
             onClick={() => navigate('/affiliate/products')}

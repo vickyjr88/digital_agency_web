@@ -165,16 +165,16 @@ export default function BrandProfileSetup() {
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-5">
             <Building2 className="w-8 h-8 text-blue-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">No brands found</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Open your shop first</h2>
           <p className="text-gray-500 mb-8">
-            You need to create a brand in the dashboard before setting up an affiliate shop profile.
+            Three short steps: name it, add your WhatsApp number, add a product.
           </p>
           <button
-            onClick={() => navigate('/my-brands')}
+            onClick={() => navigate('/start/sell')}
             className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-semibold"
           >
             <Building2 className="w-5 h-5" />
-            Create a brand
+            Set up my shop
           </button>
         </div>
       </div>
@@ -194,9 +194,9 @@ export default function BrandProfileSetup() {
             <ArrowLeft className="w-4 h-4" />
             Back
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Brand Profile Setup</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Shop details</h1>
           <p className="text-gray-600 mt-2">
-            Set up contact information for each brand you want to sell through
+            How buyers reach each of your shops
           </p>
         </div>
 

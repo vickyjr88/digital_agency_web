@@ -145,7 +145,7 @@ export default function ProductMarketplace() {
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Product Marketplace</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Products to promote</h1>
           <p className="text-gray-600 mt-2">
             Browse and apply to promote products from brands
           </p>

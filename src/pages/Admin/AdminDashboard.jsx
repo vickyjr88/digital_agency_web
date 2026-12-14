@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Users, FileText, UserCheck, Clock, Briefcase, TrendingUp, Shield, LayoutDashboard, MessageCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { can } from '../../lib/access';
+import ShopOverview from './ShopOverview';
 
 const TITLES = {
     overview: 'Home', content: 'Generated content', failures: 'Failures',
@@ -81,7 +82,15 @@ export default function AdminDashboard({ tab }) {
                 </div>
             ) : (
                 <div className={plain ? '' : 'bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'}>
-                    {tab === 'overview' && <OverviewDashboard stats={data.stats} latest={data.latest} navigate={navigate} seesMoney={seesMoney} />}
+                    {tab === 'overview' && (
+                        <div className="space-y-8">
+                            <ShopOverview />
+                            <section aria-label="Platform totals">
+                                <h2 className="mb-3 text-lg font-bold text-gray-900">Platform totals</h2>
+                                <OverviewDashboard stats={data.stats} latest={data.latest} navigate={navigate} seesMoney={seesMoney} />
+                            </section>
+                        </div>
+                    )}
                     {tab === 'content' && <ContentManagement content={data.content || []} />}
                     {tab === 'failures' && <FailureManagement failures={data.failures || []} />}
                     {tab === 'influencers' && <InfluencerManagement influencers={data.influencers || []} onVerify={handleVerifyInfluencer} />}
@@ -273,7 +282,7 @@ function OverviewDashboard({ stats, latest, navigate, seesMoney }) {
             {/* Usage Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 <StatsCard icon={Users} title="Total Users" value={stats?.users?.total} color="bg-blue-50 text-blue-600" />
-                <StatsCard icon={Briefcase} title="Total Brands" value={stats?.users?.brands} color="bg-blue-50 text-blue-600" />
+                <StatsCard icon={Briefcase} title="Brands" value={stats?.users?.brands} color="bg-blue-50 text-blue-600" />
                 <StatsCard icon={UserCheck} title="Influencers" value={stats?.users?.influencers} color="bg-teal-50 text-teal-600" />
                 <StatsCard icon={FileText} title="Content Generated" value={stats?.content} color="bg-orange-50 text-orange-600" />
             </div>

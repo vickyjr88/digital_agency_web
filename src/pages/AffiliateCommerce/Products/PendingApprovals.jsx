@@ -57,7 +57,7 @@ export default function PendingApprovals() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
           <ShieldCheck className="w-8 h-8 text-blue-600" />
-          {isAdmin ? 'All Pending Affiliate Requests' : 'Pending Affiliate Requests'}
+          {isAdmin ? 'All Pending Creator Requests' : 'Creator requests'}
         </h1>
         <p className="mt-2 text-gray-600">
           {isAdmin 

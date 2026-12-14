@@ -123,7 +123,7 @@ export default function ProfileSettings({ user, setUser }) {
                                         }`}
                                 >
                                     <Briefcase size={18} />
-                                    <span className="font-medium">Brand</span>
+                                    <span className="font-medium">Shopper or seller</span>
                                 </button>
                                 <button
                                     type="button"
@@ -134,7 +134,7 @@ export default function ProfileSettings({ user, setUser }) {
                                         }`}
                                 >
                                     <User size={18} />
-                                    <span className="font-medium">Influencer</span>
+                                    <span className="font-medium">Creator</span>
                                 </button>
                             </div>
                         </div>

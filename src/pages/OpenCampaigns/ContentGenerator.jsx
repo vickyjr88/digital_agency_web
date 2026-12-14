@@ -144,7 +144,7 @@ export default function ContentGenerator() {
         try {
             await api.submitContentForApproval(generatedContent.id);
             toast.success('Content submitted for brand approval!');
-            navigate('/content/my-content');
+            navigate('/campaigns/open');
         } catch (error) {
             toast.error(error.message || 'Failed to submit');
         }

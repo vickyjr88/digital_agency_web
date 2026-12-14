@@ -2,9 +2,9 @@
 // `area` is a name from the server's permission table (backend auth/staff.py). The server enforces it; this only
 // decides what to show.
 import {
-  AlertTriangle, ArrowUpRight, BarChart3, Building2, Cable, FileText, Handshake, Home, KeyRound,
+  AlertTriangle, ArrowUpRight, BarChart3, Boxes, Cable, FileText, Handshake, Home, KeyRound,
   Megaphone, Network, Package, Receipt, Rss, Share2, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target,
-  UserCheck, Users, Wallet,
+  UserCheck, Users, Wallet, Store,
 } from 'lucide-react';
 
 export const ADMIN_SECTIONS = [
@@ -16,23 +16,27 @@ export const ADMIN_SECTIONS = [
     ],
   },
   {
-    label: 'Shop',
+    label: 'Shopping',
     pages: [
-      { path: '/admin/commerce', label: 'Orders & products', short: 'Orders', icon: ShoppingCart, area: 'orders' },
+      { path: '/admin/commerce', label: 'Orders', icon: ShoppingCart, area: 'orders' },
+      { path: '/admin/products', label: 'Products', icon: Package, area: 'catalogue' },
+      { path: '/admin/brands', label: 'Shops & brands', short: 'Shops', icon: Store, area: 'users' },
       { path: '/admin/categories', label: 'Categories', icon: Tags, area: 'catalogue' },
+    ],
+  },
+  {
+    label: 'Reach shoppers',
+    pages: [
       { path: '/admin/status-kit', label: 'Status kit', icon: Share2, area: 'catalogue' },
       { path: '/admin/social', label: 'Social', icon: Megaphone, area: 'catalogue' },
       { path: '/admin/ad-feeds', label: 'Ad feeds', icon: Rss, area: 'catalogue' },
     ],
   },
   {
-    label: 'Marketplace',
+    label: 'People',
     pages: [
-      { path: '/admin/influencers', label: 'Creators', icon: UserCheck, area: 'marketplace' },
-      { path: '/admin/campaigns', label: 'Campaigns', icon: Target, area: 'marketplace' },
-      { path: '/admin/bids', label: 'Bids & invites', icon: Handshake, area: 'marketplace' },
-      { path: '/admin/packages', label: 'Packages', icon: Package, area: 'marketplace' },
-      { path: '/admin/disputes', label: 'Disputes', icon: ShieldAlert, area: 'marketplace' },
+      { path: '/admin/users', label: 'Users', icon: Users, area: 'users' },
+      { path: '/admin/team', label: 'Team & roles', short: 'Team', icon: ShieldCheck, area: 'team' },
     ],
   },
   {
@@ -45,11 +49,13 @@ export const ADMIN_SECTIONS = [
     ],
   },
   {
-    label: 'People',
+    label: 'Creators & campaigns',
     pages: [
-      { path: '/admin/users', label: 'Users', icon: Users, area: 'users' },
-      { path: '/admin/brands', label: 'Brands', icon: Building2, area: 'users' },
-      { path: '/admin/team', label: 'Team & roles', short: 'Team', icon: ShieldCheck, area: 'team' },
+      { path: '/admin/influencers', label: 'Creators', icon: UserCheck, area: 'marketplace' },
+      { path: '/admin/campaigns', label: 'Campaigns', icon: Target, area: 'marketplace' },
+      { path: '/admin/bids', label: 'Bids & invites', icon: Handshake, area: 'marketplace' },
+      { path: '/admin/packages', label: 'Packages', icon: Boxes, area: 'marketplace' },
+      { path: '/admin/disputes', label: 'Disputes', icon: ShieldAlert, area: 'marketplace' },
     ],
   },
   {
@@ -65,7 +71,7 @@ export const ADMIN_SECTIONS = [
 
 // What a phone shows along the bottom, in order of preference: the first four this person may open.
 export const PHONE_TABS = [
-  '/admin', '/admin/commerce', '/admin/withdrawals', '/admin/disputes', '/admin/users', '/admin/influencers',
+  '/admin', '/admin/commerce', '/admin/products', '/admin/withdrawals', '/admin/brands', '/admin/users', '/admin/disputes',
   '/admin/wallet-transactions', '/admin/subscriptions',
 ];
 

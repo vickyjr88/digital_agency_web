@@ -45,7 +45,7 @@ export default function CreateBrand() {
         method: 'POST',
         body: JSON.stringify(payload)
       });
-      navigate('/dashboard');
+      navigate('/my-brands');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -57,7 +57,7 @@ export default function CreateBrand() {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 md:p-8 font-sans flex items-center justify-center">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-2xl">
         <button
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate('/my-brands')}
           className="flex items-center gap-2 text-gray-500 hover:text-gray-900 mb-4 sm:mb-6 transition-colors min-h-[44px]"
         >
           <ArrowLeft size={18} /> Back to Dashboard

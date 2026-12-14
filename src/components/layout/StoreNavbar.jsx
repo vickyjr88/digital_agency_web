@@ -18,11 +18,17 @@ export default function StoreNavbar() {
         <div className="flex items-center gap-2 sm:gap-5">
           <Link to="/shop" className="hidden font-medium text-gray-300 hover:text-white sm:block">Shop</Link>
           <Link to="/shop/stores" className="text-sm font-medium text-gray-300 hover:text-white sm:text-base">Stores</Link>
+          {!isAuthenticated && (
+            <Link to="/signup?next=/start/sell" className="hidden font-medium text-gray-300 hover:text-white md:block">Sell on {STORE_NAME}</Link>
+          )}
+          {isAuthenticated && (
+            <Link to="/account/orders" className="hidden font-medium text-gray-300 hover:text-white md:block">My orders</Link>
+          )}
           <Link
-            to={isAuthenticated ? '/dashboard' : '/login'}
-            className="text-sm font-medium text-gray-300 hover:text-white"
+            to={isAuthenticated ? '/home' : '/login'}
+            className="whitespace-nowrap text-sm font-medium text-gray-300 hover:text-white sm:text-base"
           >
-            {isAuthenticated ? 'Dashboard' : 'Sign in'}
+            {isAuthenticated ? 'Account' : 'Sign in'}
           </Link>
           <Link to="/shop/wishlist" aria-label={`Wishlist, ${count} item${count === 1 ? '' : 's'}`} title="Wishlist" className="relative -mr-1 rounded-lg p-2 text-white hover:bg-white/10 sm:-mr-3">
             <Heart className="h-6 w-6" />

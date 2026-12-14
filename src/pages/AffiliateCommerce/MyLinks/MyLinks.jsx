@@ -118,7 +118,7 @@ export default function MyLinks() {
                 <div className="header-left">
                     <h1 className="page-title">
                         <Link2 className="title-icon" />
-                        My Affiliate Links
+                        My links
                     </h1>
                     <p className="page-subtitle">
                         Manage and share your affiliate links. Each click and order is tracked in real time.
