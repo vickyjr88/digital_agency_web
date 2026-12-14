@@ -28,7 +28,7 @@ export default function ProductCard({ product, whatsappNumber = product.brand_wh
     <div className="group relative bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 flex flex-col">
       <Link to={path} className="absolute inset-0 z-10" aria-label={product.name} />
 
-      <ProductTools product={product} className="absolute right-2 top-2 z-30" />
+      <ProductTools product={product} whatsappNumber={whatsappNumber} className="absolute right-2 top-2 z-30" />
 
       {/* Image */}
       <div className="relative h-52 bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
@@ -92,14 +92,14 @@ export default function ProductCard({ product, whatsappNumber = product.brand_wh
         </h3>
 
         {product.description && (
-          <p className="text-sm text-gray-500 line-clamp-2 flex-1">
+          <p className="text-sm text-gray-500 line-clamp-2">
             {product.description}
           </p>
         )}
 
         <div className="mt-auto space-y-3 border-t border-gray-100 pt-3">
           {callToOrder ? (
-            <p className="text-sm font-medium text-gray-600">Price on request</p>
+            <p className="flex h-7 items-center text-sm font-medium text-gray-600">Price on request</p>
           ) : (
             <div className="flex items-baseline gap-2">
               <p className="text-xl font-bold text-gray-900">{formatPrice(product.price)}</p>

@@ -10,7 +10,7 @@ const SOURCES = {
     dripwatches: 'Drip Emporium Watches', nairobigents: 'Nairobi Gents',
 };
 const BUTTONS = {
-    order: 'Order button', inquire: 'Ask the price', ask: 'Question on an e-book',
+    order: 'Order button', inquire: 'Price enquiry', ask: 'E-book enquiry',
     store: 'Message a store', send_order: 'Sent the cart order', chat: 'General chat',
 };
 const CHANNELS = { whatsapp: 'WhatsApp', online: 'Paid online', form: 'Website form' };

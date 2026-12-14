@@ -468,7 +468,7 @@ export default function PlaceOrder() {
                 className="mb-6 w-full px-6 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#20bd5a] flex items-center justify-center gap-2 font-semibold"
               >
                 <MessageCircle className="w-5 h-5" />
-                Ask on WhatsApp
+                Inquire on WhatsApp
               </a>
             )}
 
