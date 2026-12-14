@@ -29,6 +29,7 @@ import { whatsappInquiryUrl, whatsappMessageUrl } from '../../../utils/whatsapp'
 import { cartItemFrom, useCart } from '../../../context/CartContext';
 import { gaItem, track } from '../../../utils/analytics';
 import { record } from '../../../utils/shopEvents';
+import ProductTools from '../../../components/shop/ProductTools';
 import { trackEvent } from '../../../lib/posthog';
 
 export default function PlaceOrder() {
@@ -276,6 +277,7 @@ export default function PlaceOrder() {
         <div className="grid md:grid-cols-2 gap-8">
           {/* Product Details */}
           <div className="bg-white rounded-lg shadow-md p-6">
+            <ProductTools product={affiliateCode ? { ...product, affiliate_code: affiliateCode } : product} referral={affiliateCode} wide className="mb-4" />
             <div className="mb-6">
               {product.images && product.images.length > 0 ? (
                 <img

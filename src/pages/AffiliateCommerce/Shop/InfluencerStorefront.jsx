@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { affiliateApi } from '../../../services/affiliateApi';
 import ListingActions from '../../../components/shop/ListingActions';
+import ProductTools from '../../../components/shop/ProductTools';
 import SEO from '../../../components/SEO';
 import { toast } from 'sonner';
 
@@ -33,6 +34,8 @@ function ProductCard({ product, influencerId }) {
   return (
     <div className="group relative bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden border border-gray-100 flex flex-col">
       <Link to={checkoutUrl} className="absolute inset-0 z-10" aria-label={product.name} />
+
+      <ProductTools product={product} referral={product.affiliate_code} className="absolute right-2 top-2 z-30" />
 
       {/* Image */}
       <div className="relative h-64 bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">

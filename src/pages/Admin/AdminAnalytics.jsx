@@ -84,10 +84,12 @@ function Report({ data, dim }) {
 
             <Attention data={data} />
 
-            <div className={`grid grid-cols-2 gap-3 md:grid-cols-3 ${money ? '2xl:grid-cols-6' : '2xl:grid-cols-5'}`}>
+            <div className={`grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4`}>
                 <Stat label="Product views" value={num(shoppers.totals.view)} now={shoppers.totals.view} then={shoppers.comparable ? shoppers.previous.view : null} before={before} />
                 <Stat label="WhatsApp taps" value={num(shoppers.totals.whatsapp)} now={shoppers.totals.whatsapp} then={shoppers.comparable ? shoppers.previous.whatsapp : null} before={before} />
                 <Stat label="Added to cart" value={num(shoppers.totals.cart)} now={shoppers.totals.cart} then={shoppers.comparable ? shoppers.previous.cart : null} before={before} />
+                <Stat label="Saved to wishlist" value={num(shoppers.totals.wishlist)} now={shoppers.totals.wishlist} then={shoppers.comparable ? shoppers.previous.wishlist : null} before={before} />
+                <Stat label="Shares" value={num(shoppers.totals.share)} now={shoppers.totals.share} then={shoppers.comparable ? shoppers.previous.share : null} before={before} />
                 <Stat label="Searches" value={num(shoppers.totals.search)} now={shoppers.totals.search} then={shoppers.comparable ? shoppers.previous.search : null} before={before} />
                 <Stat label="Orders" value={num(orders.total)} now={orders.total} then={orders.previous} before={before} />
                 {money && <Stat label="Completed sales" value={kes(orders.completed_value)} now={orders.completed_value} then={orders.previous_completed_value} before={before} />}
@@ -98,8 +100,8 @@ function Report({ data, dim }) {
             <div className="grid gap-6 lg:grid-cols-2">
                 <Card title="Most wanted products" note="Ranked by WhatsApp taps, then views">
                     <Table empty="No product has been viewed in this period."
-                        columns={['Product', 'Views', 'WhatsApp', 'Cart']}
-                        rows={data.top_products.map(p => [<ProductName key={p.id} product={p} />, num(p.views), num(p.whatsapp), num(p.cart)])} />
+                        columns={['Product', 'Views', 'WhatsApp', 'Cart', 'Saved', 'Shared']}
+                        rows={data.top_products.map(p => [<ProductName key={p.id} product={p} />, num(p.views), num(p.whatsapp), num(p.cart), num(p.saved), num(p.shared)])} />
                     {data.viewed_not_asked.length > 0 && (
                         <div className="mt-5 border-t border-gray-100 pt-4">
                             <h3 className="mb-2 text-sm font-semibold text-gray-900">Looked at, but nobody asked</h3>

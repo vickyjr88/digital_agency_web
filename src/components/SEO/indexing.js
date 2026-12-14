@@ -2,7 +2,7 @@ import { isShopHost } from '../../config/store';
 
 const PRIVATE = /^\/(admin|dashboard|login|signup|api|affiliate|wallet|campaigns|billing|profile|trends|my-brands|marketplace)(\/|$)/;
 const PRIVATE_INFLUENCER = /^\/influencer\/(dashboard|onboarding|packages|profile)(\/|$)/;
-const PRIVATE_SHOP = /^\/shop\/(payment|digital-library)(\/|$)/;
+const PRIVATE_SHOP = /^\/shop\/(payment|digital-library|wishlist)(\/|$)/;
 
 const SNIPPET = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 

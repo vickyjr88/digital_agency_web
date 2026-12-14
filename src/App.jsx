@@ -7,6 +7,7 @@ import { Toaster } from 'sonner';
 import AppLayout from './components/layout/AppLayout';
 import CartDrawer from './components/shop/CartDrawer';
 import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
 import { isShopHost } from './config/store';
 
 // Pages
@@ -95,6 +96,7 @@ import InfluencerAffiliateDashboard from './pages/AffiliateCommerce/Analytics/In
 import PublicShop from './pages/AffiliateCommerce/Shop/PublicShop';
 import BrandStorefront from './pages/AffiliateCommerce/Shop/BrandStorefront';
 import ShopStores from './pages/AffiliateCommerce/Shop/ShopStores';
+import ShopWishlist from './pages/AffiliateCommerce/Shop/ShopWishlist';
 import InfluencerStorefront from './pages/AffiliateCommerce/Shop/InfluencerStorefront';
 import MyLinks from './pages/AffiliateCommerce/MyLinks/MyLinks';
 
@@ -142,6 +144,7 @@ function App() {
         <Router>
           <PostHogProvider>
             <CartProvider>
+            <WishlistProvider>
             <CartDrawer />
             <Routes>
               {/* Auth routes - no layout */}
@@ -355,6 +358,7 @@ function App() {
                   <PlaceOrder />
                 } />
                 <Route path="/shop/stores" element={<ShopStores />} />
+                <Route path="/shop/wishlist" element={<ShopWishlist />} />
                 <Route path="/shop/store/:brandProfileId" element={
                   <BrandStorefront />
                 } />
@@ -557,6 +561,7 @@ function App() {
                 } />
               </Route>
             </Routes>
+            </WishlistProvider>
             </CartProvider>
           </PostHogProvider>
         </Router>
