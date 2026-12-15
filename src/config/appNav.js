@@ -5,6 +5,7 @@ import {
   LayoutGrid, Link2, Mail, Megaphone, Package, PlusCircle, Repeat, Rocket, Search, Settings, Shield, ShoppingBag,
   Star, Store, Target, TrendingUp, UserCheck, Users, Wallet,
 } from 'lucide-react';
+import { storePath } from './store';
 
 export const APP_SECTIONS = [
   {
@@ -28,7 +29,7 @@ export const APP_SECTIONS = [
       { path: '/affiliate/products', label: 'My products', icon: Package, about: 'Edit, hide or remove what you sell.' },
       { path: '/affiliate/products/create', label: 'Add a product', icon: PlusCircle, about: 'Photos, price, stock and digital files.' },
       { path: '/affiliate/brand-profile', label: 'Shop details', icon: Settings, about: 'WhatsApp number, location, hours and socials.' },
-      { path: me => me.shops[0] && `/shop/store/${me.shops[0].id}`, label: 'View my shop', icon: Globe, about: 'Your shop as buyers see it.' },
+      { path: me => me.shops[0] && storePath(me.shops[0]), label: 'View my shop', icon: Globe, about: 'Your shop as buyers see it.' },
       { path: '/affiliate/analytics', label: 'Sales figures', icon: BarChart3, about: 'Orders, sales and commission for your products.' },
       { path: '/affiliate/pending-approvals', label: 'Creator requests', icon: Inbox, about: 'Creators asking to promote your products.' },
       { path: '/affiliate/influencers', label: 'Creators selling for me', icon: Users, about: 'Who is promoting you and what they bring.' },

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
+import { SHOP_ORIGIN, STORE_NAME, storePath, previewImage } from '../../../config/store';
 import { productGraph } from '../../../components/shop/shopFacts';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -248,7 +248,7 @@ export default function PlaceOrder() {
         description={product.description || (callToOrder
           ? `${product.name}. Price on request. Inquire on WhatsApp for the price.`
           : `Buy ${product.name} on ${STORE_NAME}. ${product.is_digital ? 'Instant digital delivery' : 'Fast shipping available'}. KES ${parseFloat(product.price).toLocaleString()}`)}
-        image={product.images && product.images.length > 0 ? product.images[0] : (product.thumbnail || null)}
+        image={previewImage(`product/${encodeURIComponent(product.slug)}.png`)}
         imageAlt={product.name}
         type="product"
         keywords={`${product.category || 'product'}, ${product.name}, ${product.is_digital ? 'digital download' : 'buy online'}, ${STORE_NAME}, Kenya e-commerce`}
@@ -351,7 +351,7 @@ export default function PlaceOrder() {
                 </span>
                 {product.brand_profile_id && (
                   <a
-                    href={`/shop/store/${product.brand_profile_id}`}
+                    href={storePath({ slug: product.brand_profile_slug, id: product.brand_profile_id })}
                     className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full hover:bg-gray-200 transition-colors"
                   >
                     <Store className="w-3.5 h-3.5" />

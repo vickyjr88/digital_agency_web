@@ -16,7 +16,7 @@ import ShopAnswers from '../../../components/shop/ShopAnswers';
 import StorefrontCard from '../../../components/shop/StorefrontCard';
 import SearchBox from '../../../components/shop/SearchBox';
 import { SHOP_INTRO, shopGraph } from '../../../components/shop/shopFacts';
-import { canonicalUrl, PAGE_SIZE, SHOP_ORIGIN } from '../../../config/store';
+import { canonicalUrl, PAGE_SIZE, previewImage, SHOP_ORIGIN } from '../../../config/store';
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
@@ -124,7 +124,7 @@ export default function PublicShop() {
           : 'Order computers, phones, gadgets and e-books from Volt254 in Kenya. Prices in KES. Order on WhatsApp and the shop confirms delivery.'}
         keywords="Volt254, online shop Kenya, computers Kenya, laptops Kenya, smartphones Kenya, gadgets Kenya, order on WhatsApp, KES"
         type="website"
-        image="/volt254-og.png"
+        image={category !== 'all' ? previewImage(`category/${encodeURIComponent(category)}.png`) : '/volt254-og.png'}
         url={canonicalUrl('/shop', searchParams.toString())}
         jsonLd={shopGraph(SHOP_ORIGIN, products)}
       />

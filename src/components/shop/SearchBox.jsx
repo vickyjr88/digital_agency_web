@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Package, Search, Store, Tag, X } from 'lucide-react';
 import { searchApi } from '../../services/affiliateApi';
 import { record } from '../../utils/shopEvents';
+import { storePath } from '../../config/store';
 
 const price = (product) => (product.call_to_order ? 'Price on request' : `KES ${product.price.toLocaleString()}`);
 const count = (n) => `${n} product${n === 1 ? '' : 's'}`;
@@ -58,7 +59,7 @@ export default function SearchBox({ id, value, onChange, onCategory, onSeeAll, s
       key: `c-${c.name}`, icon: Tag, title: c.name, note: count(c.count), pick: () => onCategory(c.name),
     }))],
     ['Stores', results.stores.map(s => ({
-      key: `s-${s.id}`, icon: Store, title: s.brand_name, note: count(s.product_count), to: `/shop/store/${s.id}`,
+      key: `s-${s.id}`, icon: Store, title: s.brand_name, note: count(s.product_count), to: storePath(s),
     }))],
     ['Products', results.products.map(p => ({
       key: `p-${p.id}`, icon: Package, image: p.thumbnail, title: p.name,

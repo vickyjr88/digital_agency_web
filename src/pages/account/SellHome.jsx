@@ -4,6 +4,7 @@ import { CheckCircle, Circle, ClipboardCheck, ExternalLink, Loader, Package, Plu
 import { useMe } from '../../context/MeContext';
 import { ordersApi } from '../../services/affiliateApi';
 import ShopLink from '../../components/account/ShopLink';
+import { storePath, storeKey } from '../../config/store';
 
 const card = 'rounded-xl border border-gray-200 bg-white p-5';
 const action = 'flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 hover:border-blue-500';
@@ -56,9 +57,9 @@ export default function SellHome() {
         <section key={shop.id} className={card}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-gray-900">{shop.name}</h2>
-            <Link to={`/shop/store/${shop.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600">View shop <ExternalLink className="h-4 w-4" /></Link>
+            <Link to={storePath(shop)} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600">View shop <ExternalLink className="h-4 w-4" /></Link>
           </div>
-          <ShopLink shopId={shop.id} name={shop.name} />
+          <ShopLink shopId={storeKey(shop)} name={shop.name} />
         </section>
       ))}
 

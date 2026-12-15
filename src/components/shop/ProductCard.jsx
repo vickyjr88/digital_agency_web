@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Package, Zap } from 'lucide-react';
 import ListingActions from './ListingActions';
 import ProductTools from './ProductTools';
+import { storePath } from '../../config/store';
 
 function formatPrice(value) {
   return `KES ${parseFloat(value).toLocaleString()}`;
@@ -78,7 +79,7 @@ export default function ProductCard({ product, whatsappNumber = product.brand_wh
             <>
               <span className="text-xs text-gray-300">•</span>
               <Link
-                to={`/shop/store/${product.brand_profile_id}`}
+                to={storePath({ slug: product.brand_profile_slug, id: product.brand_profile_id })}
                 className="relative z-20 text-xs text-gray-500 hover:text-blue-600 font-medium truncate transition-colors"
               >
                 {product.brand_name}

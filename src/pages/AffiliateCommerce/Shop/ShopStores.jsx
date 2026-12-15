@@ -4,7 +4,7 @@ import { ArrowLeft, Loader, Store } from 'lucide-react';
 import { brandProfileApi } from '../../../services/affiliateApi';
 import SEO from '../../../components/SEO';
 import StorefrontCard from '../../../components/shop/StorefrontCard';
-import { PAGE_SIZE, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
+import { PAGE_SIZE, previewImage, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
 
 /** Every store with something on sale, the biggest first. */
 export default function ShopStores() {
@@ -38,6 +38,7 @@ export default function ShopStores() {
         title={`All stores — ${STORE_NAME}`}
         description={`Every store on ${STORE_NAME}. Browse their products and order on WhatsApp.`}
         type="website"
+        image={previewImage('stores.png')}
         url={`${SHOP_ORIGIN}/shop/stores`}
       />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

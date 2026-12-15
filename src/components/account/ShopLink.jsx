@@ -5,7 +5,7 @@ import { SHOP_ORIGIN } from '../../config/store';
 /** A shop's public address, ready to copy or send. */
 export default function ShopLink({ shopId, name }) {
   const [copied, setCopied] = useState(false);
-  const url = `${SHOP_ORIGIN}/shop/store/${shopId}`;
+  const url = `${SHOP_ORIGIN}/shop/store/${encodeURIComponent(shopId)}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);

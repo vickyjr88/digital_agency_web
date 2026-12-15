@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, MessageCircle, Package } from 'lucide-react';
 import { whatsappMessageUrl } from '../../utils/whatsapp';
+import { storePath } from '../../config/store';
 
 export default function StorefrontCard({ store }) {
-  const whatsappHref = whatsappMessageUrl(store.whatsapp_number, `Hi ${store.brand_name}, I'm browsing your store. ${window.location.origin}/shop/store/${store.id}`);
+  const whatsappHref = whatsappMessageUrl(store.whatsapp_number, `Hi ${store.brand_name}, I'm browsing your store. ${window.location.origin}${storePath(store)}`);
   return (
     <div className="group relative bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-5 flex flex-col gap-3">
-      <Link to={`/shop/store/${store.id}`} className="absolute inset-0 z-10" aria-label={store.brand_name} />
+      <Link to={storePath(store)} className="absolute inset-0 z-10" aria-label={store.brand_name} />
       <div className="flex items-start gap-3">
         {/* Avatar */}
         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-lg font-bold shrink-0 group-hover:scale-105 transition-transform">

@@ -6,6 +6,7 @@ import { useMe } from '../../context/MeContext';
 import { brandProfileApi, brandsApi, productsApi, systemCategoriesApi } from '../../services/affiliateApi';
 import Wizard, { Label, field, primary, secondary } from '../../components/account/Wizard';
 import ShopLink from '../../components/account/ShopLink';
+import { storeKey } from '../../config/store';
 
 const STEPS = ['Your shop', 'Contact', 'First product', 'Done'];
 
@@ -75,7 +76,7 @@ export default function SellWizard() {
   if (me.shops.length && !shop) {
     return (
       <Wizard steps={STEPS} step={3} title="You already have a shop" intro={`${me.shops[0].name} is open.`}>
-        <ShopLink shopId={me.shops[0].id} name={me.shops[0].name} />
+        <ShopLink shopId={storeKey(me.shops[0])} name={me.shops[0].name} />
         <div className="mt-5 flex flex-wrap gap-3">
           <Link to="/sell" className={primary}>Manage my shop</Link>
           <Link to="/affiliate/brand-profile" className={secondary}>Shop details</Link>
@@ -245,7 +246,7 @@ export default function SellWizard() {
     <Wizard steps={STEPS} step={3} title="Your shop is open" intro="Send the link to your customers. It works on any phone.">
       <PartyPopper className="mb-3 h-8 w-8 text-blue-600" />
       {alert}
-      <div className="mt-3"><ShopLink shopId={shop.id} name={shop.name} /></div>
+      <div className="mt-3"><ShopLink shopId={storeKey(shop)} name={shop.name} /></div>
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" onClick={() => navigate('/affiliate/products/create')} className={primary}>Add another product</button>
         <Link to="/sell" className={secondary}>Go to my shop</Link>

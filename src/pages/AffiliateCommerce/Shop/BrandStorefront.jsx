@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { PAGE_SIZE, SHOP_ORIGIN, STORE_NAME } from '../../../config/store';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { PAGE_SIZE, previewImage, SHOP_ORIGIN, STORE_NAME, storeKey, storePath } from '../../../config/store';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Package,
   ArrowLeft,
@@ -24,6 +24,7 @@ import SearchBox from '../../../components/shop/SearchBox';
 export default function BrandStorefront() {
   const { brandProfileId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const [storefront, setStorefront] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -98,6 +99,13 @@ export default function BrandStorefront() {
 
   const hasActiveFilters = debouncedSearch || category !== 'all';
   const brand = storefront?.brand_profile;
+
+  // An old address with the store's id moves to its readable one, keeping any filters or referral.
+  useEffect(() => {
+    if (brand?.slug && brandProfileId !== brand.slug && brandProfileId === brand.id) {
+      navigate({ pathname: storePath(brand), search: window.location.search }, { replace: true });
+    }
+  }, [brand, brandProfileId, navigate]);
   const products = storefront?.products || [];
   const categories = storefront?.categories || [];
 
@@ -127,13 +135,14 @@ export default function BrandStorefront() {
         title={brand && brand.brand_name !== STORE_NAME ? `${brand.brand_name} — ${STORE_NAME}` : STORE_NAME}
         description={brand?.business_description || `Browse products from ${brand?.brand_name || 'this brand'} on ${STORE_NAME}.`}
         type="website"
-        url={brand ? `${SHOP_ORIGIN}/shop/store/${brand.id}` : undefined}
+        url={brand ? `${SHOP_ORIGIN}${storePath(brand)}` : undefined}
+        image={brand ? previewImage(`store/${encodeURIComponent(storeKey(brand))}.png`) : undefined}
         jsonLd={brand ? {
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: brand.brand_name,
           description: brand.business_description || `${brand.brand_name} sells on Volt254 in Kenya.`,
-          url: `${SHOP_ORIGIN}/shop/store/${brand.id}`,
+          url: `${SHOP_ORIGIN}${storePath(brand)}`,
           isPartOf: { '@id': `${SHOP_ORIGIN}/shop#website` },
         } : undefined}
       />
@@ -244,7 +253,7 @@ export default function BrandStorefront() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-3">
           <SearchBox
             id="store-search"
-            storeId={brandProfileId}
+            storeId={brand?.id || brandProfileId}
             placeholder="Search this store…"
             className="flex-1 min-w-[14rem] max-w-sm"
             value={search}
@@ -326,7 +335,7 @@ export default function BrandStorefront() {
         {!loading && products.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
             {products.map(product => (
-              <ProductCard key={product.id} product={{ ...product, brand_profile_id: brandProfileId, brand_name: brand?.brand_name }} whatsappNumber={brand?.whatsapp_number} showStore={false} />
+              <ProductCard key={product.id} product={{ ...product, brand_profile_id: brand?.id || brandProfileId, brand_profile_slug: brand?.slug, brand_name: brand?.brand_name }} whatsappNumber={brand?.whatsapp_number} showStore={false} />
             ))}
           </div>
         )}
