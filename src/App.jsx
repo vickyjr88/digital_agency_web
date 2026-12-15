@@ -18,6 +18,8 @@ import Welcome from './pages/start/Welcome';
 import SellWizard from './pages/start/SellWizard';
 import EarnStart from './pages/start/EarnStart';
 import { isShopHost } from './config/store';
+import CarHire from './pages/Travel/CarHire';
+import ShortStays from './pages/Travel/ShortStays';
 
 // Pages
 import Dashboard from './pages/dashboard/Dashboard';
@@ -383,6 +385,10 @@ function App() {
                   <PlaceOrder />
                 } />
                 <Route path="/shop/stores" element={<ShopStores />} />
+
+                {/* Car hire from gari_me and short stays from Mahali Stays, booked on those sites */}
+                <Route path="/car-hire" element={<CarHire />} />
+                <Route path="/stays" element={<ShortStays />} />
                 <Route path="/shop/wishlist" element={<ShopWishlist />} />
                 <Route path="/shop/store/:brandProfileId" element={
                   <BrandStorefront />

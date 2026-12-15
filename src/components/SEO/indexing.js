@@ -13,6 +13,10 @@ export function robotsFor(pathname, search = '') {
   }
   const params = new URLSearchParams(String(search).replace(/^\?/, ''));
   const narrowed = params.has('q') || params.has('sort') || params.has('type');
+  // The travel pages index only unfiltered: each filter or page is a copy of the same list.
+  if (pathname === '/car-hire' || pathname === '/stays') {
+    return [...params.keys()].some((key) => !key.startsWith('utm_') && key !== 'ref') ? 'noindex, follow' : SNIPPET;
+  }
   const catalogue = pathname === '/'
     || pathname === '/shop'
     || /^\/shop\/(p|store|i)\//.test(pathname)

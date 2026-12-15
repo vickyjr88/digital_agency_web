@@ -18,14 +18,17 @@ export const previewImage = (path) => `${SHOP_ORIGIN}/og/${path}`;
 // How many products or stores a shop page shows at a time.
 export const PAGE_SIZE = 25;
 
+// Car hire and short stays are Volt254 pages too, on any host.
+export const TRAVEL_PATHS = ['/car-hire', '/stays'];
+
 export const isShopPage = (pathname) =>
-  isShopHost || pathname === '/shop' || pathname.startsWith('/shop/');
+  isShopHost || pathname === '/shop' || pathname.startsWith('/shop/') || TRAVEL_PATHS.includes(pathname);
 
 // One address for a page. Drops affiliate and ad parameters so shared links
 // do not create extra copies in search.
 export function canonicalUrl(pathname, search = '') {
   // The catalogue also shows on the Dexter host; its address for search is Volt254's.
-  const catalogue = /^\/shop(\/?$|\/(p|store|i)\/)/.test(pathname);
+  const catalogue = /^\/shop(\/?$|\/(p|store|i)\/)/.test(pathname) || TRAVEL_PATHS.includes(pathname);
   const origin = isShopHost || catalogue ? SHOP_ORIGIN : window.location.origin;
   const url = new URL(pathname || '/', origin);
   const params = new URLSearchParams(String(search).replace(/^\?/, ''));
