@@ -120,18 +120,19 @@ export function productGraph(origin, product) {
       areaServed: 'KE',
     };
   }
+  const breadcrumbs = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Shop', item: `${origin}/shop` },
+      { '@type': 'ListItem', position: 2, name: product.category, item: `${origin}/shop?cat=${encodeURIComponent(product.category)}` },
+      { '@type': 'ListItem', position: 3, name: product.name, item: url },
+    ],
+  };
+  // Google treats a Product with no offers, review or aggregateRating as a critical error (Search Console,
+  // volt254.co.ke, 14 Dec 2026). The shop has no product reviews, so a price-on-request product gets the
+  // breadcrumb only. Matches the crawler HTML the API serves (routers/seo.py product_graph).
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      node,
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Shop', item: `${origin}/shop` },
-          { '@type': 'ListItem', position: 2, name: product.category, item: `${origin}/shop?cat=${encodeURIComponent(product.category)}` },
-          { '@type': 'ListItem', position: 3, name: product.name, item: url },
-        ],
-      },
-    ],
+    '@graph': node.offers ? [node, breadcrumbs] : [breadcrumbs],
   };
 }
