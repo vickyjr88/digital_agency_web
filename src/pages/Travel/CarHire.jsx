@@ -114,6 +114,11 @@ export default function CarHire() {
                   </p>
                 )}
                 <p className="mt-3 text-lg font-bold text-gray-900">{car.daily_rate} <span className="text-sm font-normal text-gray-500">a day</span></p>
+                {car.out_of_town_rate && (
+                  <p className="mt-0.5 text-sm text-gray-600">
+                    {car.out_of_town_rate} a day if it leaves {car.hire_city || 'the hire town'}
+                  </p>
+                )}
               </PartnerCard>
             ))}
           </div>
@@ -123,7 +128,7 @@ export default function CarHire() {
 
         <p className="mt-10 text-center text-xs text-gray-500">
           Cars are listed and let by independent fleet operators on gari_me, a sister company of {STORE_NAME}.
-          The price shown is the operator&apos;s daily rate, confirmed in their quote.
+          The price shown is the operator&apos;s daily rate, confirmed in their quote. Some cars cost more a day when they leave the town they are hired in.
         </p>
       </main>
     </div>
