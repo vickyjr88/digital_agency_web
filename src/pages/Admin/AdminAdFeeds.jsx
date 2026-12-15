@@ -37,7 +37,7 @@ export default function AdminAdFeeds() {
 
       <section className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
         <p className="text-sm text-gray-900">
-          <strong>{data.listed}</strong> of {data.total} live products are in the feeds.
+          <strong>{data.listed}</strong> of {data.total} live products are in the shop-wide feeds.
           {data.refurbished > 0 && ` Marked refurbished: ${data.refurbished}.`}
         </p>
         {data.feeds.map(feed => (
@@ -55,6 +55,39 @@ export default function AdminAdFeeds() {
           </div>
         ))}
       </section>
+
+      {data.stores?.length > 0 && (
+        <section className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 className="font-semibold text-gray-900">Feeds for one store</h3>
+            <p className="text-sm text-gray-500 mt-1">
+              Use these to advertise a single store, for example one store on Meta and another on X.
+              Each holds that store’s products only, with the same rules on what is left out.
+            </p>
+          </div>
+          {data.stores.map(store => (
+            <details key={store.key} className="text-sm border-t border-gray-100 pt-2">
+              <summary className="cursor-pointer py-1 text-gray-900">
+                <strong>{store.name}</strong>: {store.listed} of {store.total} products
+                {store.held_brand > 0 && <span className="text-gray-500"> ({store.held_brand} held back for designer names)</span>}
+              </summary>
+              <div className="space-y-2 pt-2">
+                {store.feeds.map(feed => (
+                  <div key={feed.platform} className="space-y-1">
+                    <p className="text-xs font-semibold text-gray-600">{feed.label}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <code className="w-full sm:w-auto sm:flex-1 min-w-0 break-all text-xs bg-gray-50 rounded-lg px-3 py-2">{feed.url}</code>
+                      <button type="button" onClick={() => copy(feed.url)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold">
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ))}
+        </section>
+      )}
 
       <section className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2">
         <h3 className="font-semibold text-gray-900">Left out</h3>
