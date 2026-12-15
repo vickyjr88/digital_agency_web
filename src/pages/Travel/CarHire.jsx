@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Car, Search, ShieldCheck } from 'lucide-react';
 import SEO from '../../components/SEO';
-import { SHOP_ORIGIN, STORE_NAME } from '../../config/store';
+import { previewImage, SHOP_ORIGIN, STORE_NAME } from '../../config/store';
 import { travelApi } from '../../services/travelApi';
 import { Loading, Pager, PartnerCard, Unavailable } from './TravelParts';
 import { field } from './travelStyles';
@@ -24,6 +24,7 @@ export default function CarHire() {
         title={`Car hire in Kenya — ${STORE_NAME}`}
         description="Hire a car in Kenya: saloons, SUVs, vans and 4x4s from operators on gari_me. Book with the operator. Daily rates in KES."
         type="website"
+        image={previewImage('car-hire.png')}
         url={`${SHOP_ORIGIN}/car-hire`}
       />
 

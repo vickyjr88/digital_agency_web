@@ -1,6 +1,6 @@
 import { BedDouble, Star } from 'lucide-react';
 import SEO from '../../components/SEO';
-import { SHOP_ORIGIN, STORE_NAME } from '../../config/store';
+import { previewImage, SHOP_ORIGIN, STORE_NAME } from '../../config/store';
 import { travelApi } from '../../services/travelApi';
 import { Loading, Pager, PartnerCard, Unavailable } from './TravelParts';
 import { field } from './travelStyles';
@@ -30,6 +30,7 @@ export default function ShortStays() {
         title={`Short stays in Kenya — ${STORE_NAME}`}
         description="Short-stay apartments, studios and villas in Kenya from Mahali Stays. Book on Mahali Stays. Nightly prices in KES."
         type="website"
+        image={previewImage('stays.png')}
         url={`${SHOP_ORIGIN}/stays`}
       />
 
