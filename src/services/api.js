@@ -241,6 +241,10 @@ class ApiService {
     return this.request(`/admin/shop-analytics?days=${days}`);
   }
 
+  async getTravelAnalytics(days = 30) {
+    return this.request(`/admin/travel-analytics?days=${days}`);
+  }
+
   // Payments
   async initiatePayment(orderId, paymentData) {
     return this.request(`/payments/initiate/${orderId}`, {

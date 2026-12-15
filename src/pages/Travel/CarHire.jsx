@@ -12,7 +12,7 @@ const load = (query) => travelApi.carHire(query);
 
 /** Cars for hire from gari_me, our sister company. Each car is booked with its operator on gari_me. */
 export default function CarHire() {
-  const { data, failed, loading, query, setFilters, retry } = usePartnerList(load, KEYS);
+  const { data, failed, loading, query, setFilters, retry } = usePartnerList(load, KEYS, 'car-hire');
   const [words, setWords] = useState(query.q || '');
   const options = data?.options || {};
   const cars = data?.items || [];
@@ -78,7 +78,7 @@ export default function CarHire() {
         </div>
 
         {(failed || (data && !data.ok)) && (
-          <Unavailable what="cars" partner="gari_me" url={data?.browse_url} onRetry={retry} />
+          <Unavailable what="cars" partner="gari_me" section="car-hire" url={data?.browse_url} onRetry={retry} />
         )}
         {!failed && !data && loading && <Loading />}
 
@@ -97,6 +97,7 @@ export default function CarHire() {
                 href={car.book_url}
                 partner="garime"
                 itemId={car.slug}
+                title={car.title}
                 photo={car.photo}
                 alt={`${car.title}${car.place ? ` in ${car.place}` : ''}`}
                 badge={car.driver}

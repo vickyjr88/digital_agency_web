@@ -20,3 +20,20 @@ export function record(kind, data = {}) {
     }).catch(() => {});
   } catch { /* counting must never get in a shopper's way */ }
 }
+
+/**
+ * The car hire and short stays pages. section: car-hire or stays.
+ * kind: visit, open (a car or place opened on the partner's site), browse (the partner's own list),
+ * search or filter.
+ */
+export function recordTravel(section, kind, data = {}) {
+  try {
+    if (localStorage.getItem(STAFF_DEVICE)) return;
+    fetch(`${API}/events/travel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ section, kind, ...data }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch { /* counting must never get in a visitor's way */ }
+}

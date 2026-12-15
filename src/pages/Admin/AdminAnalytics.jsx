@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, ChevronRight, RefreshCw } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../../services/api';
 
 const RANGES = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
@@ -26,7 +26,11 @@ const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`
 const asDate = value => new Date(value.length === 10 ? `${value}T00:00:00` : `${value.replace(/Z$/, '')}Z`);
 const shortDate = value => asDate(value).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' });
 
+const VIEWS = [['shop', 'Shop'], ['travel', 'Car hire and stays']];
+
 export default function AdminAnalytics() {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const view = searchParams.get('view') === 'travel' ? 'travel' : 'shop';
     const [days, setDays] = useState(30);
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
@@ -36,19 +40,31 @@ export default function AdminAnalytics() {
         setLoading(true);
         setError('');
         try {
-            setData(await api.getShopAnalytics(days));
+            // The view travels with its numbers, so a switch never shows one view's numbers in the other's layout.
+            setData({ view, body: await (view === 'travel' ? api.getTravelAnalytics(days) : api.getShopAnalytics(days)) });
         } catch (err) {
             setError(err.message || 'The numbers could not be loaded.');
         } finally {
             setLoading(false);
         }
-    }, [days]);
+    }, [days, view]);
     useEffect(() => { load(); }, [load]);
 
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold text-gray-900">Analytics</h1>
+                <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-2xl font-bold text-gray-900">Analytics</h1>
+                    <div className="flex rounded-lg border border-gray-200 bg-white p-0.5" role="group" aria-label="What to show">
+                        {VIEWS.map(([value, label]) => (
+                            <button key={value} type="button" aria-pressed={view === value}
+                                onClick={() => setSearchParams(value === 'shop' ? {} : { view: value })}
+                                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold sm:px-3 sm:text-sm ${view === value ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <div className="flex items-center gap-2">
                     <div className="flex rounded-lg border border-gray-200 bg-white p-0.5" role="group" aria-label="Period">
                         {RANGES.map(([value, label]) => (
@@ -65,8 +81,9 @@ export default function AdminAnalytics() {
             </div>
 
             {error && <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
-            {!data && loading && <p className="py-20 text-center text-gray-500">Loading data…</p>}
-            {data && <Report data={data} dim={loading} />}
+            {data?.view !== view && loading && <p className="py-20 text-center text-gray-500">Loading data…</p>}
+            {data?.view === 'shop' && view === 'shop' && <Report data={data.body} dim={loading} />}
+            {data?.view === 'travel' && view === 'travel' && <TravelReport data={data.body} dim={loading} />}
         </div>
     );
 }
@@ -174,6 +191,126 @@ function Report({ data, dim }) {
             <Platform platform={data.platform} days={range.days} />
         </div>
     );
+}
+
+const TRAVEL = {
+    'car-hire': { title: 'Car hire', page: '/car-hire', partner: 'gari_me', thing: 'Car', taps: 'Taps to gari_me', color: '#4F46E5' },
+    stays: { title: 'Short stays', page: '/stays', partner: 'Mahali Stays', thing: 'Place', taps: 'Taps to Mahali Stays', color: '#0D9488' },
+};
+// The daily keys from the server: car_hire_visit, car_hire_open, car_hire_browse, and the same for stays.
+const dayKey = key => key.replace('-', '_');
+const tapsOn = (d, key) => d[`${dayKey(key)}_open`] + d[`${dayKey(key)}_browse`];
+const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '–');
+
+/** The car hire (gari_me) and short stays (Mahali Stays) pages: visits, taps through to book, filters and searches. */
+function TravelReport({ data, dim }) {
+    const { range, sections } = data;
+    const before = `previous ${range.days} days`;
+    const rows = travelRows(data.daily, range.days);
+    const unit = range.days <= 30 ? 'day' : range.days <= 90 ? 'week' : 'month';
+    return (
+        <div className={`space-y-6 ${dim ? 'opacity-60' : ''}`}>
+            <p className="text-sm text-gray-500">
+                {data.counting_since
+                    ? `Counted from ${shortDate(data.counting_since)}. Booking happens on gari_me and Mahali Stays, so a tap through to them is the last step counted here. The team's own devices are left out.`
+                    : 'Visits and taps on the car hire and short stays pages have only just started being counted. They appear as people use the pages.'}
+            </p>
+
+            {sections.map(section => {
+                const about = TRAVEL[section.key];
+                const { totals, previous } = section;
+                const taps = totals.open + totals.browse;
+                const then = key => (data.comparable ? previous[key] : null);
+                return (
+                    <div key={section.key} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+                        <h2 className="col-span-full text-lg font-bold text-gray-900">
+                            {about.title} <span className="text-sm font-normal text-gray-500">volt254.co.ke{about.page} · booked on {about.partner}</span>
+                        </h2>
+                        <Stat label="Page visits" value={num(totals.visit)} now={totals.visit} then={then('visit')} before={before} />
+                        <Stat label={about.taps} value={num(taps)} now={taps} then={data.comparable ? previous.open + previous.browse : null} before={before} />
+                        <Stat label="Taps per visit" value={percent(taps, totals.visit)} />
+                        <Stat label="Searches" value={num(totals.search)} now={totals.search} then={then('search')} before={before} />
+                        <Stat label="Filters picked" value={num(totals.filter)} now={totals.filter} then={then('filter')} before={before} />
+                    </div>
+                );
+            })}
+
+            <div className="grid gap-4 lg:grid-cols-2">
+                {sections.map(section => {
+                    const about = TRAVEL[section.key];
+                    const series = [[`${dayKey(section.key)}_visits`, 'Page visits', '#CBD5E1'], [`${dayKey(section.key)}_taps`, about.taps, about.color]];
+                    return (
+                        <Card key={section.key} title={`${about.title} by ${unit}`}>
+                            {rows.every(r => !r[series[0][0]] && !r[series[1][0]]) ? (
+                                <p className="flex h-52 items-center justify-center text-sm text-gray-500">None in this period.</p>
+                            ) : (
+                                <div className="h-52">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -18 }} barCategoryGap={2}>
+                                            <CartesianGrid vertical={false} stroke="#f3f4f6" />
+                                            <XAxis dataKey="label" tickLine={false} stroke="#9CA3AF" fontSize={11} minTickGap={24}
+                                                tickFormatter={label => label.replace('Week of ', '')} />
+                                            <YAxis allowDecimals={false} tickLine={false} axisLine={false} stroke="#9CA3AF" fontSize={11} />
+                                            <Tooltip cursor={{ fill: '#f3f4f6' }} formatter={(value, name) => [num(value), name]} />
+                                            <Legend wrapperStyle={{ fontSize: 12 }} />
+                                            {series.map(([key, name, fill]) => (
+                                                <Bar key={key} dataKey={key} name={name} fill={fill} radius={[4, 4, 0, 0]} maxBarSize={20} isAnimationActive={false} />
+                                            ))}
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            )}
+                        </Card>
+                    );
+                })}
+            </div>
+
+            <Card title={`By ${unit}`} note="Taps count each car or place opened on the partner's site, and taps through to the partner's own list.">
+                <div className="max-h-80 overflow-y-auto">
+                    <Table columns={[unit[0].toUpperCase() + unit.slice(1), 'Car hire visits', 'Taps to gari_me', 'Stays visits', 'Taps to Mahali Stays']}
+                        rows={[...rows].reverse().map(r => [r.label, num(r.car_hire_visits), num(r.car_hire_taps), num(r.stays_visits), num(r.stays_taps)])} />
+                </div>
+            </Card>
+
+            {sections.map(section => {
+                const about = TRAVEL[section.key];
+                return (
+                    <div key={section.key} className="grid gap-6 lg:grid-cols-3">
+                        <Card title={`${about.title}: most tapped`} note={`${about.thing}s opened on ${about.partner} to book`}>
+                            <Table empty={`No ${about.thing.toLowerCase()} has been tapped in this period.`} columns={[about.thing, 'Taps']}
+                                rows={section.top_listings.map(l => [l.name, num(l.opens)])} />
+                        </Card>
+                        <Card title={`${about.title}: filters picked`}>
+                            <Shares empty="No filters picked in this period." items={section.filters.map(f => [f.filter, f.count])} />
+                        </Card>
+                        <Card title={`${about.title}: searches`}>
+                            <Table empty="No searches in this period." columns={['Search', 'Times', 'Matches']}
+                                rows={section.searches.map(t => [t.term, num(t.count), num(t.results)])} />
+                        </Card>
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+/** Daily figures, grouped by week or month for long periods as the shop's charts are. */
+function travelRows(daily, days) {
+    const rows = daily.map(d => ({
+        date: d.date,
+        car_hire_visits: d.car_hire_visit, car_hire_taps: tapsOn(d, 'car-hire'),
+        stays_visits: d.stays_visit, stays_taps: tapsOn(d, 'stays'),
+    }));
+    if (days <= 30) return rows.map(r => ({ ...r, label: shortDate(r.date) }));
+    const groups = new Map();
+    rows.forEach((r, i) => {
+        const key = days <= 90 ? Math.floor((rows.length - 1 - i) / 7) : r.date.slice(0, 7);
+        const label = days <= 90 ? `Week of ${shortDate(r.date)}` : asDate(r.date).toLocaleDateString('en-KE', { month: 'short', year: '2-digit' });
+        const group = groups.get(key) || { label, car_hire_visits: 0, car_hire_taps: 0, stays_visits: 0, stays_taps: 0 };
+        ['car_hire_visits', 'car_hire_taps', 'stays_visits', 'stays_taps'].forEach(k => { group[k] += r[k]; });
+        groups.set(key, group);
+    });
+    return [...groups.values()];
 }
 
 /** Things someone can act on today, most pressing first. */

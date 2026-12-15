@@ -1,5 +1,6 @@
 import { ExternalLink, Loader } from 'lucide-react';
 import { track } from '../../utils/analytics';
+import { recordTravel } from '../../utils/shopEvents';
 import { pageButton } from './travelStyles';
 
 export function Loading() {
@@ -10,15 +11,17 @@ export function Loading() {
   );
 }
 
+const SECTIONS = { garime: 'car-hire', mahali: 'stays' };
+
 /** When the partner cannot be reached, send the visitor to the partner's own site. */
-export function Unavailable({ what, partner, url, onRetry }) {
+export function Unavailable({ what, partner, url, onRetry, section }) {
   return (
     <div className="text-center py-20">
       <p className="text-gray-600 mb-4">The {what} could not be loaded just now.</p>
       <div className="flex flex-wrap justify-center gap-3">
         {onRetry && <button onClick={onRetry} className={pageButton}>Try again</button>}
         {url && (
-          <a href={url} target="_blank" rel="noopener" className={pageButton}>See them on {partner}</a>
+          <a href={url} target="_blank" rel="noopener" onClick={() => recordTravel(section, 'browse')} className={pageButton}>See them on {partner}</a>
         )}
       </div>
     </div>
@@ -36,14 +39,21 @@ export function Pager({ page, pages, onPage, label }) {
   );
 }
 
+/** Counted for Google Analytics and for the admin Analytics page; a middle click opens a tab too. */
+function opened(partner, itemId, title) {
+  track('select_partner_listing', { partner, item_id: itemId });
+  recordTravel(SECTIONS[partner], 'open', { item: itemId, label: title?.slice(0, 120) });
+}
+
 /** A card that opens the listing on the partner's site, where it is booked. */
-export function PartnerCard({ href, partner, itemId, photo, alt, badge, children, cta }) {
+export function PartnerCard({ href, partner, itemId, title, photo, alt, badge, children, cta }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener"
-      onClick={() => track('select_partner_listing', { partner, item_id: itemId })}
+      onClick={() => opened(partner, itemId, title)}
+      onAuxClick={(e) => e.button === 1 && opened(partner, itemId, title)}
       className="group flex flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg"
     >
       <div className="relative h-52 overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">

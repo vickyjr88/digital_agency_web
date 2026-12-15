@@ -12,7 +12,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /** Short stays from Mahali Stays, our sister company. Each place is booked on Mahali Stays. */
 export default function ShortStays() {
-  const { data, failed, loading, query, setFilters, retry } = usePartnerList(load, KEYS);
+  const { data, failed, loading, query, setFilters, retry } = usePartnerList(load, KEYS, 'stays');
   const options = data?.options || {};
   const stays = data?.items || [];
   const narrowed = KEYS.some((key) => key !== 'page' && query[key]);
@@ -97,7 +97,7 @@ export default function ShortStays() {
         </div>
 
         {(failed || (data && !data.ok)) && (
-          <Unavailable what="places to stay" partner="Mahali Stays" url={data?.browse_url} onRetry={retry} />
+          <Unavailable what="places to stay" partner="Mahali Stays" section="stays" url={data?.browse_url} onRetry={retry} />
         )}
         {!failed && !data && loading && <Loading />}
 
@@ -116,6 +116,7 @@ export default function ShortStays() {
                 href={stay.book_url}
                 partner="mahali"
                 itemId={stay.slug}
+                title={stay.title}
                 photo={stay.photo}
                 alt={`${stay.title}${stay.city ? ` in ${stay.city}` : ''}`}
                 badge={stay.type}
