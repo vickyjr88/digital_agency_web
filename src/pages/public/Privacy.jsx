@@ -1,5 +1,6 @@
 import { Shield } from 'lucide-react';
 import SEO from '../../components/SEO';
+import { STORE_NAME } from '../../config/store';
 
 export default function Privacy() {
   const sections = [
@@ -8,7 +9,9 @@ export default function Privacy() {
       content: `We collect information that you provide directly to us, including:
 
 • Account information (name, email, password)
-• Profile information (bio, social media handles, audience demographics)
+• Order details (your name, phone number, delivery area and what you ordered)
+• Shop details, if you sell (shop name, WhatsApp number, location and products)
+• Creator profile information, if you promote products (bio, social media handles, audience demographics)
 • Payment information (processed securely through third-party processors)
 • Campaign and content data
 • Communications between users on the platform`
@@ -18,7 +21,9 @@ export default function Privacy() {
       content: `We use the information we collect to:
 
 • Provide, maintain, and improve our services
+• Pass your order to the shop you are buying from
 • Process transactions and send related information
+• Confirm your email address
 • Send technical notices, updates, and support messages
 • Respond to your comments and questions
 • Analyze usage patterns and optimize user experience
@@ -28,9 +33,10 @@ export default function Privacy() {
       title: '3. Information Sharing',
       content: `We do not sell your personal information. We may share your information:
 
+• With the shop you order from, so it can confirm and deliver your order
 • With service providers who assist in our operations
 • When required by law or to respond to legal process
-• To protect the rights and safety of Dexter and our users
+• To protect the rights and safety of Volt254 and our users
 • With your consent or at your direction
 • In connection with a merger, acquisition, or sale of assets`
     },
@@ -55,7 +61,7 @@ export default function Privacy() {
 • Export your data in a portable format
 • Withdraw consent at any time
 
-To exercise these rights, please contact us at privacy@dexter.co`
+To exercise these rights, please contact us at info@vitaldigitalmedia.net`
     },
     {
       title: '6. Cookies and Tracking',
@@ -72,6 +78,8 @@ You can control cookies through your browser settings.`
       title: '7. Third-Party Services',
       content: `Our platform integrates with third-party services like:
 
+• WhatsApp (orders are sent to shops as WhatsApp messages)
+• Email delivery services (to send you confirmation codes)
 • Social media platforms (for profile verification)
 • Payment processors (Paystack for secure payments)
 • Analytics tools (to understand user behavior)
@@ -94,19 +102,19 @@ These services have their own privacy policies governing their data practices.`
       title: '11. Contact Us',
       content: `If you have questions about this privacy policy, please contact us at:
 
-Email: privacy@dexter.co
-Address: Nairobi, Kenya
-
-For EU users, our Data Protection Officer can be reached at dpo@dexter.co`
+Email: info@vitaldigitalmedia.net
+WhatsApp: +254 727 206415
+Address: Nairobi, Kenya`
     }
   ];
 
   return (
     <div className="min-h-screen bg-white">
       <SEO
-        title="Privacy Policy - Dexter Platform"
-        description="Read Dexter's privacy policy to understand how we collect, use, and protect your personal information. We prioritize data security and transparency."
-        keywords="privacy policy, data protection, user privacy, Dexter security, GDPR compliance"
+        title="Privacy Policy — Volt254"
+        siteName={STORE_NAME}
+        description="Read Volt254's privacy policy to understand how we collect, use, and protect your personal information. We prioritize data security and transparency."
+        keywords="privacy policy, data protection, user privacy, Volt254 security, data protection Kenya"
         type="website"
       />
       {/* Hero Section */}
@@ -117,7 +125,7 @@ For EU users, our Data Protection Officer can be reached at dpo@dexter.co`
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-6 text-center">Privacy Policy</h1>
           <p className="text-xl text-blue-100 max-w-3xl mx-auto text-center">
-            Last Updated: February 20, 2025
+            Last Updated: December 15, 2026
           </p>
         </div>
       </section>
@@ -127,8 +135,8 @@ For EU users, our Data Protection Officer can be reached at dpo@dexter.co`
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="prose prose-lg max-w-none">
             <p className="text-xl text-gray-600 mb-8">
-              At Dexter, we take your privacy seriously. This Privacy Policy explains how we collect,
-              use, disclose, and safeguard your information when you use our platform.
+              At Volt254, we take your privacy seriously. This Privacy Policy explains how we collect,
+              use, disclose, and safeguard your information when you shop, sell or promote on Volt254.
             </p>
 
             <div className="space-y-8">
@@ -148,7 +156,7 @@ For EU users, our Data Protection Officer can be reached at dpo@dexter.co`
                 <li>✓ We never sell your personal data</li>
                 <li>✓ You have full control over your data</li>
                 <li>✓ We use industry-standard security measures</li>
-                <li>✓ You can delete your account and data at any time</li>
+                <li>✓ You can ask us to delete your account and data at any time</li>
               </ul>
             </div>
           </div>

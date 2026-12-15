@@ -10,6 +10,7 @@ import SubscriptionManager from '../../features/billing/SubscriptionManager';
 import Wallet from '../Wallet/Wallet';
 import InfluencerDashboard from '../Influencer/InfluencerDashboard';
 import DeliveryDetails from '../../components/account/DeliveryDetails';
+import { ConfirmEmailBanner } from '../../components/account/ConfirmEmail';
 import NextActionWidget from '../../components/NextActionWidget';
 import MarketplaceActionWidget from '../../components/MarketplaceActionWidget';
 
@@ -172,6 +173,7 @@ export default function Dashboard({ defaultTab = 'trends', onLogout, children })
 						{activeTab === 'profile' && (
 							<div className="max-w-4xl mx-auto space-y-6">
 								<ProfileSettings user={user} setUser={setUser} />
+								<ConfirmEmailBanner className="mb-6" />
 								<DeliveryDetails />
 							</div>
 						)}

@@ -6,6 +6,7 @@ import { useMe } from '../../context/MeContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { meApi, productsApi } from '../../services/affiliateApi';
 import OrderList from '../../components/account/OrderList';
+import { ConfirmEmailBanner } from '../../components/account/ConfirmEmail';
 import ProductCard from '../../components/shop/ProductCard';
 
 const card = 'rounded-xl border border-gray-200 bg-white p-5';
@@ -49,6 +50,8 @@ export default function Home() {
           </span>
         </div>
       )}
+
+      <ConfirmEmailBanner />
 
       {orders.length > 0 && (
         <section aria-label="Your recent orders">

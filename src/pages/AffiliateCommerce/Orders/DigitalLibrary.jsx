@@ -1,3 +1,4 @@
+import { ConfirmEmailBanner } from '../../../components/account/ConfirmEmail';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
@@ -89,6 +90,8 @@ export default function DigitalLibrary() {
                             : 'Sign in with the email address you bought with to see your downloads.'}
                     </p>
                 </div>
+
+                {isAuthenticated && <ConfirmEmailBanner className="mb-6" />}
 
                 {!isAuthenticated ? (
                     <div className="bg-white rounded-lg shadow-sm p-6 mb-8 text-center">

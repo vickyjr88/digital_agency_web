@@ -27,6 +27,8 @@ export const meApi = {
   saveDetails: (details) => api.put('/me/details', details),
   myOrders: () => api.get('/me/orders'),
   claimOrders: (orders) => api.post('/me/orders/claim', { orders }),
+  sendEmailCode: () => api.post('/me/email/send-code'),
+  verifyEmail: (code) => api.post('/me/email/verify', { code }),
 };
 
 // ============================================================================

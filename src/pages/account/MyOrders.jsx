@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Loader, Package } from 'lucide-react';
 import { meApi } from '../../services/affiliateApi';
 import OrderList from '../../components/account/OrderList';
+import { ConfirmEmailBanner } from '../../components/account/ConfirmEmail';
 
 export default function MyOrders() {
   const [orders, setOrders] = useState(null);
@@ -16,7 +17,8 @@ export default function MyOrders() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold text-gray-900">My orders</h1>
-      <p className="mt-1 mb-6 text-sm text-gray-600">Orders you placed while signed in, or with your email address.</p>
+      <p className="mt-1 mb-6 text-sm text-gray-600">Orders you placed while signed in, or with your confirmed email address.</p>
+      <ConfirmEmailBanner className="mb-6" />
       {failed && <p className="text-sm text-gray-600">Your orders could not be loaded. <button onClick={load} className="font-semibold text-blue-600 underline">Try again</button></p>}
       {!failed && !orders && <Loader className="h-8 w-8 animate-spin text-blue-600" />}
       {orders?.length === 0 && (

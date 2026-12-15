@@ -105,6 +105,12 @@ export default function AdminConnections() {
               />
               Use this connection
             </label>
+            {provider.provider === 'email' && (
+              <p className="text-sm text-gray-500">
+                Sends sign-up confirmation codes. Paste a Brevo or a Resend key, and a From email that service has verified.
+                Save, then test: it sends a message to your own address.
+              </p>
+            )}
             {provider.external_label && (
               <label className="block text-sm text-gray-700">
                 {provider.external_label}

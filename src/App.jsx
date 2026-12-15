@@ -13,6 +13,7 @@ import Home from './pages/account/Home';
 import MyOrders from './pages/account/MyOrders';
 import SellHome from './pages/account/SellHome';
 import Features from './pages/account/Features';
+import VerifyEmail from './pages/account/VerifyEmail';
 import Welcome from './pages/start/Welcome';
 import SellWizard from './pages/start/SellWizard';
 import EarnStart from './pages/start/EarnStart';
@@ -182,6 +183,7 @@ function App() {
                   ['/home', <Home />],
                   ['/account/orders', <MyOrders />],
                   ['/account/features', <Features />],
+                  ['/account/verify-email', <VerifyEmail />],
                   ['/sell', <SellHome />],
                   ['/welcome', <Welcome />],
                   ['/start/sell', <SellWizard />],

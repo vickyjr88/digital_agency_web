@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useMe } from '../../context/MeContext';
 import { meApi } from '../../services/affiliateApi';
 import Wizard, { Label, field, primary, secondary } from '../../components/account/Wizard';
+import ConfirmEmail from '../../components/account/ConfirmEmail';
 import { safeNext } from '../../utils/safeNext';
 
 const GOALS = [
@@ -32,6 +33,16 @@ export default function Welcome() {
     setArea(a => a || me?.details.delivery_area || '');
   }, [me]);
 
+  const askEmail = step === 2 || (me?.email && !me.email.verified && me.email.can_send);
+  const steps = ['What you want', 'Delivery details', ...(askEmail ? ['Confirm email'] : [])];
+
+  const leave = () => {
+    const after = safeNext(params.get('next'));
+    if (goals.sell && !me?.shops.length) navigate(goals.earn && !me?.creator ? '/start/sell?then=earn' : '/start/sell');
+    else if (goals.earn && !me?.creator) navigate('/start/earn');
+    else navigate(after || '/home');
+  };
+
   const finish = async (details) => {
     setSaving(true);
     try {
@@ -40,15 +51,15 @@ export default function Welcome() {
     } catch {
       toast.error('That could not be saved. You can add it later.');
     }
-    const after = safeNext(params.get('next'));
-    if (goals.sell && !me?.shops.length) navigate(goals.earn && !me?.creator ? '/start/sell?then=earn' : '/start/sell');
-    else if (goals.earn && !me?.creator) navigate('/start/earn');
-    else navigate(after || '/home');
+    if (askEmail) {
+      setSaving(false);
+      setStep(2);
+    } else leave();
   };
 
   if (step === 0) {
     return (
-      <Wizard steps={['What you want', 'Delivery details']} step={0} title="Welcome to Volt254" intro="What would you like to do? Pick as many as you like. You can change your mind later.">
+      <Wizard steps={steps} step={0} title="Welcome to Volt254" intro="What would you like to do? Pick as many as you like. You can change your mind later.">
         <div className="space-y-3">
           {GOALS.map(([id, Icon, name, about]) => (
             <label key={id} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 ${goals[id] ? 'border-blue-600 bg-blue-50' : 'border-gray-200'}`}>
@@ -63,8 +74,17 @@ export default function Welcome() {
     );
   }
 
+  if (step === 2) {
+    return (
+      <Wizard steps={steps} step={2} title="Confirm your email" intro="So orders and downloads bought with it show in your account.">
+        <ConfirmEmail onDone={leave} />
+        <button type="button" onClick={leave} className="mt-4 w-full text-sm font-semibold text-gray-500">Do this later</button>
+      </Wizard>
+    );
+  }
+
   return (
-    <Wizard steps={['What you want', 'Delivery details']} step={1} title="Where should orders reach you?" intro="We fill these in at checkout so you don't type them each time.">
+    <Wizard steps={steps} step={1} title="Where should orders reach you?" intro="We fill these in at checkout so you don't type them each time.">
       <form onSubmit={e => { e.preventDefault(); finish({ phone, delivery_area: area }); }} className="space-y-4">
         <Label text="Phone number" hint="The one you use on WhatsApp.">
           <input className={field} type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="0712 345 678" maxLength={20} />
