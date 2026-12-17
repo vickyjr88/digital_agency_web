@@ -9,7 +9,7 @@ import { PAGE_SIZE, STORE_NAME } from '../../../config/store';
 
 /** What this shopper saved, with today's price for each. */
 export default function ShopWishlist() {
-  const { items, remove } = useWishlist();
+  const { items, remove, onAccount } = useWishlist();
   const [found, setFound] = useState({}); // product id -> current listing, or null if no longer sold
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -39,7 +39,18 @@ export default function ShopWishlist() {
         </Link>
         <h1 className="text-2xl font-bold text-gray-900">Your wishlist</h1>
         <p className="mt-1 mb-6 text-sm text-gray-600">
-          {items.length ? `${items.length} saved. ` : ''}Saved on this device, so no account is needed.
+          {items.length ? `${items.length} saved. ` : ''}
+          {onAccount ? (
+            'Kept on your account, so it is there on every device you sign in on.'
+          ) : (
+            <>
+              Saved on this device, so no account is needed.{' '}
+              <Link to="/login" state={{ from: '/shop/wishlist' }} className="font-semibold text-blue-600 hover:text-blue-700">
+                Sign in
+              </Link>{' '}
+              to keep it on every device.
+            </>
+          )}
         </p>
 
         {items.length === 0 && (

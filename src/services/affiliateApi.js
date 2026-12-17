@@ -31,6 +31,14 @@ export const meApi = {
   verifyEmail: (code) => api.post('/me/email/verify', { code }),
 };
 
+// The signed-in shopper's wishlist. Signed out, it is kept in the browser (WishlistContext).
+export const wishlistApi = {
+  list: () => api.get('/me/wishlist'),
+  save: (productId, affiliateCode) => api.put(`/me/wishlist/${encodeURIComponent(productId)}`, { affiliate_code: affiliateCode || null }),
+  remove: (productId) => api.delete(`/me/wishlist/${encodeURIComponent(productId)}`),
+  merge: (items) => api.post('/me/wishlist/merge', { items: items.slice(0, 100) }),
+};
+
 // ============================================================================
 // SYSTEM CATEGORIES
 // ============================================================================
