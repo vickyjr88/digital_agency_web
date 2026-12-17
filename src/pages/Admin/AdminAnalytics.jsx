@@ -194,7 +194,7 @@ function Report({ data, dim }) {
 }
 
 const TRAVEL = {
-    'car-hire': { title: 'Car hire', page: '/car-hire', partner: 'gari_me', thing: 'Car', taps: 'Taps to gari_me', color: '#4F46E5' },
+    'car-hire': { title: 'Car hire', page: '/car-hire', partner: 'Garime', thing: 'Car', taps: 'Taps to Garime', color: '#4F46E5' },
     stays: { title: 'Short stays', page: '/stays', partner: 'Mahali Stays', thing: 'Place', taps: 'Taps to Mahali Stays', color: '#0D9488' },
 };
 // The daily keys from the server: car_hire_visit, car_hire_open, car_hire_browse, and the same for stays.
@@ -202,7 +202,7 @@ const dayKey = key => key.replace('-', '_');
 const tapsOn = (d, key) => d[`${dayKey(key)}_open`] + d[`${dayKey(key)}_browse`];
 const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '–');
 
-/** The car hire (gari_me) and short stays (Mahali Stays) pages: visits, taps through to book, filters and searches. */
+/** The car hire (Garime) and short stays (Mahali Stays) pages: visits, taps through to book, filters and searches. */
 function TravelReport({ data, dim }) {
     const { range, sections } = data;
     const before = `previous ${range.days} days`;
@@ -212,7 +212,7 @@ function TravelReport({ data, dim }) {
         <div className={`space-y-6 ${dim ? 'opacity-60' : ''}`}>
             <p className="text-sm text-gray-500">
                 {data.counting_since
-                    ? `Counted from ${shortDate(data.counting_since)}. Booking happens on gari_me and Mahali Stays, so a tap through to them is the last step counted here. The team's own devices are left out.`
+                    ? `Counted from ${shortDate(data.counting_since)}. Booking happens on Garime and Mahali Stays, so a tap through to them is the last step counted here. The team's own devices are left out.`
                     : 'Visits and taps on the car hire and short stays pages have only just started being counted. They appear as people use the pages.'}
             </p>
 
@@ -267,7 +267,7 @@ function TravelReport({ data, dim }) {
 
             <Card title={`By ${unit}`} note="Taps count each car or place opened on the partner's site, and taps through to the partner's own list.">
                 <div className="max-h-80 overflow-y-auto">
-                    <Table columns={[unit[0].toUpperCase() + unit.slice(1), 'Car hire visits', 'Taps to gari_me', 'Stays visits', 'Taps to Mahali Stays']}
+                    <Table columns={[unit[0].toUpperCase() + unit.slice(1), 'Car hire visits', 'Taps to Garime', 'Stays visits', 'Taps to Mahali Stays']}
                         rows={[...rows].reverse().map(r => [r.label, num(r.car_hire_visits), num(r.car_hire_taps), num(r.stays_visits), num(r.stays_taps)])} />
                 </div>
             </Card>

@@ -1,4 +1,4 @@
-// Car hire (from gari_me) and short stays (from Mahali Stays), read through our own API,
+// Car hire (from Garime) and short stays (from Mahali Stays), read through our own API,
 // which keeps the partners' answers for a few minutes and only passes on public fields.
 import axios from 'axios';
 

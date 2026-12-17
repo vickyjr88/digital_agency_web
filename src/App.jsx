@@ -386,7 +386,7 @@ function App() {
                 } />
                 <Route path="/shop/stores" element={<ShopStores />} />
 
-                {/* Car hire from gari_me and short stays from Mahali Stays, booked on those sites */}
+                {/* Car hire from Garime and short stays from Mahali Stays, booked on those sites */}
                 <Route path="/car-hire" element={<CarHire />} />
                 <Route path="/stays" element={<ShortStays />} />
                 <Route path="/shop/wishlist" element={<ShopWishlist />} />

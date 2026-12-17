@@ -10,7 +10,7 @@ import { usePartnerList } from './usePartnerList';
 const KEYS = ['q', 'county', 'category', 'driver', 'sort', 'page'];
 const load = (query) => travelApi.carHire(query);
 
-/** Cars for hire from gari_me, our sister company. Each car is booked with its operator on gari_me. */
+/** Cars for hire from Garime, our sister company. Each car is booked with its operator on Garime. */
 export default function CarHire() {
   const { data, failed, loading, query, setFilters, retry } = usePartnerList(load, KEYS, 'car-hire');
   const [words, setWords] = useState(query.q || '');
@@ -22,7 +22,7 @@ export default function CarHire() {
     <div className="min-h-screen bg-gray-50">
       <SEO
         title={`Car hire in Kenya — ${STORE_NAME}`}
-        description="Hire a car in Kenya: saloons, SUVs, vans and 4x4s from operators on gari_me. Book with the operator. Daily rates in KES."
+        description="Hire a car in Kenya: saloons, SUVs, vans and 4x4s from operators on Garime. Book with the operator. Daily rates in KES."
         type="website"
         image={previewImage('car-hire.png')}
         url={`${SHOP_ORIGIN}/car-hire`}
@@ -30,11 +30,11 @@ export default function CarHire() {
 
       <section className="bg-[#0B0D12] text-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="text-sm font-semibold uppercase tracking-wide text-[#e6ff2b]">With our sister company gari_me</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-[#e6ff2b]">With our sister company Garime</p>
           <h1 className="mt-2 text-3xl font-bold text-white sm:text-4xl">Car hire in Kenya</h1>
           <p className="mt-3 max-w-2xl text-gray-300">
-            Saloons, SUVs, vans and 4x4s from fleet operators on gari_me. Pick a car here and finish the booking
-            with the operator on gari_me: the quote, the agreement and the deposit are theirs.
+            Saloons, SUVs, vans and 4x4s from fleet operators on Garime. Pick a car here and finish the booking
+            with the operator on Garime: the quote, the agreement and the deposit are theirs.
           </p>
         </div>
       </section>
@@ -78,7 +78,7 @@ export default function CarHire() {
         </div>
 
         {(failed || (data && !data.ok)) && (
-          <Unavailable what="cars" partner="gari_me" section="car-hire" url={data?.browse_url} onRetry={retry} />
+          <Unavailable what="cars" partner="Garime" section="car-hire" url={data?.browse_url} onRetry={retry} />
         )}
         {!failed && !data && loading && <Loading />}
 
@@ -101,7 +101,7 @@ export default function CarHire() {
                 photo={car.photo}
                 alt={`${car.title}${car.place ? ` in ${car.place}` : ''}`}
                 badge={car.driver}
-                cta="Request on gari_me"
+                cta="Request on Garime"
               >
                 <h2 className="text-base font-semibold text-gray-900">{car.title}{car.year ? ` ${car.year}` : ''}</h2>
                 <p className="mt-1 text-sm text-gray-500">
@@ -127,7 +127,7 @@ export default function CarHire() {
         {data?.ok && <Pager page={data.page} pages={data.pages} onPage={(p) => setFilters({ page: p > 1 ? p : '' })} label="Car pages" />}
 
         <p className="mt-10 text-center text-xs text-gray-500">
-          Cars are listed and let by independent fleet operators on gari_me, a sister company of {STORE_NAME}.
+          Cars are listed and let by independent fleet operators on Garime, a sister company of {STORE_NAME}.
           The price shown is the operator&apos;s daily rate, confirmed in their quote. Some cars cost more a day when they leave the town they are hired in.
         </p>
       </main>
