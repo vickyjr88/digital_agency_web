@@ -108,12 +108,14 @@ export function productGraph(origin, product) {
     brand: { '@type': 'Brand', name: product.brand_name || 'Volt254' },
     image: images.length ? images : [`${origin}/volt254-og.png`],
   };
-  const price = schemaPrice(product.price);
+  // No price means price on request: Number(null) is 0, so test for a missing price first rather than claim KES 0.
+  const price = product.price == null || product.price === '' ? null : schemaPrice(product.price);
   if (price && !product.call_to_order) {
     node.offers = {
       '@type': 'Offer',
       url,
-      priceCurrency: product.currency || 'KES',
+      // The shop sells in Kenyan shillings only.
+      priceCurrency: 'KES',
       price,
       availability: product.in_stock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       seller: { '@id': `${origin}/shop#store` },

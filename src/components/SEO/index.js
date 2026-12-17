@@ -1,2 +1,2 @@
-export { default as SEO } from './SEO';
+export { default as SEO, DEXTER_DESCRIPTION } from './SEO';
 export { default } from './SEO';

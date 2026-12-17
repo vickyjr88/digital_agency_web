@@ -18,7 +18,7 @@ import {
 	Shield,
 	CreditCard,
 } from 'lucide-react';
-import SEO from '../../components/SEO';
+import SEO, { DEXTER_DESCRIPTION } from '../../components/SEO';
 
 export default function LandingPage() {
 	const navigate = useNavigate();
@@ -88,7 +88,7 @@ export default function LandingPage() {
 		<div className="bg-gradient-to-br from-indigo-50 via-white to-blue-50">
 			<SEO
 				title="Dexter - Influencer Marketing & Content Generation Platform"
-				description="Connect brands with authentic influencers. AI-powered matching, transparent analytics, seamless payments, and automated content generation for successful marketing campaigns. Join 500+ brands and 10K+ influencers."
+				description={DEXTER_DESCRIPTION}
 				keywords="influencer marketing, AI content generation, brand collaboration, content marketing, social media marketing, influencer marketplace, automated content, trend detection, Dexter platform"
 				type="website"
 				url={typeof window !== 'undefined' ? window.location.href : ''}

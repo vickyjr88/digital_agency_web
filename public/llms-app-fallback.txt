@@ -1,8 +1,35 @@
 # Dexter
 
-> Dexter is an influencer marketing and content platform. The public shop on this host is Volt254 when the host is volt254.co.ke.
+> Dexter is a web app for marketing teams and businesses in Kenya. It spots trending topics, writes social media posts in a brand's own voice for X (Twitter), Facebook, Instagram and TikTok, and connects brands with influencers for paid campaigns. Prices are in Kenyan shillings; card and M-Pesa are accepted.
 
-- [Home](https://dexter.vitaldigitalmedia.net/)
-- [Volt254 shop](https://volt254.co.ke/shop)
+Dexter is built and run by Vital Digital Media (Infinity Digital Works), a web development agency in Nairobi, Kenya: https://vitaldigitalmedia.net/
+
+## What it does
+
+- AI trend detection: finds trending topics for a brand's industry and location.
+- Multi-platform content: turns one trend into posts for X (Twitter), Facebook, Instagram Reels and TikTok.
+- Brand voice: each brand profile sets its voice, tone and style.
+- Scheduling: content can be generated hourly, daily or weekly.
+- Human in the loop: posts are reviewed, edited and approved before they are published.
+- Analytics: engagement and reach across platforms.
+- Influencer marketplace: brands browse creators' packages and ratings, then book and pay for campaigns in the app.
+
+## Plans (KES)
+
+- Day Pass: KES 29 for 24 hours.
+- Free: KES 0; 1 brand profile, 10 content pieces a month, manual trend selection, 7-day history.
+- Starter: KES 2,999 a month; 3 brand profiles, 100 content pieces a month, daily AI trends, 30-day history, no watermark.
+- Professional: KES 7,999 a month; 10 brand profiles, 500 content pieces a month, trends three times a day, team collaboration for 3, API access, analytics, priority support.
+- Paid plans start with a 14-day free trial; no card is needed to start.
+
+## Pages
+
+- [Home](https://dexter.vitaldigitalmedia.net/): what Dexter does, how it works and pricing
 - [About](https://dexter.vitaldigitalmedia.net/about)
 - [Contact](https://dexter.vitaldigitalmedia.net/contact)
+- [Privacy policy](https://dexter.vitaldigitalmedia.net/privacy)
+- [Terms of service](https://dexter.vitaldigitalmedia.net/terms)
+
+## Contact
+
+Email info@vitaldigitalmedia.net. English.
