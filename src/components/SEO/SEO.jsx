@@ -15,9 +15,9 @@ function clip(text, max) {
  * SEO Component for managing meta tags for social media sharing
  * Supports Open Graph (Facebook, LinkedIn, WhatsApp) and Twitter Cards
  */
-// Dexter's default description: complete and under 155 characters, so search results do not cut it off. The same text
-// is in nginx.conf's server-rendered head.
-export const DEXTER_DESCRIPTION = 'Dexter connects brands with influencers. AI matching, campaign content, and payments for marketing teams.';
+// Dexter's default description: complete and under 155 characters, so search results do not cut it off, and it says what
+// the landing page leads with (trends and posts), not only the marketplace. The same text is in nginx.conf's server-rendered head.
+export const DEXTER_DESCRIPTION = 'Dexter spots trending topics, writes on-brand posts for X, Facebook, Instagram and TikTok, and connects brands with influencers in Kenya.';
 
 export default function SEO({
   title = 'Dexter - Influencer Marketing Platform',

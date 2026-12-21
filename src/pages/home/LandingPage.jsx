@@ -87,7 +87,7 @@ export default function LandingPage() {
 	return (
 		<div className="bg-gradient-to-br from-indigo-50 via-white to-blue-50">
 			<SEO
-				title="Dexter - Influencer Marketing & Content Generation Platform"
+				title="Dexter: AI Social Media Content & Influencer Marketing"
 				description={DEXTER_DESCRIPTION}
 				keywords="influencer marketing, AI content generation, brand collaboration, content marketing, social media marketing, influencer marketplace, automated content, trend detection, Dexter platform"
 				type="website"
