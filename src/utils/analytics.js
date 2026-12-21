@@ -1,9 +1,13 @@
-// Shop events for Google Analytics. window.dataLayer only exists where Tag Manager
-// was loaded (see index.html), so this does nothing elsewhere. No names or phone
-// numbers are ever sent.
+// Shop events for Google Analytics. window.dataLayer only exists where a Google tag
+// was loaded (see index.html: Volt254's Tag Manager on the shop hosts, Dexter's own
+// GA4 tag on dexter.vitaldigitalmedia.net), so this does nothing elsewhere. Each host's
+// events go to its own property. No names or phone numbers are ever sent.
 import { record } from './shopEvents';
 
-const GA_ID = 'G-4DPGTJQK2Q';
+const DEXTER_HOST = 'dexter.vitaldigitalmedia.net';
+const GA_ID = typeof window !== 'undefined' && window.location.hostname === DEXTER_HOST
+  ? 'G-FN1GXF8DNW'
+  : 'G-4DPGTJQK2Q';
 
 function gtag() {
   // Tag Manager's Google tag reads these commands only as an arguments object.

@@ -24,6 +24,21 @@
         })(window, document, 'script', 'dataLayer', 'GTM-K7967D6Z');
       }
     </script>
+    <!-- Google Analytics 4: Dexter's own property, on dexter.vitaldigitalmedia.net only (never the dashboard or admin pages) -->
+    <script>
+      if (location.hostname === 'dexter.vitaldigitalmedia.net' && !/^\/(admin|dashboard)/.test(location.pathname)) {
+        (function (d, id) {
+          var j = d.createElement('script');
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+          d.head.appendChild(j);
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', id);
+        })(document, 'G-FN1GXF8DNW');
+      }
+    </script>
   </head>
   <body>
     <noscript><!--seo-noscript--></noscript>
