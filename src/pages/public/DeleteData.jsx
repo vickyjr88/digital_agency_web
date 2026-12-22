@@ -32,7 +32,16 @@ export default function DeleteData() {
       <section className="py-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-gray-700">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">How to ask</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Delete your account in the app</h2>
+            <ol className="list-decimal pl-6 space-y-3">
+              <li>Open the Volt254 app and go to the Saved tab.</li>
+              <li>Tap the account button at the top, then Delete account.</li>
+              <li>Enter your password and tap Delete for good. Your account is deleted straight away.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Or ask us</h2>
             <ol className="list-decimal pl-6 space-y-3">
               <li>
                 Email <a className="text-blue-600 underline" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Delete my Volt254 data')}`}>{EMAIL}</a> with
@@ -40,20 +49,20 @@ export default function DeleteData() {
                 <a className="text-blue-600 underline" href={WHATSAPP_LINK} target="_blank" rel="noreferrer">{WHATSAPP}</a>.
               </li>
               <li>
-                Tell us the phone number you used on your orders. If you have a Volt254 website account, tell us its email
+                Tell us the phone number you used on your orders. If you have a Volt254 account, tell us its email
                 address too, and say whether you want the account deleted.
               </li>
               <li>We confirm the request with you on that phone number or email before we delete anything.</li>
               <li>We delete the data within 30 days and tell you when it's done.</li>
             </ol>
-            <p className="mt-4">The Volt254 app has no accounts, so you don't need to sign in to ask.</p>
+            <p className="mt-4">You don't need to sign in to ask. Accounts that run a shop or a creator profile are closed this way too.</p>
           </div>
 
           <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">What we delete</h2>
             <ul className="list-disc pl-6 space-y-2">
-              <li>Your name, phone number, delivery area and notes on every order you placed in the app or on the website.</li>
-              <li>If you ask, your Volt254 website account and the details saved with it.</li>
+              <li>Your name, email, phone number, delivery area and notes on every order you placed in the app or on the website.</li>
+              <li>Your Volt254 account, its saved products and the details saved with it (phone number and delivery area).</li>
             </ul>
           </div>
 
@@ -75,8 +84,8 @@ export default function DeleteData() {
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Data on your phone and with shops</h2>
             <ul className="list-disc pl-6 space-y-2">
               <li>
-                Your cart, saved products and the details you typed at checkout are kept only on your phone. Delete the Volt254
-                app, or clear its storage in your phone's settings, to remove them.
+                Your cart, and your saved products when you aren't signed in, are kept only on your phone, with the details you
+                typed at checkout. Delete the Volt254 app, or clear its storage in your phone's settings, to remove them.
               </li>
               <li>
                 WhatsApp messages you sent to a shop stay with that shop and WhatsApp. Ask the shop if you want them removed.

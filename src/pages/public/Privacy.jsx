@@ -96,16 +96,17 @@ These services have their own privacy policies governing their data practices.`
     },
     {
       title: '10. The Volt254 Mobile App',
-      content: `The Volt254 app for Android and iPhone works without an account. This is what it does with your information:
+      content: `The Volt254 app for Android and iPhone works without an account. Signing in is optional. This is what it does with your information:
 
 • When you place an order: the app sends your name, phone number, delivery area, notes and the items in your cart to Volt254. We save the order and give you a WhatsApp message to send to each shop in your order. The shop sees your order so it can confirm the price, delivery and payment with you.
-• On your phone only: your cart, your saved products, and your name, phone number and delivery area (so you don't type them again next time) are kept on your phone. Deleting the app removes them.
+• On your phone only: your cart, your saved products when you aren't signed in, and your name, phone number and delivery area (so you don't type them again next time) are kept on your phone. Deleting the app removes them.
+• If you sign in: the app uses your Volt254 account (name, email and password, the same account as on volt254.co.ke) and keeps your saved products on it, so they show on any phone you sign in on. Your sign-in is kept in your phone's secure storage.
 • Usage counts: the app tells Volt254 when a product is viewed, added to the cart or shared, when a WhatsApp button is tapped, what is searched for, and which cars and places to stay are opened. These counts don't include your name, phone number or any ID for you or your phone. We use them to see which products, shops and listings people look at.
 • Car hire and stays: cars come from Garime (garime.co.ke) and places to stay from Mahali Stays. When you tap Book, their website opens and their privacy policies apply there.
 • WhatsApp: messages you send to shops go through WhatsApp, under WhatsApp's own terms.
 • What the app doesn't collect: your location, contacts, photos, files, advertising ID or payment card details. The app shows no ads.
 
-To ask what we hold about you or to have your orders deleted, contact us as in section 12.`
+You can delete your account in the app (Saved, then the account button, then Delete account). To ask what we hold about you or to have your orders deleted, see volt254.co.ke/delete-data or contact us as in section 12.`
     },
     {
       title: '11. Changes to This Policy',
