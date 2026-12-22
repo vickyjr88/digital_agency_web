@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:volt254/api/api_client.dart';
 import 'package:volt254/models/order.dart';
 import 'package:volt254/models/product.dart';
 import 'package:volt254/state/cart.dart';
 import 'package:volt254/state/paged.dart';
+import 'package:volt254/state/session.dart';
 import 'package:volt254/state/wishlist.dart';
 
 import 'fixtures.dart';
@@ -133,6 +138,23 @@ void main() {
       await list.reload();
       expect(list.error, 'You seem to be offline.');
       expect(list.loading, isFalse);
+    });
+  });
+
+  group('Session', () {
+    test('a sign-in that ran out signs the shopper out and keeps the phone copy', () async {
+      final store = MemoryKeyStore()..value = jsonEncode({'token': 'old', 'email': 'a@b.co', 'name': 'A'});
+      final api = ApiClient(base: 'https://api.test/api', client: MockClient((_) async => http.Response('{"detail":"x"}', 401)));
+      final wishlist = Wishlist();
+      wishlist.toggle(shoe);
+      final session = Session(api, wishlist, store: store);
+      await session.load();
+      expect(session.signedIn, isTrue); // straight away, from the phone
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(session.signedIn, isFalse);
+      expect(api.token, isNull);
+      expect(store.value, isNull);
+      expect(wishlist.ids, ['p1']);
     });
   });
 }

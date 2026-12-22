@@ -24,5 +24,8 @@ class VoltColors {
 /// The privacy policy, which has a section on this app.
 const String privacyLink = '$siteOrigin/privacy';
 
+/// How to ask for orders, details or an account to be deleted.
+const String deleteDataLink = '$siteOrigin/delete-data';
+
 String productLink(String slug) => '$siteOrigin/shop/p/${Uri.encodeComponent(slug)}';
 String storeLink(String key) => '$siteOrigin/shop/store/${Uri.encodeComponent(key)}';

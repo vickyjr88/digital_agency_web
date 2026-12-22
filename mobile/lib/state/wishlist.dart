@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../api/api_client.dart';
 import '../models/product.dart';
 
-/// Saved products, kept on the phone. The newest first.
+/// Saved products, kept on the phone and, when signed in, on the Volt254 account. The newest first.
 class Wishlist extends ChangeNotifier {
+  ApiClient? _account;
   static const _key = 'volt254.wishlist';
   static const maxItems = 100;
 
@@ -40,7 +42,28 @@ class Wishlist extends ChangeNotifier {
       if (_items.length > maxItems) _items.removeLast();
     }
     _changed();
+    // Best effort: a missed change is put right the next time the app opens.
+    _account?.setSaved(product.id, !saved).catchError((_) {});
     return !saved;
+  }
+
+  /// After signing in: adds what was saved on this phone to the account, then shows the account's list.
+  Future<void> linkAccount(ApiClient api) async {
+    final ids = await api.mergeSaved(this.ids);
+    final found = {for (final p in await api.productsByIds(ids)) p.id: p};
+    _account = api;
+    _items
+      ..clear()
+      ..addAll(ids.where(found.containsKey).map((id) => found[id]!).take(maxItems));
+    _changed();
+  }
+
+  /// After signing out the phone keeps its copy, but changes stay on the phone.
+  void unlinkAccount() => _account = null;
+
+  void clear() {
+    _items.clear();
+    _changed();
   }
 
   /// Replaces the saved copies with what the shop has now; drops what left the shop.

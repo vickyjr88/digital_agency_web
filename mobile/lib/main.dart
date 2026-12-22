@@ -9,14 +9,18 @@ import 'screens/stores_screen.dart';
 import 'screens/travel_screen.dart';
 import 'screens/wishlist_screen.dart';
 import 'state/cart.dart';
+import 'state/session.dart';
 import 'state/wishlist.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final api = ApiClient();
   final cart = Cart();
   final wishlist = Wishlist();
   await Future.wait([cart.load(), wishlist.load()]);
-  runApp(VoltApp(api: ApiClient(), cart: cart, wishlist: wishlist));
+  final session = Session(api, wishlist);
+  await session.load();
+  runApp(VoltApp(api: api, cart: cart, wishlist: wishlist, session: session));
 }
 
 ThemeData voltTheme() {
@@ -32,11 +36,12 @@ ThemeData voltTheme() {
 }
 
 class VoltApp extends StatelessWidget {
-  const VoltApp({super.key, required this.api, required this.cart, required this.wishlist});
+  const VoltApp({super.key, required this.api, required this.cart, required this.wishlist, required this.session});
 
   final ApiClient api;
   final Cart cart;
   final Wishlist wishlist;
+  final Session session;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -44,6 +49,7 @@ class VoltApp extends StatelessWidget {
           Provider.value(value: api),
           ChangeNotifierProvider.value(value: cart),
           ChangeNotifierProvider.value(value: wishlist),
+          ChangeNotifierProvider.value(value: session),
         ],
         child: MaterialApp(
           title: storeName,

@@ -1,0 +1,253 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../config.dart';
+import '../state/session.dart';
+import '../widgets/common.dart';
+
+/// Opens the account screen.
+void openAccount(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
+
+/// Sign in, create an account, sign out or delete the account.
+class AccountScreen extends StatelessWidget {
+  const AccountScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<Session>();
+    return Scaffold(
+      appBar: AppBar(title: Text(session.signedIn ? 'Your account' : 'Sign in')),
+      body: session.signedIn ? const _SignedIn() : const _SignInForm(),
+    );
+  }
+}
+
+class _SignInForm extends StatefulWidget {
+  const _SignInForm();
+  @override
+  State<_SignInForm> createState() => _SignInFormState();
+}
+
+class _SignInFormState extends State<_SignInForm> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _creating = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final session = context.read<Session>();
+    try {
+      if (_creating) {
+        await session.createAccount(_name.text, _email.text, _password.text);
+      } else {
+        await session.signIn(_email.text, _password.text);
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_creating ? 'Account created. Your saved products are on it now.' : 'Signed in. Your saved products are on your account.')));
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Form(
+      key: _form,
+      child: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(
+          'Sign in to keep your saved products on your Volt254 account, so they show on any phone you sign in on. '
+          'You can still shop and order without an account.',
+          style: theme.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 16),
+        SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: false, label: Text('Sign in')),
+            ButtonSegment(value: true, label: Text('Create account')),
+          ],
+          selected: {_creating},
+          onSelectionChanged: (v) => setState(() {
+            _creating = v.first;
+            _error = null;
+          }),
+        ),
+        const SizedBox(height: 16),
+        if (_creating) ...[
+          TextFormField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'Your name', border: OutlineInputBorder()),
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.name],
+            validator: (v) => (v ?? '').trim().length < 2 ? 'Enter your name.' : null,
+          ),
+          const SizedBox(height: 12),
+        ],
+        TextFormField(
+          controller: _email,
+          decoration: const InputDecoration(labelText: 'Email address', border: OutlineInputBorder()),
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          validator: (v) => RegExp(r'^\S+@\S+\.\S+$').hasMatch((v ?? '').trim()) ? null : 'Enter your email address.',
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _password,
+          decoration: InputDecoration(
+            labelText: 'Password',
+            helperText: _creating ? 'At least 8 characters' : null,
+            border: const OutlineInputBorder(),
+          ),
+          obscureText: true,
+          autofillHints: [_creating ? AutofillHints.newPassword : AutofillHints.password],
+          validator: (v) => (v ?? '').length < (_creating ? 8 : 1) ? (_creating ? 'Use at least 8 characters.' : 'Enter your password.') : null,
+          onFieldSubmitted: (_) => _submit(),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+        ],
+        const SizedBox(height: 16),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          onPressed: _busy ? null : _submit,
+          child: Text(_busy ? 'Please wait…' : (_creating ? 'Create account' : 'Sign in')),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton(onPressed: () => openExternal(context, privacyLink), child: const Text('Privacy policy')),
+        ),
+      ]),
+    );
+  }
+}
+
+class _SignedIn extends StatelessWidget {
+  const _SignedIn();
+
+  @override
+  Widget build(BuildContext context) {
+    final account = context.watch<Session>().account!;
+    final theme = Theme.of(context);
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const CircleAvatar(child: Icon(Icons.person)),
+        title: Text(account.label),
+        subtitle: account.name == null ? null : Text(account.email),
+      ),
+      Text('Your saved products are kept on this account, on any phone you sign in on.', style: theme.textTheme.bodyMedium),
+      const SizedBox(height: 24),
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        onPressed: () => context.read<Session>().signOut(),
+        child: const Text('Sign out'),
+      ),
+      const SizedBox(height: 32),
+      const Divider(),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(Icons.delete_forever_outlined, color: theme.colorScheme.error),
+        title: Text('Delete account', style: TextStyle(color: theme.colorScheme.error)),
+        subtitle: const Text('Deletes your account, saved products and details for good'),
+        onTap: () => showDialog<void>(context: context, builder: (_) => const _DeleteAccountDialog()),
+      ),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.help_outline),
+        title: const Text('Other ways to delete your data'),
+        onTap: () => openExternal(context, deleteDataLink),
+      ),
+    ]);
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      await context.read<Session>().deleteAccount(_password.text);
+      navigator.pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Your account is deleted.')));
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: const Text('Delete your account?'),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text(
+            'This deletes your Volt254 account, your saved products and your details, and takes your name and phone number '
+            'off your orders. Stores keep the items and prices of past orders. It can\'t be undone.',
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Your password', border: OutlineInputBorder()),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+          ],
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Keep account')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
+          onPressed: _busy ? null : _delete,
+          child: Text(_busy ? 'Deleting…' : 'Delete for good'),
+        ),
+      ],
+    );
+  }
+}

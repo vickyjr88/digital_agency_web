@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
+import '../screens/account_screen.dart';
 
 /// A picture from the web that fills its box, with a quiet stand-in while loading or when missing.
 class NetImage extends StatelessWidget {
@@ -115,6 +116,15 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
       builder: (sheet) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: VoltLogo()),
+          ListTile(
+            leading: const Icon(Icons.account_circle_outlined),
+            title: const Text('Your account'),
+            subtitle: const Text('Sign in, sign out or delete your account'),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              openAccount(context);
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: const Text('Privacy policy'),

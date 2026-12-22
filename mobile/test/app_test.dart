@@ -8,13 +8,49 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:volt254/api/api_client.dart';
 import 'package:volt254/main.dart';
 import 'package:volt254/state/cart.dart';
+import 'package:volt254/state/session.dart';
 import 'package:volt254/state/wishlist.dart';
 
 import 'fixtures.dart';
 
+/// What the pretend API keeps on its one account.
+class FakeAccount {
+  final saved = <String>['p2'];
+  bool deleted = false;
+}
+
 /// A pretend Volt254 API that answers like the real one.
-MockClient fakeApi({List<Map<String, dynamic>>? orders}) => MockClient((req) async {
+MockClient fakeApi({List<Map<String, dynamic>>? orders, FakeAccount? account}) => MockClient((req) async {
       final path = req.url.path;
+      final acct = account ?? FakeAccount();
+      final authed = req.headers['Authorization'] == 'Bearer key-1' && !acct.deleted;
+      if (path == '/api/auth/login') {
+        final body = jsonDecode(req.body) as Map;
+        return body['password'] == 'right-pass'
+            ? http.Response(jsonEncode({'access_token': 'key-1', 'token_type': 'bearer'}), 200)
+            : http.Response(jsonEncode({'detail': 'Incorrect email or password'}), 401);
+      }
+      if (path == '/api/auth/me') {
+        return authed ? http.Response(jsonEncode({'email': 'wanjiru@example.com', 'name': 'Wanjiru'}), 200) : http.Response('{"detail":"x"}', 401);
+      }
+      if (path.startsWith('/api/me')) {
+        if (!authed) return http.Response('{"detail":"x"}', 401);
+        if (path == '/api/me' && req.method == 'DELETE') {
+          if ((jsonDecode(req.body) as Map)['password'] != 'right-pass') return http.Response(jsonEncode({'detail': "That password isn't right."}), 403);
+          acct.deleted = true;
+          return http.Response(jsonEncode({'status': 'deleted'}), 200);
+        }
+        if (path == '/api/me/saved' && req.method == 'POST') {
+          for (final id in ((jsonDecode(req.body) as Map)['product_ids'] as List).reversed) {
+            if (!acct.saved.contains(id)) acct.saved.insert(0, id as String);
+          }
+        } else if (path.startsWith('/api/me/saved/')) {
+          final id = path.split('/').last;
+          acct.saved.remove(id);
+          if (req.method == 'PUT') acct.saved.insert(0, id);
+        }
+        return http.Response(jsonEncode({'product_ids': acct.saved}), 200);
+      }
       if (path == '/api/products/') {
         return http.Response(
           jsonEncode([
@@ -50,10 +86,14 @@ MockClient fakeApi({List<Map<String, dynamic>>? orders}) => MockClient((req) asy
       return http.Response('{"detail":"Not found"}', 404);
     });
 
+late Session lastSession;
+
 Future<(Cart, Wishlist)> pumpApp(WidgetTester tester, MockClient client) async {
   final cart = Cart();
   final wishlist = Wishlist();
-  await tester.pumpWidget(VoltApp(api: ApiClient(base: 'https://api.test/api', client: client), cart: cart, wishlist: wishlist));
+  final api = ApiClient(base: 'https://api.test/api', client: client);
+  lastSession = Session(api, wishlist, store: MemoryKeyStore());
+  await tester.pumpWidget(VoltApp(api: api, cart: cart, wishlist: wishlist, session: lastSession));
   await tester.pumpAndSettle();
   return (cart, wishlist);
 }
@@ -143,6 +183,59 @@ void main() {
     await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
     expect(find.text('Air Runner'), findsWidgets);
+  });
+
+  testWidgets('signing in adds what was saved on the phone to the account', (tester) async {
+    final account = FakeAccount();
+    final (_, wishlist) = await pumpApp(tester, fakeApi(account: account));
+    await tester.tap(find.byTooltip('Save').first);
+    await tester.pump();
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep your saved products on any phone'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'wanjiru@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'wrong');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect email or password'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'right-pass');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wanjiru'), findsOneWidget);
+    expect(account.saved, ['p1', 'p2']);
+    expect(wishlist.ids, ['p1', 'p2']);
+    // Unsaving now reaches the account too.
+    wishlist.toggle(wishlist.items.first);
+    await tester.pumpAndSettle();
+    expect(account.saved, ['p2']);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the account can be deleted in the app', (tester) async {
+    final account = FakeAccount();
+    final (_, wishlist) = await pumpApp(tester, fakeApi(account: account));
+    await lastSession.signIn('wanjiru@example.com', 'right-pass');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Your account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Your password'), 'wrong');
+    await tester.tap(find.text('Delete for good'));
+    await tester.pumpAndSettle();
+    expect(find.text("That password isn't right."), findsOneWidget);
+    expect(account.deleted, isFalse);
+    await tester.enterText(find.widgetWithText(TextField, 'Your password'), 'right-pass');
+    await tester.tap(find.text('Delete for good'));
+    await tester.pumpAndSettle();
+    expect(account.deleted, isTrue);
+    expect(lastSession.signedIn, isFalse);
+    expect(wishlist.ids, isEmpty);
+    expect(find.text('Sign in'), findsWidgets);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('the privacy policy is one tap from the shop', (tester) async {

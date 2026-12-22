@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/account.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/store.dart';
@@ -27,6 +28,9 @@ class ApiClient {
 
   final http.Client _client;
   final String _base;
+
+  /// The signed-in shopper's key, sent with account calls. Null when signed out.
+  String? token;
   static const _timeout = Duration(seconds: 20);
   static const _headers = {'Accept': 'application/json', 'X-Client': 'volt254-app'};
 
@@ -75,6 +79,12 @@ class ApiClient {
   }
 
   dynamic _json(http.Response response) => jsonDecode(utf8.decode(response.bodyBytes));
+
+  Map<String, String> get _signedIn {
+    final key = token;
+    if (key == null) throw ApiException('Sign in first.', status: 401);
+    return {..._headers, 'Content-Type': 'application/json', 'Authorization': 'Bearer $key'};
+  }
 
   Future<dynamic> _get(String path, [Map<String, Object?> query = const {}]) async =>
       _json(await _send(() => _client.get(_uri(path, query), headers: _headers)));
@@ -145,6 +155,52 @@ class ApiClient {
           }),
         ));
     return OrderReceipt.fromJson(_json(response) as Map<String, dynamic>);
+  }
+
+
+  // ── Account ─────────────────────────────────────────────────────────────
+
+  /// Signs in and returns the account's key.
+  Future<String> signIn(String email, String password) async {
+    final response = await _send(() => _client.post(_uri('/auth/login'),
+        headers: {..._headers, 'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email.trim(), 'password': password})));
+    return (_json(response) as Map)['access_token'] as String;
+  }
+
+  /// Makes a Volt254 account (the same kind as on volt254.co.ke) and returns its key.
+  Future<String> createAccount(String name, String email, String password) async {
+    final response = await _send(() => _client.post(_uri('/auth/register'),
+        headers: {..._headers, 'Content-Type': 'application/json'},
+        body: jsonEncode({'name': name.trim(), 'email': email.trim(), 'password': password, 'user_type': 'brand'})));
+    return (_json(response) as Map)['access_token'] as String;
+  }
+
+  Future<Account> me() async {
+    final data = _json(await _send(() => _client.get(_uri('/auth/me'), headers: _signedIn)));
+    return Account.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Saved product ids on the account, newest first.
+  Future<List<String>> savedIds() async {
+    final data = _json(await _send(() => _client.get(_uri('/me/saved'), headers: _signedIn)));
+    return ((data as Map)['product_ids'] as List).map((e) => e.toString()).toList();
+  }
+
+  /// Adds products saved before signing in; returns the account's whole list.
+  Future<List<String>> mergeSaved(List<String> ids) async {
+    final data = _json(await _send(() => _client.post(_uri('/me/saved'), headers: _signedIn, body: jsonEncode({'product_ids': ids.take(200).toList()}))));
+    return ((data as Map)['product_ids'] as List).map((e) => e.toString()).toList();
+  }
+
+  Future<void> setSaved(String productId, bool saved) async {
+    final uri = _uri('/me/saved/${Uri.encodeComponent(productId)}');
+    await _send(() => saved ? _client.put(uri, headers: _signedIn) : _client.delete(uri, headers: _signedIn));
+  }
+
+  /// Deletes the account for good. Needs its password.
+  Future<void> deleteAccount(String password) async {
+    await _send(() => _client.delete(_uri('/me'), headers: _signedIn, body: jsonEncode({'password': password})));
   }
 
   // ── Car hire and stays ──────────────────────────────────────────────────
