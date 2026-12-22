@@ -95,11 +95,24 @@ These services have their own privacy policies governing their data practices.`
       content: `Our services are not directed to individuals under 18. We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us.`
     },
     {
-      title: '10. Changes to This Policy',
+      title: '10. The Volt254 Mobile App',
+      content: `The Volt254 app for Android and iPhone works without an account. This is what it does with your information:
+
+• When you place an order: the app sends your name, phone number, delivery area, notes and the items in your cart to Volt254. We save the order and give you a WhatsApp message to send to each shop in your order. The shop sees your order so it can confirm the price, delivery and payment with you.
+• On your phone only: your cart, your saved products, and your name, phone number and delivery area (so you don't type them again next time) are kept on your phone. Deleting the app removes them.
+• Usage counts: the app tells Volt254 when a product is viewed, added to the cart or shared, when a WhatsApp button is tapped, what is searched for, and which cars and places to stay are opened. These counts don't include your name, phone number or any ID for you or your phone. We use them to see which products, shops and listings people look at.
+• Car hire and stays: cars come from Garime (garime.co.ke) and places to stay from Mahali Stays. When you tap Book, their website opens and their privacy policies apply there.
+• WhatsApp: messages you send to shops go through WhatsApp, under WhatsApp's own terms.
+• What the app doesn't collect: your location, contacts, photos, files, advertising ID or payment card details. The app shows no ads.
+
+To ask what we hold about you or to have your orders deleted, contact us as in section 12.`
+    },
+    {
+      title: '11. Changes to This Policy',
       content: `We may update this privacy policy from time to time. We will notify you of material changes by posting the new policy on this page and updating the "Last Updated" date.`
     },
     {
-      title: '11. Contact Us',
+      title: '12. Contact Us',
       content: `If you have questions about this privacy policy, please contact us at:
 
 Email: info@vitaldigitalmedia.net
@@ -125,7 +138,7 @@ Address: Nairobi, Kenya`
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-6 text-center">Privacy Policy</h1>
           <p className="text-xl text-blue-100 max-w-3xl mx-auto text-center">
-            Last Updated: December 15, 2026
+            Last Updated: December 22, 2026
           </p>
         </div>
       </section>
@@ -136,7 +149,7 @@ Address: Nairobi, Kenya`
           <div className="prose prose-lg max-w-none">
             <p className="text-xl text-gray-600 mb-8">
               At Volt254, we take your privacy seriously. This Privacy Policy explains how we collect,
-              use, disclose, and safeguard your information when you shop, sell or promote on Volt254.
+              use, disclose, and safeguard your information when you shop, sell or promote on Volt254, on the website or in the Volt254 app.
             </p>
 
             <div className="space-y-8">
