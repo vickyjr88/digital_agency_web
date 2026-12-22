@@ -12,7 +12,7 @@ import { Helmet } from 'react-helmet-async';
 import { robotsFor } from '../SEO/indexing';
 
 // Pages that look the same signed in or out: no account menu on these.
-const PUBLIC_ROUTES = ['/', '/about', '/contact', '/privacy', '/terms', '/security', '/api', '/integrations', '/careers', '/shop', '/car-hire', '/stays'];
+const PUBLIC_ROUTES = ['/', '/about', '/contact', '/privacy', '/delete-data', '/terms', '/security', '/api', '/integrations', '/careers', '/shop', '/car-hire', '/stays'];
 
 export default function AppLayout() {
   const { isAuthenticated, loading } = useAuth();

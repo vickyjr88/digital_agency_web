@@ -21,6 +21,7 @@ export function robotsFor(pathname, search = '') {
     || pathname === '/shop'
     || /^\/shop\/(p|store|i)\//.test(pathname)
     || pathname === '/privacy'
+    || pathname === '/delete-data'
     || pathname === '/terms';
 
   if (isShopHost && !catalogue) return 'noindex, follow';

@@ -115,6 +115,7 @@ import MyLinks from './pages/AffiliateCommerce/MyLinks/MyLinks';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
 import Privacy from './pages/public/Privacy';
+import DeleteData from './pages/public/DeleteData';
 import Terms from './pages/public/Terms';
 import Security from './pages/public/Security';
 import API from './pages/public/API';
@@ -175,6 +176,7 @@ function App() {
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/delete-data" element={<DeleteData />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/security" element={<Security />} />
                 <Route path="/api" element={<API />} />
