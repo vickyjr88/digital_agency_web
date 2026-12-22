@@ -118,6 +118,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 : const Icon(Icons.chat),
             label: Text(_sending ? 'Saving your order…' : 'Send order on WhatsApp'),
           ),
+          const SizedBox(height: 4),
+          Center(
+            child: TextButton(
+              onPressed: () => openExternal(context, privacyLink),
+              child: const Text('How we use your details: privacy policy'),
+            ),
+          ),
         ]),
       ),
     );

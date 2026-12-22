@@ -21,5 +21,8 @@ class VoltColors {
   static const whatsapp = Color(0xFF25D366);
 }
 
+/// The privacy policy, which has a section on this app.
+const String privacyLink = '$siteOrigin/privacy';
+
 String productLink(String slug) => '$siteOrigin/shop/p/${Uri.encodeComponent(slug)}';
 String storeLink(String key) => '$siteOrigin/shop/store/${Uri.encodeComponent(key)}';

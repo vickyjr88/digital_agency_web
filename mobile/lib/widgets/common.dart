@@ -107,3 +107,27 @@ String? whatsappLink(String? number, String message) {
   if (digits.length < 9) return null;
   return 'https://wa.me/$digits?text=${Uri.encodeComponent(message)}';
 }
+
+/// A short sheet about the app: the privacy policy and how to reach Volt254.
+Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: VoltLogo()),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Privacy policy'),
+            subtitle: const Text('What the app does with your details'),
+            onTap: () => openExternal(sheet, privacyLink),
+          ),
+          ListTile(
+            leading: const Icon(Icons.mail_outline),
+            title: const Text('Contact Volt254'),
+            subtitle: const Text('info@vitaldigitalmedia.net'),
+            onTap: () => openExternal(sheet, 'mailto:info@vitaldigitalmedia.net'),
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );

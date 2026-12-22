@@ -112,6 +112,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The form asks for a name and a phone number.
+    expect(find.text('How we use your details: privacy policy'), findsOneWidget);
     await tester.tap(find.text('Send order on WhatsApp'));
     await tester.pump();
     expect(find.text('Enter your name.'), findsOneWidget);
@@ -142,6 +143,14 @@ void main() {
     await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
     expect(find.text('Air Runner'), findsWidgets);
+  });
+
+  testWidgets('the privacy policy is one tap from the shop', (tester) async {
+    await pumpApp(tester, fakeApi());
+    await tester.tap(find.byTooltip('About and privacy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('Contact Volt254'), findsOneWidget);
   });
 
   testWidgets('stores open to their products', (tester) async {

@@ -89,6 +89,11 @@ class _ShopScreenState extends State<ShopScreen> {
             },
             itemBuilder: (_) => [for (final e in sorts.entries) PopupMenuItem(value: e.key, child: Text(e.value))],
           ),
+          IconButton(
+            tooltip: 'About and privacy',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => showAboutVolt(context),
+          ),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(64),
