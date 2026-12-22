@@ -21,6 +21,7 @@ MUTED = (170, 176, 190)
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOLD = os.path.join(HERE, "fonts", "InterDisplay-ExtraBold.otf")
 MEDIUM = os.path.join(HERE, "fonts", "Inter-Medium.otf")
+PHONE_TOP = 450  # room for a two-line headline and a sub line
 
 # file name start -> (headline, the words in it to colour volt, sub line)
 SCREENS = [
@@ -30,7 +31,7 @@ SCREENS = [
     ("05-stores", "Every store, one tap away", "store", "Browse each shop's own catalogue"),
     ("06-car-hire", "Hire a car in Kenya", "car", "Daily rates, with or without a driver"),
     ("07-stays", "Book a short stay", "short stay", "Apartments and homes for a few nights"),
-    ("08-saved", "Keep your favourites", "favourites", "Save products and find them on any phone you sign in on"),
+    ("08-saved", "Keep your favourites", "favourites", "Save products and see them on any phone"),
 ]
 
 
@@ -48,6 +49,22 @@ def background():
 
 
 def wrap(text, fnt, width, draw):
+    """Fewest lines that fit, with the words spread evenly so no line holds one lonely word."""
+    words = text.split()
+    if draw.textlength(text, font=fnt) <= width:
+        return [text]
+    best = None
+    for cut in range(1, len(words)):
+        a, b = " ".join(words[:cut]), " ".join(words[cut:])
+        wa, wb = draw.textlength(a, font=fnt), draw.textlength(b, font=fnt)
+        if wa <= width and wb <= width and (best is None or max(wa, wb) < best[0]):
+            best = (max(wa, wb), [a, b])
+    if best:
+        return best[1]
+    return greedy(text, fnt, width, draw)
+
+
+def greedy(text, fnt, width, draw):
     words, lines, line = text.split(), [], ""
     for word in words:
         trial = f"{line} {word}".strip()
@@ -63,20 +80,15 @@ def wrap(text, fnt, width, draw):
 def headline(draw, text, accent, top):
     fnt = font(BOLD, 80)
     lines = wrap(text, fnt, W - 110, draw)
+    accents = set(accent.split()) if accent else set()
     y = top
     for line in lines:
         x = (W - draw.textlength(line, font=fnt)) / 2
-        # colour the accent words volt, the rest white
-        start = line.find(accent) if accent else -1
-        if start < 0:
-            draw.text((x, y), line, font=fnt, fill=WHITE)
-        else:
-            before, rest = line[:start], line[start + len(accent):]
-            draw.text((x, y), before, font=fnt, fill=WHITE)
-            x += draw.textlength(before, font=fnt)
-            draw.text((x, y), accent, font=fnt, fill=VOLT)
-            x += draw.textlength(accent, font=fnt)
-            draw.text((x, y), rest, font=fnt, fill=WHITE)
+        # colour the accent words volt, the rest white, word by word so a line break can fall inside the accent
+        for word in line.split(" "):
+            colour = VOLT if word.strip(",.") in accents else WHITE
+            draw.text((x, y), word, font=fnt, fill=colour)
+            x += draw.textlength(word + " ", font=fnt)
         y += 94
     return y
 
@@ -106,12 +118,14 @@ def phone(shot, height):
 def make(shot_path, text, accent, sub, out_path):
     img = background().convert("RGBA")
     draw = ImageDraw.Draw(img)
-    y = headline(draw, text, accent, 120)
     sub_font = font(MEDIUM, 40)
+    rows = len(wrap(text, font(BOLD, 80), W - 110, draw))
+    block = 94 * rows + 14 + 52 * len(wrap(sub, sub_font, W - 180, draw))
+    y = headline(draw, text, accent, max(70, (PHONE_TOP - block) // 2 - 10))
     for line in wrap(sub, sub_font, W - 180, draw):
         draw.text(((W - draw.textlength(line, font=sub_font)) / 2, y + 14), line, font=sub_font, fill=MUTED)
         y += 52
-    top = y + 64
+    top = PHONE_TOP  # the same for every image, so the phones match across the set
     body = phone(Image.open(shot_path), H - top - 36 - 80)
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     x = (W - body.width) // 2
