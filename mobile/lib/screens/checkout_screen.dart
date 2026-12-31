@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -47,6 +49,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     try {
       final receipt = await api.whatsappCheckout(customer, cart.lines.map((l) => l.toOrderItem()).toList());
       await cart.rememberCustomer(customer);
+      // Signed in: keep the details on the account too, as the website does.
+      if (api.token != null) unawaited(api.saveDetails(phone: customer.phone.trim(), deliveryArea: customer.deliveryArea.trim()).catchError((_) {}));
       // Signed out: keep the reference, so signing in later adds the order to the account.
       if (api.token == null) await cart.rememberUnclaimed(receipt.reference, customer.phone);
       cart.clear();

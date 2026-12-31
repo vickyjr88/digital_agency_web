@@ -362,6 +362,19 @@ class ApiClient {
     await _send(() => _client.put(_uri('/brand-profiles/brand/${Uri.encodeComponent(brandId)}'), headers: _signedIn, body: jsonEncode(fields)));
   }
 
+  /// The phone and delivery area kept on the account, for checkout.
+  Future<({String phone, String deliveryArea})> myDetails() async {
+    final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;
+    final d = data['details'] is Map ? data['details'] as Map : const {};
+    return (phone: asText(d['phone']) ?? '', deliveryArea: asText(d['delivery_area']) ?? '');
+  }
+
+  /// Keeps the phone and delivery area on the account, so any phone or the website fills them in.
+  Future<void> saveDetails({String? phone, String? deliveryArea}) async {
+    await _send(() => _client.put(_uri('/me/details'),
+        headers: _signedIn, body: jsonEncode({'phone': ?phone, 'delivery_area': ?deliveryArea})));
+  }
+
   /// Whether the signed-in person's email address is confirmed, and the address.
   Future<({String email, bool verified})> emailStatus() async {
     final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;

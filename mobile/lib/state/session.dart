@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../models/account.dart';
+import '../models/order.dart';
 import 'cart.dart';
 import 'wishlist.dart';
 
@@ -115,6 +116,27 @@ class Session extends ChangeNotifier {
       // Saved products catch up next time the app opens.
     }
     await _claimOrders();
+    await _syncDetails();
+  }
+
+  /// Checkout details: the account's fill gaps on this phone, and this phone's fill gaps on the account.
+  Future<void> _syncDetails() async {
+    final cart = _cart;
+    if (cart == null) return;
+    try {
+      final server = await _api.myDetails();
+      final local = cart.customer;
+      final phone = local.phone.isNotEmpty ? local.phone : server.phone;
+      final area = local.deliveryArea.isNotEmpty ? local.deliveryArea : server.deliveryArea;
+      if (phone != local.phone || area != local.deliveryArea) {
+        await cart.rememberCustomer(Customer(name: local.name.isNotEmpty ? local.name : (_account?.name ?? ''), phone: phone, deliveryArea: area));
+      }
+      if ((server.phone.isEmpty && phone.isNotEmpty) || (server.deliveryArea.isEmpty && area.isNotEmpty)) {
+        await _api.saveDetails(phone: server.phone.isEmpty && phone.isNotEmpty ? phone : null, deliveryArea: server.deliveryArea.isEmpty && area.isNotEmpty ? area : null);
+      }
+    } catch (_) {
+      // Tried again at the next sign-in.
+    }
   }
 
   /// Adds orders sent from this phone while signed out to the account.
