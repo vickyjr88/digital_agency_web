@@ -190,7 +190,20 @@ class _SignedIn extends StatelessWidget {
           onTap: () => openSell(context),
         ),
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 8),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.badge_outlined),
+        title: const Text('Change your name'),
+        onTap: () => showDialog<void>(context: context, builder: (_) => _NameDialog(current: account.name ?? '')),
+      ),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.password),
+        title: const Text('Change your password'),
+        onTap: () => showDialog<void>(context: context, builder: (_) => const _PasswordDialog()),
+      ),
+      const SizedBox(height: 16),
       OutlinedButton(
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         onPressed: () => context.read<Session>().signOut(),
@@ -283,4 +296,132 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       ],
     );
   }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.current});
+  final String current;
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _name = TextEditingController(text: widget.current);
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_name.text.trim().length < 2) {
+      setState(() => _error = 'Enter your name.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<Session>().changeName(_name.text);
+      navigator.pop();
+      messenger.showSnackBar(const SnackBar(persist: false, content: Text('Your name is changed.')));
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Your name'),
+        content: TextField(
+          key: const Key('newName'),
+          controller: _name,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(labelText: 'Name', errorText: _error, border: const OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Back')),
+          FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Saving…' : 'Save')),
+        ],
+      );
+}
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog();
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_next.text.length < 8) {
+      setState(() => _error = 'Use at least 8 characters for the new password.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<Session>().changePassword(_current.text, _next.text);
+      navigator.pop();
+      messenger.showSnackBar(const SnackBar(persist: false, content: Text('Your password is changed.')));
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Change your password'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            key: const Key('currentPassword'),
+            controller: _current,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            decoration: const InputDecoration(labelText: 'Current password', border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('nextPassword'),
+            controller: _next,
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: const InputDecoration(labelText: 'New password', helperText: 'At least 8 characters', border: OutlineInputBorder()),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+        ]),
+        actions: [
+          TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Back')),
+          FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Saving…' : 'Change password')),
+        ],
+      );
 }

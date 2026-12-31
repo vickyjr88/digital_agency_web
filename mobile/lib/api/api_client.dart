@@ -145,6 +145,18 @@ class ApiClient {
     return StorePage.fromJson(data as Map<String, dynamic>);
   }
 
+  /// A store's phone number for calls: its own phone, or its WhatsApp number.
+  Future<String?> storePhone(String storeId) async {
+    final data = await _get('/brand-profiles/${Uri.encodeComponent(storeId)}/contact') as Map;
+    return asText(data['phone_number']) ?? asText(data['whatsapp_number']);
+  }
+
+  /// The closest categories, stores and products to what has been typed, as the web shop's search box offers.
+  Future<Suggestions> suggest(String typed) async {
+    final data = await _get('/search/suggest', {'q': typed.trim()}) as Map<String, dynamic>;
+    return Suggestions.fromJson(data);
+  }
+
   /// Saves the cart as an order and returns the WhatsApp message for each store.
   Future<OrderReceipt> whatsappCheckout(Customer customer, List<Map<String, Object?>> items) async {
     final response = await _send(() => _client.post(
@@ -264,6 +276,13 @@ class ApiClient {
   Future<void> setSaved(String productId, bool saved) async {
     final uri = _uri('/me/saved/${Uri.encodeComponent(productId)}');
     await _send(() => saved ? _client.put(uri, headers: _signedIn) : _client.delete(uri, headers: _signedIn));
+  }
+
+  /// Changes the account's name, or its password (which needs the current one).
+  Future<void> updateProfile({String? name, String? password, String? currentPassword}) async {
+    await _send(() => _client.put(_uri('/auth/profile'),
+        headers: _signedIn,
+        body: jsonEncode({'name': ?name, 'password': ?password, 'current_password': ?currentPassword})));
   }
 
   /// Deletes the account for good. Needs its password.

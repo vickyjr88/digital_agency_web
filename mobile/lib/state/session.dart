@@ -131,6 +131,17 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// Changes the name on the account.
+  Future<void> changeName(String name) async {
+    await _api.updateProfile(name: name.trim());
+    _account = await _api.me();
+    await _save();
+    notifyListeners();
+  }
+
+  /// Changes the password; the current one is needed.
+  Future<void> changePassword(String current, String next) => _api.updateProfile(password: next, currentPassword: current);
+
   Future<void> signOut() async {
     _api.token = null;
     _account = null;

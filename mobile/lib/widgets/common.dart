@@ -153,6 +153,11 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
             onTap: () => openExternal(sheet, privacyLink),
           ),
           ListTile(
+            leading: const Icon(Icons.gavel_outlined),
+            title: const Text('Terms of service'),
+            onTap: () => openExternal(sheet, termsLink),
+          ),
+          ListTile(
             leading: const Icon(Icons.mail_outline),
             title: const Text('Contact Volt254'),
             subtitle: const Text('info@vitaldigitalmedia.net'),

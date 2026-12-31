@@ -24,6 +24,9 @@ class VoltColors {
 /// The privacy policy, which has a section on this app.
 const String privacyLink = '$siteOrigin/privacy';
 
+/// The terms of service.
+const String termsLink = '$siteOrigin/terms';
+
 /// How to ask for orders, details or an account to be deleted.
 const String deleteDataLink = '$siteOrigin/delete-data';
 

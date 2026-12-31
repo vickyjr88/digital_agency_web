@@ -157,6 +157,23 @@ class _ProductScreenState extends State<ProductScreen> {
     openExternal(context, link);
   }
 
+  Future<void> _call(Product p) async {
+    final messenger = ScaffoldMessenger.of(context);
+    String? phone;
+    try {
+      phone = p.storeId == null ? null : await api.storePhone(p.storeId!);
+    } catch (_) {
+      phone = null;
+    }
+    phone ??= p.storeWhatsapp;
+    if (!mounted) return;
+    if (phone == null) {
+      messenger.showSnackBar(const SnackBar(content: Text('This store has not added a phone number yet.')));
+      return;
+    }
+    openExternal(context, 'tel:${phone.replaceAll(RegExp(r'[^\d+]'), '')}');
+  }
+
   void _share(Product p) {
     api.shopEvent('share', productId: p.id, detail: 'device');
     // A creator's code travels with the link, as on the website.
@@ -306,6 +323,14 @@ class _ProductScreenState extends State<ProductScreen> {
                     label: Text(p.hasPrice ? 'Ask the store on WhatsApp' : 'Ask for the price on WhatsApp'),
                   ),
                 ),
+                if (p.storeId != null)
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => _call(p),
+                      icon: const Icon(Icons.call_outlined, size: 18),
+                      label: Text(p.hasPrice ? 'Call the store' : 'Call to confirm the price'),
+                    ),
+                  ),
               ],
               if (p.description != null) ...[
                 const SizedBox(height: 24),

@@ -202,6 +202,16 @@ class _StoreHeader extends StatelessWidget {
             label: const Text('Chat with the store'),
           ),
         ],
+        Wrap(spacing: 8, children: [
+          if (store.mapLink != null)
+            ActionChip(avatar: const Icon(Icons.map_outlined, size: 18), label: const Text('Map'), onPressed: () => openExternal(context, store.mapLink!)),
+          if (store.websiteLink != null)
+            ActionChip(avatar: const Icon(Icons.language, size: 18), label: const Text('Website'), onPressed: () => openExternal(context, store.websiteLink!)),
+          if (store.instagramLink != null)
+            ActionChip(avatar: const Icon(Icons.camera_alt_outlined, size: 18), label: const Text('Instagram'), onPressed: () => openExternal(context, store.instagramLink!)),
+          if (store.facebookLink != null)
+            ActionChip(avatar: const Icon(Icons.facebook, size: 18), label: const Text('Facebook'), onPressed: () => openExternal(context, store.facebookLink!)),
+        ]),
       ]),
     );
   }

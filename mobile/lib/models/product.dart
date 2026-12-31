@@ -152,3 +152,25 @@ extension ProductCopy on Product {
         variants: variants,
       );
 }
+
+/// What the search box offers while typing (GET /search/suggest).
+class Suggestions {
+  const Suggestions({this.categories = const [], this.stores = const [], this.products = const []});
+  final List<String> categories;
+  final List<({String key, String name})> stores;
+  final List<({String slug, String name, String? store})> products;
+
+  bool get isEmpty => categories.isEmpty && stores.isEmpty && products.isEmpty;
+
+  factory Suggestions.fromJson(Map<String, dynamic> json) => Suggestions(
+        categories: [for (final c in (json['categories'] as List? ?? const []).whereType<Map>()) ?asText(c['name'])],
+        stores: [
+          for (final s in (json['stores'] as List? ?? const []).whereType<Map>())
+            if (asText(s['slug'] ?? s['id']) case final key?) (key: key, name: asText(s['brand_name']) ?? 'Store'),
+        ],
+        products: [
+          for (final p in (json['products'] as List? ?? const []).whereType<Map>())
+            if (asText(p['slug']) case final slug?) (slug: slug, name: asText(p['name']) ?? 'Product', store: asText(p['brand_name'])),
+        ],
+      );
+}

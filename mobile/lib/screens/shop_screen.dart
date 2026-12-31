@@ -8,6 +8,7 @@ import '../models/product.dart';
 import '../state/paged.dart';
 import '../widgets/common.dart';
 import '../widgets/product_card.dart';
+import 'store_screen.dart';
 
 const sorts = {
   'newest': 'Newest',
@@ -36,6 +37,7 @@ class _ShopScreenState extends State<ShopScreen> {
   String? _category;
   String _sort = 'newest';
   List<String> _categories = [];
+  Suggestions _suggestions = const Suggestions();
 
   @override
   void initState() {
@@ -52,10 +54,25 @@ class _ShopScreenState extends State<ShopScreen> {
       final term = text.trim().isEmpty ? null : text.trim();
       if (term == _search) return;
       _search = term;
+      _suggest(term);
       list.reload().then((_) {
         if (term != null && term.length >= 2) api.shopEvent('search', detail: term, results: list.total);
       });
     });
+  }
+
+  /// Categories and stores that match what has been typed, as the web shop's search box suggests.
+  Future<void> _suggest(String? term) async {
+    if (term == null || term.length < 2) {
+      setState(() => _suggestions = const Suggestions());
+      return;
+    }
+    try {
+      final found = await api.suggest(term);
+      if (mounted && term == _search) setState(() => _suggestions = found);
+    } catch (_) {
+      // Suggestions are a help, not a need.
+    }
   }
 
   void _pickCategory(String? category) {
@@ -111,7 +128,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     onPressed: () {
                       _searchField.clear();
                       _onSearch('');
-                      setState(() {});
+                      setState(() => _suggestions = const Suggestions());
                     },
                   ),
               ],
@@ -152,6 +169,40 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
       ),
     );
+    final suggested = _suggestions.categories.isEmpty && _suggestions.stores.isEmpty
+        ? null
+        : SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              key: const Key('suggestions'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Row(children: [
+                for (final c in _suggestions.categories)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      avatar: const Icon(Icons.category_outlined, size: 18),
+                      label: Text('In $c'),
+                      onPressed: () {
+                        _searchField.clear();
+                        _search = null;
+                        setState(() => _suggestions = const Suggestions());
+                        _pickCategory(c);
+                      },
+                    ),
+                  ),
+                for (final s in _suggestions.stores)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      avatar: const Icon(Icons.storefront_outlined, size: 18),
+                      label: Text(s.name),
+                      onPressed: () => StoreScreen.open(context, s.key, name: s.name),
+                    ),
+                  ),
+              ]),
+            ),
+          );
     final count = SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -197,7 +248,7 @@ class _ShopScreenState extends State<ShopScreen> {
       hasMore: list.hasMore,
       loadingMore: list.loading,
       onMore: list.more,
-      header: [chips, count],
+      header: [chips, ?suggested, count],
     );
   }
 }

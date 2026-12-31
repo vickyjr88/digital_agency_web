@@ -222,6 +222,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Your account'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Delete account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Your password'), 'wrong');
