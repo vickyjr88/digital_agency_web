@@ -20,8 +20,10 @@ final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46]);
 
 /// What the pretend API saw of one seller.
 class FakeSeller {
-  FakeSeller({this.stores = const [{'id': 's1', 'brand_name': 'Drip Emporium', 'slug': 'drip-emporium'}]});
+  FakeSeller({List<Map<String, Object?>>? stores}) : stores = stores ?? [{'id': 's1', 'brand_name': 'Drip Emporium', 'slug': 'drip-emporium'}];
   final List<Map<String, Object?>> stores;
+  final brandsMade = <Map<String, dynamic>>[];
+  final shopsMade = <Map<String, dynamic>>[];
   final products = <Map<String, Object?>>[];
   final created = <Map<String, dynamic>>[];
   final uploads = <({String productId, String contentType, String body})>[];
@@ -76,6 +78,18 @@ MockClient sellerApi(FakeSeller seller) => MockClient((req) async {
       if (path == '/api/categories/') return http.Response(jsonEncode([{'name': 'Sneakers'}, {'name': 'Boots'}]), 200);
       if (path == '/api/brand-profiles/my-profiles') {
         return authed ? http.Response(jsonEncode(seller.stores), 200) : http.Response('{"detail":"Not authenticated"}', 401);
+      }
+      if (path == '/api/me') return http.Response(jsonEncode({'brands': [], 'shops': []}), 200);
+      if (path == '/api/brands' && req.method == 'POST') {
+        seller.brandsMade.add(jsonDecode(req.body) as Map<String, dynamic>);
+        return http.Response(jsonEncode({'id': 'b9', 'name': 'Amani Fashion'}), 201);
+      }
+      if (path == '/api/brand-profiles/' && req.method == 'POST') {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        seller.shopsMade.add(body);
+        final shop = {'id': 's9', 'brand_name': 'Amani Fashion', 'slug': 'amani-fashion'};
+        seller.stores.add(shop);
+        return http.Response(jsonEncode(shop), 201);
       }
       if (path == '/api/products/my-products') return http.Response(jsonEncode(seller.products), 200);
       final one = RegExp(r'^/api/products/([^/]+)$').firstMatch(path);
@@ -364,12 +378,44 @@ void main() {
     expect(find.text('Linen shirt'), findsOneWidget);
   });
 
-  testWidgets('without a shop the seller is sent to set one up', (tester) async {
-    await pumpSignedIn(tester, sellerApi(FakeSeller(stores: const [])));
+  testWidgets('without a shop the seller opens one in the app', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final seller = FakeSeller(stores: []);
+    await pumpSignedIn(tester, sellerApi(seller));
     await openSellFromAbout(tester);
     expect(find.text('Open your shop first'), findsOneWidget);
-    expect(find.text('Set up my shop'), findsOneWidget);
     expect(find.text('Add product'), findsNothing);
+
+    await tester.tap(find.text('Open my shop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shopNext')));
+    await tester.pump();
+    expect(find.text("Enter your shop's name."), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('shopName')), 'Amani Fashion');
+    await tester.tap(find.byKey(const Key('shopNext')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('shopWhatsapp')), '12345');
+    await tester.enterText(find.byKey(const Key('shopLocation')), 'Moi Avenue, Nairobi');
+    await tester.tap(find.byKey(const Key('shopOpen')));
+    await tester.pump();
+    expect(find.textContaining('Enter a number such as'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('shopWhatsapp')), '0712 345 678');
+    await tester.tap(find.byKey(const Key('shopOpen')));
+    await tester.pumpAndSettle();
+    expect(seller.brandsMade.single['name'], 'Amani Fashion');
+    expect(seller.shopsMade.single, {
+      'brand_id': 'b9',
+      'whatsapp_number': '+254712345678',
+      'business_location': 'Moi Avenue, Nairobi',
+      'business_hours': null,
+      'business_category': null,
+      'business_description': null,
+    });
+    expect(find.text('Amani Fashion'), findsWidgets); // the shop screen, now with tabs
+    expect(find.text('Products'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('signed out, selling asks for a sign-in; the menus lead there', (tester) async {

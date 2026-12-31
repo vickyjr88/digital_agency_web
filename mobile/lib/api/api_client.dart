@@ -273,6 +273,51 @@ class ApiClient {
 
   // ── Selling ─────────────────────────────────────────────────────────────
 
+  /// Categories for products (type product) or shops (type brand).
+  Future<List<String>> categoriesOf(String type) async {
+    final data = await _get('/categories/', {'type': type});
+    return (data as List).whereType<Map>().map((c) => c['name']?.toString()).whereType<String>().toList();
+  }
+
+  /// Brands the account made that aren't a shop yet; one can become the shop, as on the website.
+  Future<List<({String id, String name, String? industry, String? description})>> spareBrands() async {
+    final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;
+    return [
+      for (final b in (data['brands'] as List? ?? const []).whereType<Map>())
+        if (b['has_shop'] != true)
+          (id: b['id'].toString(), name: asText(b['name']) ?? 'My brand', industry: asText(b['industry']), description: asText(b['description'])),
+    ];
+  }
+
+  /// Opens a shop: a brand (unless one is given), then its shop profile. Returns the new shop.
+  Future<SellerStore> openShop({
+    String? brandId,
+    required String name,
+    String? category,
+    String? description,
+    required String whatsapp,
+    required String location,
+    String? hours,
+  }) async {
+    var id = brandId;
+    if (id == null) {
+      final brand = _json(await _send(() => _client.post(_uri('/brands'),
+          headers: _signedIn, body: jsonEncode({'name': name.trim(), 'industry': category, 'description': (description ?? '').trim().isEmpty ? null : description!.trim()}))));
+      id = (brand as Map)['id'].toString();
+    }
+    final profile = _json(await _send(() => _client.post(_uri('/brand-profiles/'),
+        headers: _signedIn,
+        body: jsonEncode({
+          'brand_id': id,
+          'whatsapp_number': whatsapp,
+          'business_location': location.trim(),
+          'business_hours': (hours ?? '').trim().isEmpty ? null : hours!.trim(),
+          'business_category': category,
+          'business_description': (description ?? '').trim().isEmpty ? null : description!.trim(),
+        }))));
+    return SellerStore.fromJson(profile as Map<String, dynamic>);
+  }
+
   /// The signed-in seller's shops.
   Future<List<SellerStore>> myStores() async {
     final data = _json(await _send(() => _client.get(_uri('/brand-profiles/my-profiles'), headers: _signedIn)));

@@ -338,3 +338,11 @@ const orderStatusLabels = {
   'fulfilled': 'Fulfilled',
   'cancelled': 'Cancelled',
 };
+
+/// A WhatsApp number as the shop form takes it: Kenyan 07… or 01… become +254…, others need their country code.
+String? shopWhatsapp(String typed) {
+  final digits = typed.replaceAll(RegExp(r'[^\d+]'), '');
+  if (RegExp(r'^0[17]\d{8}$').hasMatch(digits)) return '+254${digits.substring(1)}';
+  if (RegExp(r'^254\d{9}$').hasMatch(digits)) return '+$digits';
+  return RegExp(r'^\+\d{9,15}$').hasMatch(digits) ? digits : null;
+}

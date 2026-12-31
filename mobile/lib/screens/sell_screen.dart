@@ -8,11 +8,9 @@ import '../services/photo_picker.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 import 'account_screen.dart';
+import 'open_shop_screen.dart';
 import 'product_screen.dart';
 import 'seller_orders.dart';
-
-/// Where a seller sets up a shop on the web.
-const String openShopLink = '$siteOrigin/start/sell';
 
 /// Opens the seller's products.
 void openSell(BuildContext context) =>
@@ -128,9 +126,12 @@ class _SellScreenState extends State<SellScreen> {
       return MessageView(
         icon: Icons.add_business_outlined,
         title: 'Open your shop first',
-        body: 'Products live in your shop. Set it up on volt254.co.ke, then come back here to add products.',
-        action: 'Set up my shop',
-        onAction: () => openExternal(context, openShopLink),
+        body: 'Products live in your shop. It takes two short steps: your shop\'s name, then your WhatsApp number.',
+        action: 'Open my shop',
+        onAction: () async {
+          final opened = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const OpenShopScreen()));
+          if (opened == true) _load();
+        },
       );
     }
     return _productsList();
