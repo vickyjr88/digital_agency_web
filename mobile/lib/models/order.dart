@@ -1,5 +1,40 @@
 import 'money.dart';
 
+/// A digital product bought with the account's email address.
+class DigitalPurchase {
+  const DigitalPurchase({required this.id, required this.productName, this.thumbnail, this.accessToken, this.downloadsLeft = 0, this.downloads = 0, this.status = 'active', this.boughtAt, this.expiresAt});
+  final String id;
+  final String productName;
+  final String? thumbnail;
+  final String? accessToken;
+  final int downloadsLeft;
+  final int downloads;
+  final String status;
+  final DateTime? boughtAt;
+  final DateTime? expiresAt;
+
+  bool get canDownload => status == 'active' && accessToken != null && downloadsLeft > 0 && (expiresAt == null || expiresAt!.isAfter(DateTime.now()));
+
+  String get note {
+    if (status == 'refunded') return 'Refunded';
+    if (expiresAt != null && !expiresAt!.isAfter(DateTime.now())) return 'This download has expired. The seller can help.';
+    if (downloadsLeft <= 0) return 'No downloads left. The seller can help.';
+    return '$downloadsLeft ${downloadsLeft == 1 ? 'download' : 'downloads'} left';
+  }
+
+  factory DigitalPurchase.fromJson(Map<String, dynamic> j) => DigitalPurchase(
+        id: j['id'].toString(),
+        productName: asText(j['product_name']) ?? 'Digital product',
+        thumbnail: asText(j['product_thumbnail']),
+        accessToken: asText(j['access_token']),
+        downloadsLeft: asInt(j['downloads_remaining']) ?? 0,
+        downloads: asInt(j['download_count']) ?? 0,
+        status: asText(j['status']) ?? 'active',
+        boughtAt: DateTime.tryParse(asText(j['created_at']) ?? ''),
+        expiresAt: DateTime.tryParse(asText(j['expires_at']) ?? ''),
+      );
+}
+
 /// What the shopper types at checkout. Kept on the phone for next time (not the notes).
 class Customer {
   const Customer({this.name = '', this.phone = '', this.deliveryArea = '', this.notes = ''});

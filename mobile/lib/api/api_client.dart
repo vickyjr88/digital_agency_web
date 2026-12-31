@@ -360,6 +360,33 @@ class ApiClient {
     await _send(() => _client.put(_uri('/brand-profiles/brand/${Uri.encodeComponent(brandId)}'), headers: _signedIn, body: jsonEncode(fields)));
   }
 
+  /// Whether the signed-in person's email address is confirmed, and the address.
+  Future<({String email, bool verified})> emailStatus() async {
+    final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;
+    final email = data['email'] is Map ? data['email'] as Map : const {};
+    return (email: asText(email['address']) ?? '', verified: email['verified'] == true);
+  }
+
+  /// Emails a 6-digit code to confirm the address. True when it was already confirmed.
+  Future<bool> sendEmailCode() async {
+    final data = _json(await _send(() => _client.post(_uri('/me/email/send-code'), headers: _signedIn))) as Map;
+    return data['verified'] == true;
+  }
+
+  /// Confirms the email address with the emailed code.
+  Future<void> confirmEmail(String code) async {
+    await _send(() => _client.post(_uri('/me/email/verify'), headers: _signedIn, body: jsonEncode({'code': code.trim()})));
+  }
+
+  /// Digital products bought with the signed-in person's confirmed email address.
+  Future<List<DigitalPurchase>> myDownloads(String email) async {
+    final data = _json(await _send(() => _client.get(_uri('/digital-products/my-purchases', {'email': email}), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(DigitalPurchase.fromJson).toList();
+  }
+
+  /// The link that downloads a purchase (each opening counts as one download).
+  String downloadLink(String accessToken) => _uri('/digital-products/download/${Uri.encodeComponent(accessToken)}').toString();
+
   /// The signed-in seller's shops.
   Future<List<SellerStore>> myStores() async {
     final data = _json(await _send(() => _client.get(_uri('/brand-profiles/my-profiles'), headers: _signedIn)));

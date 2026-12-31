@@ -5,6 +5,7 @@ import '../config.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 import 'forgot_password_screen.dart';
+import 'downloads_screen.dart';
 import 'my_orders_screen.dart';
 import 'sell_screen.dart';
 
@@ -177,6 +178,17 @@ class _SignedIn extends StatelessWidget {
           subtitle: const Text('What you ordered, and where each order stands'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => openMyOrders(context),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(Icons.download_outlined),
+          title: const Text('My downloads'),
+          subtitle: const Text('Digital products you bought'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openDownloads(context),
         ),
       ),
       const SizedBox(height: 8),
