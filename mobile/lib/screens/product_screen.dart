@@ -28,8 +28,8 @@ class ProductScreen extends StatefulWidget {
   /// What the list already knows, shown while the full product loads.
   final Product? preview;
 
-  static Future<void> open(BuildContext context, Product product) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductScreen(slug: product.slug, preview: product)));
+  static Future<void> open(BuildContext context, Product product, {String? referral}) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductScreen(slug: product.slug, preview: product, referral: referral)));
 
   @override
   State<ProductScreen> createState() => _ProductScreenState();

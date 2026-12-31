@@ -7,6 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../config.dart';
 import '../models/account.dart';
+import '../models/creator.dart';
 import '../models/money.dart';
 import '../models/order.dart';
 import '../models/payment.dart';
@@ -14,6 +15,7 @@ import '../models/product.dart';
 import '../models/seller.dart';
 import '../models/store.dart';
 import '../models/travel.dart';
+
 
 /// A problem worth showing to the shopper, in plain words.
 class ApiException implements Exception {
@@ -388,9 +390,13 @@ class ApiClient {
   String downloadLink(String accessToken) => _uri('/digital-products/download/${Uri.encodeComponent(accessToken)}').toString();
 
   /// Whether the signed-in person has a creator profile.
-  Future<bool> isCreator() async {
+  Future<bool> isCreator() async => await creatorId() != null;
+
+  /// The signed-in person's creator profile id, or null when they have none.
+  Future<String?> creatorId() async {
     final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;
-    return data['creator'] is Map;
+    final creator = data['creator'];
+    return creator is Map ? asText(creator['id']) : null;
   }
 
   /// The creator's figures for the last [days] days.
@@ -418,6 +424,12 @@ class ApiClient {
     return {
       for (final a in (data as List).whereType<Map>()) a['product_id'].toString(): asText(a['status']) ?? 'pending',
     };
+  }
+
+  /// A creator's public shop page: who they are and the products they promote.
+  Future<CreatorShop> creatorShop(String id) async {
+    final data = _json(await _send(() => _client.get(_uri('/affiliate/storefront/${Uri.encodeComponent(id)}'), headers: _headers)));
+    return CreatorShop.fromJson(data as Map<String, dynamic>);
   }
 
   /// The signed-in seller's shops.

@@ -11,6 +11,7 @@ import '../models/seller.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 import 'account_screen.dart';
+import 'creator_shop_screen.dart';
 
 /// Where a creator sets up their profile. It needs a desk-sized form, so it stays on the website for now.
 const String creatorSetupLink = '$siteOrigin/influencer/onboarding';
@@ -29,6 +30,7 @@ class CreatorScreen extends StatefulWidget {
 
 class _CreatorScreenState extends State<CreatorScreen> {
   bool? _creator;
+  String? _creatorId;
   CreatorStats? _stats;
   List<CreatorLink>? _links;
   int _days = 30;
@@ -49,11 +51,12 @@ class _CreatorScreenState extends State<CreatorScreen> {
     setState(() => _error = null);
     final api = context.read<ApiClient>();
     try {
-      final creator = await api.isCreator();
-      if (!creator) {
+      final id = await api.creatorId();
+      if (id == null) {
         if (mounted) setState(() => _creator = false);
         return;
       }
+      _creatorId = id;
       final results = await Future.wait([api.creatorStats(days: _days), api.creatorLinks()]);
       if (!mounted) return;
       setState(() {
@@ -130,7 +133,16 @@ class _CreatorScreenState extends State<CreatorScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Withdrawing to M-Pesa is on the Volt254 website.', style: Theme.of(context).textTheme.bodySmall),
+          Text('Withdrawing your earnings is on the Volt254 website.', style: Theme.of(context).textTheme.bodySmall),
+          if (_creatorId != null)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.storefront_outlined),
+              title: const Text('My creator page'),
+              subtitle: const Text('All your picks on one page to share'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CreatorShopScreen(creatorId: _creatorId!))),
+            ),
           const SizedBox(height: 20),
           Text('My links', style: Theme.of(context).textTheme.titleMedium),
           if (links.isEmpty)

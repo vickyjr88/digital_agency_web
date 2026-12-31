@@ -40,8 +40,11 @@ class PriceText extends StatelessWidget {
 }
 
 class ProductCard extends StatelessWidget {
-  const ProductCard(this.product, {super.key});
+  const ProductCard(this.product, {super.key, this.referral});
   final Product product;
+
+  /// A creator's code, when the card is on their shop page, so the sale credits them.
+  final String? referral;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,7 @@ class ProductCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
       child: InkWell(
-        onTap: () => ProductScreen.open(context, product),
+        onTap: () => ProductScreen.open(context, product, referral: referral),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AspectRatio(
             aspectRatio: 1,

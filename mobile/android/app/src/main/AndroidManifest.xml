@@ -36,6 +36,7 @@
                 <data android:scheme="https" android:host="www.volt254.co.ke"/>
                 <data android:pathPrefix="/shop/p/"/>
                 <data android:pathPrefix="/shop/store/"/>
+                <data android:pathPrefix="/shop/i/"/>
                 <data android:path="/car-hire"/>
                 <data android:path="/stays"/>
             </intent-filter>

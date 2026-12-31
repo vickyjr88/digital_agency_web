@@ -8,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:volt254/models/product.dart';
 import 'package:volt254/models/seller.dart';
+import 'package:volt254/links.dart';
 import 'package:volt254/screens/creator_screen.dart';
+import 'package:volt254/screens/creator_shop_screen.dart';
+import 'package:volt254/screens/product_screen.dart';
 
 import 'sell_test.dart' show pumpSignedIn;
 
@@ -18,6 +21,7 @@ class FakeCreator {
   final requests = <Map<String, Object?>>[];
   final asked = <Map<String, dynamic>>[];
   final statsDays = <String>[];
+  final tracked = <String>[];
 }
 
 MockClient creatorApi(FakeCreator c) => MockClient((req) async {
@@ -39,6 +43,23 @@ MockClient creatorApi(FakeCreator c) => MockClient((req) async {
         final body = jsonDecode(req.body) as Map<String, dynamic>;
         c.asked.add(body);
         return http.Response(jsonEncode({'id': 'a1', 'product_id': body['product_id'], 'status': 'pending'}), 201);
+      }
+      if (path == '/api/affiliate/storefront/inf') {
+        return http.Response(
+            jsonEncode({
+              'influencer': {'id': 'inf', 'name': 'Wanjiku', 'display_name': 'Wanjiku Styles', 'bio': 'Sneakers and streetwear', 'instagram_handle': '@wanjikustyles'},
+              'products': [
+                {'product_id': 'p1', 'name': 'Desert Boot', 'slug': 'desert-boot', 'price': 6500.0, 'currency': 'KES', 'call_to_order': false, 'affiliate_code': 'WANJ-p1', 'brand_name': 'Drip Emporium'},
+              ],
+            }),
+            200);
+      }
+      if (path.startsWith('/api/products/') && path != '/api/products/') {
+        return http.Response(jsonEncode({'id': 'p1', 'name': 'Desert Boot', 'slug': 'desert-boot', 'price': '6500.00', 'currency': 'KES', 'in_stock': true, 'images': [], 'variants': []}), 200);
+      }
+      if (path.startsWith('/api/affiliate/track-click')) {
+        c.tracked.add(req.url.queryParameters['ref']!);
+        return http.Response('{}', 200);
       }
       if (path.startsWith('/api/events')) return http.Response('', 204);
       if (path == '/api/products/') return http.Response('[]', 200, headers: {'x-total-count': '0'});
@@ -119,5 +140,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('https://volt254.co.ke/shop/p/desert-boot?ref=WANJ-p1'), findsOneWidget);
     expect(find.text('Ask to promote'), findsNothing);
+  });
+
+  testWidgets('a creator page lists their picks, and a pick credits them', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final c = FakeCreator();
+    await pumpSignedIn(tester, creatorApi(c));
+    final route = routeForLink('/shop/i/inf');
+    expect(route, isNotNull);
+    Navigator.of(tester.element(find.byType(Scaffold).first)).push(route!);
+    await tester.pumpAndSettle();
+    expect(find.byType(CreatorShopScreen), findsOneWidget);
+    expect(find.text('Wanjiku Styles'), findsWidgets);
+    expect(find.text('Sneakers and streetwear'), findsOneWidget);
+    await tester.tap(find.text('Desert Boot'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ProductScreen>(find.byType(ProductScreen)).referral, 'WANJ-p1');
+    expect(c.tracked, ['WANJ-p1']);
   });
 }

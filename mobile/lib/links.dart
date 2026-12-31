@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/creator_shop_screen.dart';
 import 'screens/product_screen.dart';
 import 'screens/store_screen.dart';
 import 'screens/travel_screen.dart';
@@ -17,6 +18,8 @@ Route<void>? routeForLink(String? name) {
     page = ProductScreen(slug: parts[2], referral: (ref != null && ref.trim().isNotEmpty) ? ref.trim() : null);
   } else if (parts.length == 3 && parts[0] == 'shop' && parts[1] == 'store') {
     page = StoreScreen(storeKey: parts[2]);
+  } else if (parts.length == 3 && parts[0] == 'shop' && parts[1] == 'i') {
+    page = CreatorShopScreen(creatorId: parts[2]);
   } else if (parts.length == 1 && parts[0] == 'car-hire') {
     page = const TravelScreen();
   } else if (parts.length == 1 && parts[0] == 'stays') {
