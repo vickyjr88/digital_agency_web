@@ -21,6 +21,8 @@ import {
   Building2,
 } from 'lucide-react';
 import { productsApi, brandProfileApi, systemCategoriesApi } from '../../../services/affiliateApi';
+import { apiErrorText } from '../../../lib/apiError';
+import { parseDimensions } from '../../../lib/dimensions';
 
 export default function CreateProduct() {
   const navigate = useNavigate();
@@ -205,6 +207,21 @@ export default function CreateProduct() {
       return false;
     }
 
+    // The API refuses these; say so here rather than after the seller presses Create.
+    if (formData.name.trim().length < 3) {
+      toast.error('Product name needs at least 3 characters');
+      return false;
+    }
+    if (formData.description.trim().length < 10) {
+      toast.error('Description needs at least 10 characters');
+      return false;
+    }
+    const dimensions = parseDimensions(formData.dimensions);
+    if (dimensions.error) {
+      toast.error(dimensions.error);
+      return false;
+    }
+
     if (formData.commission_type === 'percentage') {
       if (!formData.commission_rate || parseFloat(formData.commission_rate) <= 0 || parseFloat(formData.commission_rate) > 100) {
         toast.error('Commission rate must be between 0 and 100');
@@ -249,8 +266,8 @@ export default function CreateProduct() {
       // Prepare data for API
       const productData = {
         brand_profile_id: selectedProfile?.id,
-        name: formData.name,
-        description: formData.description,
+        name: formData.name.trim(),
+        description: formData.description.trim(),
         category: formData.category,
         call_to_order: !!formData.call_to_order,
         price: formData.call_to_order ? null : parseFloat(formData.price),
@@ -259,7 +276,8 @@ export default function CreateProduct() {
         commission_rate: formData.commission_type === 'percentage' ? parseFloat(formData.commission_rate) : null,
         fixed_commission: formData.commission_type === 'fixed' ? parseFloat(formData.fixed_commission) : null,
         platform_fee_type: formData.platform_fee_type,
-        platform_fee_rate: formData.platform_fee_type === 'percentage' ? parseFloat(formData.platform_fee_rate) : null,
+        // Left out for a fixed fee: the API refuses an empty percentage.
+        platform_fee_rate: formData.platform_fee_type === 'percentage' ? parseFloat(formData.platform_fee_rate) : undefined,
         platform_fee_fixed: formData.platform_fee_type === 'fixed' && formData.platform_fee_fixed ? parseFloat(formData.platform_fee_fixed) : null,
         stock_quantity: formData.track_inventory && formData.stock_quantity ? parseInt(formData.stock_quantity) : null,
         track_inventory: formData.track_inventory,
@@ -268,7 +286,7 @@ export default function CreateProduct() {
         thumbnail: null,
         sku: formData.sku || null,
         weight: formData.weight ? parseFloat(formData.weight) : null,
-        dimensions: formData.dimensions || null,
+        dimensions: parseDimensions(formData.dimensions).value ?? null,
         shipping_info: formData.shipping_info || null,
         auto_approve_affiliates: formData.auto_approve_affiliates,
         is_digital: formData.is_digital,
@@ -315,7 +333,7 @@ export default function CreateProduct() {
 
       navigate('/affiliate/products');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to create product');
+      toast.error(apiErrorText(error, 'Failed to create product'));
       console.error(error);
     } finally {
       setLoading(false);
@@ -453,19 +471,22 @@ export default function CreateProduct() {
                   onChange={handleChange}
                   placeholder="Premium Sneakers"
                   required
+                  minLength={3}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Description
+                  Description *
                 </label>
                 <textarea
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  placeholder="Describe your product..."
+                  placeholder="Describe your product (at least 10 characters)..."
+                  required
+                  minLength={10}
                   rows="4"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />

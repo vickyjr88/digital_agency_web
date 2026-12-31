@@ -19,6 +19,8 @@ import {
   FileText,
 } from 'lucide-react';
 import { productsApi, systemCategoriesApi } from '../../../services/affiliateApi';
+import { apiErrorText } from '../../../lib/apiError';
+import { formatDimensions, parseDimensions } from '../../../lib/dimensions';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
@@ -109,7 +111,7 @@ export default function EditProduct() {
         low_stock_threshold: product.low_stock_threshold || '10',
         sku: product.sku || '',
         weight: product.weight || '',
-        dimensions: product.dimensions || '',
+        dimensions: formatDimensions(product.dimensions),
         shipping_info: product.shipping_info || '',
         auto_approve_affiliates: product.auto_approve_affiliates || false,
         status: product.status || 'active',
@@ -254,6 +256,12 @@ export default function EditProduct() {
       return false;
     }
 
+    const dimensions = parseDimensions(formData.dimensions);
+    if (dimensions.error) {
+      toast.error(dimensions.error);
+      return false;
+    }
+
     if (formData.commission_type === 'percentage') {
       if (!formData.commission_rate || parseFloat(formData.commission_rate) <= 0 || parseFloat(formData.commission_rate) > 100) {
         toast.error('Commission rate must be between 0 and 100');
@@ -309,7 +317,7 @@ export default function EditProduct() {
         low_stock_threshold: formData.track_inventory && formData.low_stock_threshold ? parseInt(formData.low_stock_threshold) : null,
         sku: formData.sku || null,
         weight: formData.weight ? parseFloat(formData.weight) : null,
-        dimensions: formData.dimensions || null,
+        dimensions: parseDimensions(formData.dimensions).value ?? null,
         shipping_info: formData.shipping_info || null,
         auto_approve_affiliates: formData.auto_approve_affiliates,
         status: formData.status,
@@ -360,7 +368,7 @@ export default function EditProduct() {
       toast.success('Product updated successfully!');
       navigate(backTo);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to update product');
+      toast.error(apiErrorText(error, 'Failed to update product'));
       console.error(error);
     } finally {
       setSaving(false);
