@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../config.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
+import 'forgot_password_screen.dart';
 import 'sell_screen.dart';
 
 /// Opens the account screen.
@@ -124,6 +125,14 @@ class _SignInFormState extends State<_SignInForm> {
           validator: (v) => (v ?? '').length < (_creating ? 8 : 1) ? (_creating ? 'Use at least 8 characters.' : 'Enter your password.') : null,
           onFieldSubmitted: (_) => _submit(),
         ),
+        if (!_creating)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => ForgotPasswordScreen(email: _email.text.trim()))),
+              child: const Text('Forgot your password?'),
+            ),
+          ),
         if (_error != null) ...[
           const SizedBox(height: 12),
           Text(_error!, style: TextStyle(color: theme.colorScheme.error)),

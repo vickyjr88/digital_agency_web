@@ -170,6 +170,21 @@ class ApiClient {
     return (_json(response) as Map)['access_token'] as String;
   }
 
+  /// Emails a six-digit code for a new password. The answer is the same whether or not the email has an account.
+  Future<String> forgotPassword(String email) async {
+    final response = await _send(() => _client.post(_uri('/auth/password/forgot'),
+        headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode({'email': email.trim()})));
+    return ((_json(response) as Map)['message'] as String?) ?? 'If that email has a Volt254 account, a code is on its way.';
+  }
+
+  /// Sets a new password with the emailed code and returns the account's key, signed in.
+  Future<String> resetPassword(String email, String code, String password) async {
+    final response = await _send(() => _client.post(_uri('/auth/password/reset'),
+        headers: {..._headers, 'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email.trim(), 'code': code.trim(), 'password': password})));
+    return (_json(response) as Map)['access_token'] as String;
+  }
+
   /// Makes a Volt254 account (the same kind as on volt254.co.ke) and returns its key.
   Future<String> createAccount(String name, String email, String password) async {
     final response = await _send(() => _client.post(_uri('/auth/register'),

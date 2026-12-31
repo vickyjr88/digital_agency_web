@@ -92,6 +92,10 @@ class Session extends ChangeNotifier {
   Future<void> createAccount(String name, String email, String password) =>
       _start(() => _api.createAccount(name, email, password));
 
+  /// Sets a new password with the emailed code, which also signs in.
+  Future<void> resetPassword(String email, String code, String password) =>
+      _start(() => _api.resetPassword(email, code, password));
+
   Future<void> _start(Future<String> Function() getKey) async {
     final key = await getKey();
     _api.token = key;
