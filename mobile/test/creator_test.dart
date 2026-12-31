@@ -12,6 +12,7 @@ import 'package:volt254/links.dart';
 import 'package:volt254/screens/creator_screen.dart';
 import 'package:volt254/screens/creator_shop_screen.dart';
 import 'package:volt254/screens/product_screen.dart';
+import 'package:volt254/screens/promote_products_screen.dart';
 
 import 'sell_test.dart' show pumpSignedIn;
 
@@ -62,7 +63,16 @@ MockClient creatorApi(FakeCreator c) => MockClient((req) async {
         return http.Response('{}', 200);
       }
       if (path.startsWith('/api/events')) return http.Response('', 204);
-      if (path == '/api/products/') return http.Response('[]', 200, headers: {'x-total-count': '0'});
+      if (path == '/api/products/') {
+        return http.Response(
+            jsonEncode([
+              {'id': 'p1', 'name': 'Desert Boot', 'slug': 'desert-boot', 'price': '6500.00', 'currency': 'KES', 'brand_name': 'Drip Emporium'},
+              {'id': 'p2', 'name': 'Air Runner', 'slug': 'air-runner', 'price': '4500.00', 'currency': 'KES', 'brand_name': 'Nairobi Gents'},
+              {'id': 'p3', 'name': 'Canvas Tote', 'slug': 'canvas-tote', 'price': '1500.00', 'currency': 'KES'},
+            ]),
+            200,
+            headers: {'x-total-count': '3'});
+      }
       return http.Response('{"detail":"Not found"}', 404);
     });
 
@@ -159,5 +169,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<ProductScreen>(find.byType(ProductScreen)).referral, 'WANJ-p1');
     expect(c.tracked, ['WANJ-p1']);
+  });
+
+  testWidgets('products to promote show what is already asked, and ask for the rest', (tester) async {
+    final c = FakeCreator()
+      ..links.add(linkRow('p1', 'desert-boot'))
+      ..requests.add({'id': 'a9', 'product_id': 'p2', 'status': 'pending'});
+    await pumpSignedIn(tester, creatorApi(c));
+    Navigator.of(tester.element(find.byType(Scaffold).first)).push(MaterialPageRoute<void>(builder: (_) => const PromoteProductsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Promoting'), findsOneWidget);
+    expect(find.text('Asked'), findsOneWidget);
+    await tester.tap(find.text('Ask'));
+    await tester.pumpAndSettle();
+    expect(c.asked.single, {'product_id': 'p3'});
+    expect(find.text('Asked'), findsNWidgets(2));
   });
 }

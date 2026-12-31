@@ -12,6 +12,7 @@ import '../state/session.dart';
 import '../widgets/common.dart';
 import 'account_screen.dart';
 import 'creator_shop_screen.dart';
+import 'promote_products_screen.dart';
 
 /// Where a creator sets up their profile. It needs a desk-sized form, so it stays on the website for now.
 const String creatorSetupLink = '$siteOrigin/influencer/onboarding';
@@ -145,10 +146,21 @@ class _CreatorScreenState extends State<CreatorScreen> {
             ),
           const SizedBox(height: 20),
           Text('My links', style: Theme.of(context).textTheme.titleMedium),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.search),
+            title: const Text('Find products to promote'),
+            subtitle: const Text('Ask sellers, then share your link'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PromoteProductsScreen()));
+              _load();
+            },
+          ),
           if (links.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('No links yet. Open a product in the shop and tap Promote and earn to ask the seller.'),
+              child: Text('No links yet. When a seller approves you, your link shows here.'),
             ),
           for (final l in links)
             ListTile(
