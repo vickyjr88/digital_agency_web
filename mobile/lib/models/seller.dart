@@ -1,0 +1,224 @@
+import 'dart:typed_data';
+
+import 'money.dart';
+
+/// One of the signed-in seller's shops (a brand profile on the API).
+class SellerStore {
+  const SellerStore({required this.id, required this.name, this.slug, this.category});
+  final String id;
+  final String name;
+  final String? slug;
+  final String? category;
+
+  factory SellerStore.fromJson(Map<String, dynamic> json) => SellerStore(
+        id: json['id'].toString(),
+        name: asText(json['brand_name']) ?? 'Your shop',
+        slug: asText(json['slug']),
+        category: asText(json['business_category']),
+      );
+}
+
+/// A product in the seller's own list (GET /products/my-products).
+class SellerProduct {
+  const SellerProduct({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.price,
+    this.currency = 'KES',
+    this.callToOrder = false,
+    this.thumbnail,
+    this.status = 'active',
+    this.inStock = true,
+    this.category,
+    this.storeName,
+  });
+
+  final String id;
+  final String name;
+  final String slug;
+  final double? price;
+  final String currency;
+  final bool callToOrder;
+  final String? thumbnail;
+  final String status;
+  final bool inStock;
+  final String? category;
+  final String? storeName;
+
+  factory SellerProduct.fromJson(Map<String, dynamic> json) => SellerProduct(
+        id: json['id'].toString(),
+        name: asText(json['name']) ?? 'Product',
+        slug: json['slug'].toString(),
+        price: asAmount(json['price']),
+        currency: asText(json['currency']) ?? 'KES',
+        callToOrder: json['call_to_order'] == true,
+        thumbnail: asText(json['thumbnail']),
+        status: asText(json['status']) ?? 'active',
+        inStock: json['in_stock'] != false,
+        category: asText(json['category']),
+        storeName: asText(json['brand_name']),
+      );
+
+  String get priceLabel => callToOrder || price == null ? 'Price on request' : formatMoney(price!, currency);
+
+  String get statusLabel => switch (status) {
+        'active' => inStock ? 'Live' : 'Out of stock',
+        'paused' => 'Paused',
+        'archived' => 'Archived',
+        'draft' => 'Draft',
+        _ => status,
+      };
+}
+
+/// A picture the seller picked, ready to send.
+class PickedPhoto {
+  const PickedPhoto({required this.bytes, required this.name});
+  final Uint8List bytes;
+  final String name;
+
+  /// The picture's real type, read from its first bytes. Null when it isn't JPEG, PNG, WebP or GIF.
+  String? get mimeType => photoMimeType(bytes);
+}
+
+const maxPhotos = 10;
+const maxPhotoBytes = 10 * 1024 * 1024;
+
+/// JPEG, PNG, WebP or GIF, read from the file's first bytes, as the API checks the type it is sent.
+String? photoMimeType(List<int> b) {
+  if (b.length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return 'image/jpeg';
+  if (b.length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return 'image/png';
+  if (b.length >= 6 && b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x38) return 'image/gif';
+  if (b.length >= 12 &&
+      String.fromCharCodes(b.sublist(0, 4)) == 'RIFF' &&
+      String.fromCharCodes(b.sublist(8, 12)) == 'WEBP') {
+    return 'image/webp';
+  }
+  return null;
+}
+
+/// File name ending that matches the picture's real type.
+String photoFileName(PickedPhoto photo, int index) {
+  final ext = switch (photo.mimeType) {
+    'image/png' => 'png',
+    'image/gif' => 'gif',
+    'image/webp' => 'webp',
+    _ => 'jpg',
+  };
+  final base = photo.name.replaceAll(RegExp(r'\.[A-Za-z0-9]+$'), '').replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
+  return '${base.isEmpty ? 'photo-${index + 1}' : base}.$ext';
+}
+
+/// Why a picture can't be added, in plain words. Null when it can.
+String? photoProblem(PickedPhoto photo) {
+  if (photo.mimeType == null) return 'Only JPEG, PNG, WebP or GIF pictures can be added.';
+  if (photo.bytes.length > maxPhotoBytes) return 'Each picture must be under 10 MB.';
+  return null;
+}
+
+/// Dimensions typed as "30 x 20 x 10" (length x width x height, cm), as on the web form.
+/// Returns (value, error): value is null when blank.
+(Map<String, double>?, String?) parseDimensions(String text) {
+  final raw = text.trim();
+  if (raw.isEmpty) return (null, null);
+  final parts = raw.split(RegExp(r'\s*(?:x|X|×|\*|,)\s*|\s+')).where((p) => p.isNotEmpty).toList();
+  final numbers = parts.map((p) => double.tryParse(p.toLowerCase().replaceAll('cm', ''))).toList();
+  if (parts.isEmpty || parts.length > 3 || numbers.any((n) => n == null || !n.isFinite)) {
+    return (null, 'Dimensions should look like 30 x 20 x 10 (cm), or leave them blank.');
+  }
+  if (numbers.any((n) => n! <= 0)) return (null, 'Dimensions must be greater than 0.');
+  const keys = ['length', 'width', 'height'];
+  return ({for (var i = 0; i < numbers.length; i++) keys[i]: numbers[i]!}, null);
+}
+
+/// What the seller typed on the add-product form.
+class ProductDraft {
+  String? storeId;
+  String name = '';
+  String description = '';
+  String? category;
+  bool callToOrder = false;
+  String price = '';
+  String compareAtPrice = '';
+  bool fixedCommission = false;
+  String commissionRate = '';
+  String commissionAmount = '';
+  bool fixedPlatformFee = false;
+  String platformFeeRate = '10';
+  String platformFeeAmount = '';
+  bool trackInventory = false;
+  String stockQuantity = '';
+  String weight = '';
+  String dimensions = '';
+
+  static double? _num(String s) => double.tryParse(s.trim().replaceAll(',', ''));
+
+  /// The first thing the API would refuse, in plain words, so the seller hears it before sending.
+  String? problem() {
+    if (name.trim().length < 3) return 'The product name needs at least 3 characters.';
+    if (description.trim().length < 10) return 'The description needs at least 10 characters.';
+    if (category == null || category!.isEmpty) return 'Pick a category.';
+    if (!callToOrder) {
+      final p = _num(price);
+      if (p == null || p <= 0) return 'Enter a price above 0, or choose "Price on request".';
+      if (compareAtPrice.trim().isNotEmpty) {
+        final c = _num(compareAtPrice);
+        if (c == null || c <= 0) return 'The "was" price must be a number above 0, or leave it blank.';
+      }
+    }
+    if (fixedCommission) {
+      final a = _num(commissionAmount);
+      if (a == null || a <= 0) return 'The commission amount must be above 0.';
+    } else {
+      final r = _num(commissionRate);
+      if (r == null || r <= 0 || r > 100) return 'The commission must be between 0 and 100%.';
+    }
+    if (fixedPlatformFee) {
+      if (platformFeeAmount.trim().isNotEmpty) {
+        final a = _num(platformFeeAmount);
+        if (a == null || a < 0) return 'The platform fee must be 0 or more.';
+      }
+    } else {
+      final r = _num(platformFeeRate);
+      if (r == null || r < 0 || r > 100) return 'The platform fee must be between 0 and 100%.';
+    }
+    if (trackInventory && stockQuantity.trim().isNotEmpty) {
+      final q = int.tryParse(stockQuantity.trim());
+      if (q == null || q < 0) return 'Stock must be a whole number, 0 or more.';
+    }
+    if (weight.trim().isNotEmpty) {
+      final w = _num(weight);
+      if (w == null || w <= 0) return 'Weight must be a number above 0, or leave it blank.';
+    }
+    final (_, dimError) = parseDimensions(dimensions);
+    return dimError;
+  }
+
+  /// The body for POST /products/, the same fields the web add-product page sends.
+  Map<String, Object?> toJson() {
+    final body = <String, Object?>{
+      'brand_profile_id': storeId,
+      'name': name.trim(),
+      'description': description.trim(),
+      'category': category,
+      'call_to_order': callToOrder,
+      'price': callToOrder ? null : _num(price),
+      'compare_at_price': callToOrder || compareAtPrice.trim().isEmpty ? null : _num(compareAtPrice),
+      'commission_type': fixedCommission ? 'fixed' : 'percentage',
+      'commission_rate': fixedCommission ? null : _num(commissionRate),
+      'fixed_commission': fixedCommission ? _num(commissionAmount) : null,
+      'platform_fee_type': fixedPlatformFee ? 'fixed' : 'percentage',
+      'platform_fee_fixed': fixedPlatformFee && platformFeeAmount.trim().isNotEmpty ? _num(platformFeeAmount) : null,
+      'track_inventory': trackInventory,
+      'stock_quantity': trackInventory && stockQuantity.trim().isNotEmpty ? int.tryParse(stockQuantity.trim()) : null,
+      'images': <String>[],
+      'thumbnail': null,
+      'weight': weight.trim().isEmpty ? null : _num(weight),
+      'dimensions': parseDimensions(dimensions).$1,
+      'is_digital': false,
+    };
+    // Left out for a fixed fee: the API refuses an empty percentage.
+    if (!fixedPlatformFee) body['platform_fee_rate'] = _num(platformFeeRate);
+    return body;
+  }
+}

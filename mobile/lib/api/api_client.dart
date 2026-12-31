@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../config.dart';
 import '../models/account.dart';
 import '../models/order.dart';
 import '../models/product.dart';
+import '../models/seller.dart';
 import '../models/store.dart';
 import '../models/travel.dart';
 
@@ -45,10 +47,10 @@ class ApiClient {
     return params.isEmpty ? uri : uri.replace(queryParameters: params);
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(Future<http.Response> Function() request, {Duration timeout = _timeout}) async {
     final http.Response response;
     try {
-      response = await request().timeout(_timeout);
+      response = await request().timeout(timeout);
     } on TimeoutException {
       throw ApiException('The shop took too long to answer. Check your connection and try again.');
     } on SocketException {
@@ -201,6 +203,37 @@ class ApiClient {
   /// Deletes the account for good. Needs its password.
   Future<void> deleteAccount(String password) async {
     await _send(() => _client.delete(_uri('/me'), headers: _signedIn, body: jsonEncode({'password': password})));
+  }
+
+  // ── Selling ─────────────────────────────────────────────────────────────
+
+  /// The signed-in seller's shops.
+  Future<List<SellerStore>> myStores() async {
+    final data = _json(await _send(() => _client.get(_uri('/brand-profiles/my-profiles'), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(SellerStore.fromJson).toList();
+  }
+
+  /// The signed-in seller's products, newest first.
+  Future<List<SellerProduct>> myProducts() async {
+    final data = _json(await _send(() => _client.get(_uri('/products/my-products'), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(SellerProduct.fromJson).toList().reversed.toList();
+  }
+
+  /// Adds a product to one of the seller's shops and returns its id and address.
+  Future<({String id, String slug})> createProduct(Map<String, Object?> body) async {
+    final data = _json(await _send(() => _client.post(_uri('/products/'), headers: _signedIn, body: jsonEncode(body)))) as Map;
+    return (id: data['id'].toString(), slug: data['slug'].toString());
+  }
+
+  /// Adds a picture to a product. The first picture becomes its thumbnail.
+  Future<void> uploadProductPhoto(String productId, PickedPhoto photo, int index) async {
+    final headers = Map.of(_signedIn)..remove('Content-Type');
+    final mime = photo.mimeType ?? 'image/jpeg';
+    final request = http.MultipartRequest('POST', _uri('/products/${Uri.encodeComponent(productId)}/upload-image'))
+      ..headers.addAll(headers)
+      ..files.add(http.MultipartFile.fromBytes('file', photo.bytes, filename: photoFileName(photo, index), contentType: MediaType.parse(mime)));
+    // Pictures can take a while on a phone connection.
+    await _send(() async => http.Response.fromStream(await _client.send(request)), timeout: const Duration(seconds: 120));
   }
 
   // ── Car hire and stays ──────────────────────────────────────────────────

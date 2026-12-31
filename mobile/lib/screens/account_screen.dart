@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../config.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
+import 'sell_screen.dart';
 
 /// Opens the account screen.
 void openAccount(BuildContext context) =>
@@ -76,8 +77,8 @@ class _SignInFormState extends State<_SignInForm> {
       key: _form,
       child: ListView(padding: const EdgeInsets.all(16), children: [
         Text(
-          'Sign in to keep your saved products on your Volt254 account, so they show on any phone you sign in on. '
-          'You can still shop and order without an account.',
+          'Sign in to keep your saved products on your Volt254 account, so they show on any phone you sign in on, '
+          'and to add products to your shop if you sell on Volt254. You can still shop and order without an account.',
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 16),
@@ -157,6 +158,17 @@ class _SignedIn extends StatelessWidget {
         subtitle: account.name == null ? null : Text(account.email),
       ),
       Text('Your saved products are kept on this account, on any phone you sign in on.', style: theme.textTheme.bodyMedium),
+      const SizedBox(height: 16),
+      Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(Icons.storefront_outlined),
+          title: const Text('Sell on Volt254'),
+          subtitle: const Text('Your products, and add new ones with pictures'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openSell(context),
+        ),
+      ),
       const SizedBox(height: 24),
       OutlinedButton(
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),

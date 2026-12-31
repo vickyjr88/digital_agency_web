@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../screens/account_screen.dart';
+import '../screens/sell_screen.dart';
 
 /// A picture from the web that fills its box, with a quiet stand-in while loading or when missing.
 class NetImage extends StatelessWidget {
@@ -113,8 +114,9 @@ String? whatsappLink(String? number, String message) {
 Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (sheet) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: VoltLogo()),
           ListTile(
             leading: const Icon(Icons.account_circle_outlined),
@@ -123,6 +125,15 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
             onTap: () {
               Navigator.of(sheet).pop();
               openAccount(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: const Text('Sell on Volt254'),
+            subtitle: const Text('Add products to your shop'),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              openSell(context);
             },
           ),
           ListTile(
@@ -138,6 +149,6 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
             onTap: () => openExternal(sheet, 'mailto:info@vitaldigitalmedia.net'),
           ),
           const SizedBox(height: 8),
-        ]),
+        ])),
       ),
     );

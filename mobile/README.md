@@ -16,6 +16,11 @@ Flutter app for [volt254.co.ke](https://volt254.co.ke). It reads the same public
 - **Travel:** car hire from Garime and short stays from Mahali Stays, with the same filters as the web pages
   (`/travel/car-hire`, `/travel/stays`), including Garime's out-of-town rate. Booking opens the partner's site.
 - **Saved:** wishlist kept on the phone, refreshed from the shop when opened.
+- **Sell:** a signed-in seller sees their products (`GET /products/my-products`) and adds new ones with the web form's
+  fields and checks (`POST /products/`), picking the shop when they have more than one (`GET /brand-profiles/my-profiles`).
+  Pictures come from the gallery or camera, scaled to 2000 px, and upload one by one (`POST /products/{id}/upload-image`);
+  the first is the main picture. A seller with no shop is sent to set one up on volt254.co.ke. Digital products, variants
+  and editing are still web-only.
 - Counts views, cart adds, WhatsApp taps, searches and travel taps with the web shop's own analytics endpoints
   (`/events`, `/events/travel`), so they show in the admin analytics.
 
@@ -26,7 +31,7 @@ Android id and iOS bundle id: `ke.co.volt254.app`.
 ```sh
 flutter pub get
 flutter analyze
-flutter test          # 38 tests, no network needed
+flutter test          # 54 tests, no network needed
 flutter run           # or: flutter run --dart-define=VOLT_API=https://another-host/api
 ```
 

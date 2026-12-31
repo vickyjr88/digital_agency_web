@@ -71,5 +71,9 @@
 		<string>https</string>
 		<string>whatsapp</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Volt254 opens your photos when you choose pictures for a product you are adding to your shop.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Volt254 uses the camera when you take a picture of a product you are adding to your shop.</string>
 </dict>
 </plist>
