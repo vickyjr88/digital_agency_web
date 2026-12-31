@@ -54,6 +54,68 @@ class SellerStats {
       );
 }
 
+/// A creator's own figures for a period (GET /affiliate-analytics/influencer/dashboard).
+class CreatorStats {
+  const CreatorStats({this.clicks = 0, this.orders = 0, this.fulfilled = 0, this.sales = 0, this.earned = 0, this.pending = 0, this.available = 0});
+  final int clicks;
+  final int orders;
+  final int fulfilled;
+  final double sales;
+  final double earned;
+  final double pending;
+  final double available;
+
+  factory CreatorStats.fromJson(Map<String, dynamic> j) => CreatorStats(
+        clicks: asInt(j['total_clicks']) ?? 0,
+        orders: asInt(j['total_orders']) ?? 0,
+        fulfilled: asInt(j['total_orders_fulfilled']) ?? 0,
+        sales: asAmount(j['total_sales']) ?? 0,
+        earned: asAmount(j['total_commissions_earned']) ?? 0,
+        pending: asAmount(j['pending_commissions']) ?? 0,
+        available: asAmount(j['available_to_withdraw']) ?? 0,
+      );
+}
+
+/// A creator's link for one product (GET /affiliate/links). The shared address is built from the slug, on volt254.co.ke.
+class CreatorLink {
+  const CreatorLink({required this.productId, required this.code, this.slug, required this.productName, this.thumbnail, this.clicks = 0, this.orders = 0, this.earned = 0, this.commission});
+  final String productId;
+  final String code;
+  final String? slug;
+  final String productName;
+  final String? thumbnail;
+  final int clicks;
+  final int orders;
+  final double earned;
+
+  /// What the creator earns per sale, as words ("10% a sale").
+  final String? commission;
+
+  factory CreatorLink.fromJson(Map<String, dynamic> j) {
+    final p = j['product'] is Map ? j['product'] as Map : const {};
+    final type = asText(p['commission_type']);
+    final rate = asAmount(p['commission_rate']);
+    final fixed = asAmount(p['fixed_commission']);
+    String? commission;
+    if (type == 'fixed' && fixed != null) {
+      commission = '${formatMoney(fixed)} a sale';
+    } else if (rate != null) {
+      commission = '${rate % 1 == 0 ? rate.toInt() : rate}% a sale';
+    }
+    return CreatorLink(
+      productId: j['product_id'].toString(),
+      code: asText(j['affiliate_code']) ?? '',
+      slug: asText(p['slug']),
+      productName: asText(p['name']) ?? 'Product',
+      thumbnail: asText(p['thumbnail']),
+      clicks: asInt(j['clicks']) ?? 0,
+      orders: asInt(j['orders']) ?? 0,
+      earned: asAmount(j['total_commission_earned']) ?? 0,
+      commission: commission,
+    );
+  }
+}
+
 /// A creator asking to promote one of the seller's products (GET /affiliate/pending-approvals).
 class CreatorRequest {
   const CreatorRequest({required this.id, required this.productId, required this.creatorName, this.message, this.instagram, this.followers, this.tiktok});

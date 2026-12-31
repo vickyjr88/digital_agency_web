@@ -104,9 +104,11 @@ class _SellerOverviewTabState extends State<SellerOverviewTab> with AutomaticKee
       ..sort((a, b) => b.orders != a.orders ? b.orders.compareTo(a.orders) : b.clicks.compareTo(a.clicks));
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(padding: const EdgeInsets.all(16), children: [
-        Row(children: [
-          Expanded(child: Text('Sales', style: Theme.of(context).textTheme.titleMedium)),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('Sales', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
           SegmentedButton<int>(
             showSelectedIcon: false,
             segments: const [
@@ -120,75 +122,90 @@ class _SellerOverviewTabState extends State<SellerOverviewTab> with AutomaticKee
               _load();
             },
           ),
-        ]),
-        const SizedBox(height: 12),
-        if (stats == null)
-          const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
-        else
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.2,
-            children: [
-              _Figure(label: 'Sales', value: formatMoney(stats.sales)),
-              _Figure(label: 'Orders', value: '${stats.orders}', note: '${stats.fulfilled} fulfilled'),
-              _Figure(label: 'Clicks', value: '${stats.clicks}'),
-              _Figure(label: 'Paid to creators', value: formatMoney(stats.commissions)),
-            ],
-          ),
-        if (top.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          if (stats == null)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 2.2,
+              children: [
+                _Figure(label: 'Sales', value: formatMoney(stats.sales)),
+                _Figure(label: 'Orders', value: '${stats.orders}', note: '${stats.fulfilled} fulfilled'),
+                _Figure(label: 'Clicks', value: '${stats.clicks}'),
+                _Figure(label: 'Paid to creators', value: formatMoney(stats.commissions)),
+              ],
+            ),
+          if (top.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text('Top products', style: Theme.of(context).textTheme.titleMedium),
+            for (final p in top.take(5))
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(width: 44, height: 44, child: NetImage(p.thumbnail)),
+                ),
+                title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text('${p.orders} ${p.orders == 1 ? 'order' : 'orders'}, ${p.clicks} ${p.clicks == 1 ? 'click' : 'clicks'}'),
+              ),
+          ],
           const SizedBox(height: 20),
-          Text('Top products', style: Theme.of(context).textTheme.titleMedium),
-          for (final p in top.take(5))
+          Text(requests.isEmpty ? 'Creator requests' : 'Creator requests (${requests.length})', style: Theme.of(context).textTheme.titleMedium),
+          if (_requests != null && requests.isEmpty)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('No creators are waiting for an answer.')),
+          for (final r in requests)
+            Card(
+              margin: const EdgeInsets.only(top: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.creatorName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text('Wants to promote ${_productName(r.productId)}'),
+                    if (r.instagram != null || r.tiktok != null)
+                      Text(
+                        [
+                          if (r.instagram != null) 'Instagram ${r.instagram}${r.followers != null ? ' (${r.followers} followers)' : ''}',
+                          if (r.tiktok != null) 'TikTok ${r.tiktok}',
+                        ].join(' · '),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    if (r.message != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('"${r.message}"')),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(onPressed: _working == r.id ? null : () => _answer(r, false), child: const Text('Decline')),
+                        const SizedBox(width: 8),
+                        FilledButton(onPressed: _working == r.id ? null : () => _answer(r, true), child: const Text('Approve')),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 20),
+          Text(widget.stores.length == 1 ? 'Shop details' : 'Your shops', style: Theme.of(context).textTheme.titleMedium),
+          for (final s in widget.stores)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(width: 44, height: 44, child: NetImage(p.thumbnail))),
-              title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text('${p.orders} ${p.orders == 1 ? 'order' : 'orders'}, ${p.clicks} ${p.clicks == 1 ? 'click' : 'clicks'}'),
+              leading: const Icon(Icons.storefront_outlined),
+              title: Text(s.name),
+              subtitle: Text(s.details['is_active'] == false ? 'Closed to buyers' : (asText(s.details['business_location']) ?? 'Open')),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () => _editShop(s),
             ),
         ],
-        const SizedBox(height: 20),
-        Text(requests.isEmpty ? 'Creator requests' : 'Creator requests (${requests.length})', style: Theme.of(context).textTheme.titleMedium),
-        if (_requests != null && requests.isEmpty)
-          const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('No creators are waiting for an answer.')),
-        for (final r in requests)
-          Card(
-            margin: const EdgeInsets.only(top: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.creatorName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text('Wants to promote ${_productName(r.productId)}'),
-                if (r.instagram != null || r.tiktok != null)
-                  Text([
-                    if (r.instagram != null) 'Instagram ${r.instagram}${r.followers != null ? ' (${r.followers} followers)' : ''}',
-                    if (r.tiktok != null) 'TikTok ${r.tiktok}',
-                  ].join(' · '), style: Theme.of(context).textTheme.bodySmall),
-                if (r.message != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('"${r.message}"')),
-                const SizedBox(height: 8),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  TextButton(onPressed: _working == r.id ? null : () => _answer(r, false), child: const Text('Decline')),
-                  const SizedBox(width: 8),
-                  FilledButton(onPressed: _working == r.id ? null : () => _answer(r, true), child: const Text('Approve')),
-                ]),
-              ]),
-            ),
-          ),
-        const SizedBox(height: 20),
-        Text(widget.stores.length == 1 ? 'Shop details' : 'Your shops', style: Theme.of(context).textTheme.titleMedium),
-        for (final s in widget.stores)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.storefront_outlined),
-            title: Text(s.name),
-            subtitle: Text(s.details['is_active'] == false ? 'Closed to buyers' : (asText(s.details['business_location']) ?? 'Open')),
-            trailing: const Icon(Icons.edit_outlined),
-            onTap: () => _editShop(s),
-          ),
-      ]),
+      ),
     );
   }
 }
@@ -201,12 +218,19 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Theme.of(context).dividerColor)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          FittedBox(child: Text(value, style: Theme.of(context).textTheme.titleLarge)),
-          if (note != null) Text(note!, style: Theme.of(context).textTheme.bodySmall),
-        ]),
-      );
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Theme.of(context).dividerColor),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        FittedBox(child: Text(value, style: Theme.of(context).textTheme.titleLarge)),
+        if (note != null) Text(note!, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    ),
+  );
 }

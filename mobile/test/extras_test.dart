@@ -96,6 +96,9 @@ void main() {
     final session = Session(api, wishlist, store: MemoryKeyStore());
     await tester.pumpWidget(VoltApp(api: api, cart: Cart(), wishlist: wishlist, session: session));
     await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
     await session.signIn('wanjiru@example.com', 'right-pass');
     await tester.tap(find.byTooltip('About and privacy'));
     await tester.pumpAndSettle();

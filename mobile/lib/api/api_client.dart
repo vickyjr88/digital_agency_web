@@ -387,6 +387,39 @@ class ApiClient {
   /// The link that downloads a purchase (each opening counts as one download).
   String downloadLink(String accessToken) => _uri('/digital-products/download/${Uri.encodeComponent(accessToken)}').toString();
 
+  /// Whether the signed-in person has a creator profile.
+  Future<bool> isCreator() async {
+    final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;
+    return data['creator'] is Map;
+  }
+
+  /// The creator's figures for the last [days] days.
+  Future<CreatorStats> creatorStats({int days = 30}) async {
+    final data = _json(await _send(() => _client.get(_uri('/affiliate-analytics/influencer/dashboard', {'days': days}), headers: _signedIn)));
+    return CreatorStats.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// The creator's product links, newest first.
+  Future<List<CreatorLink>> creatorLinks() async {
+    final data = _json(await _send(() => _client.get(_uri('/affiliate/links'), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(CreatorLink.fromJson).toList();
+  }
+
+  /// Asks the seller to let this creator promote a product. Returns the answer so far: pending or approved.
+  Future<String> askToPromote(String productId, {String? message}) async {
+    final data = _json(await _send(() => _client.post(_uri('/affiliate/apply'),
+        headers: _signedIn, body: jsonEncode({'product_id': productId, 'application_message': ?message}))));
+    return asText((data as Map)['status']) ?? 'pending';
+  }
+
+  /// The creator's earlier requests to promote products: product id to status.
+  Future<Map<String, String>> promoteRequests() async {
+    final data = _json(await _send(() => _client.get(_uri('/affiliate/applications'), headers: _signedIn)));
+    return {
+      for (final a in (data as List).whereType<Map>()) a['product_id'].toString(): asText(a['status']) ?? 'pending',
+    };
+  }
+
   /// The signed-in seller's shops.
   Future<List<SellerStore>> myStores() async {
     final data = _json(await _send(() => _client.get(_uri('/brand-profiles/my-profiles'), headers: _signedIn)));

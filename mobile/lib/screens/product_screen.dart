@@ -12,6 +12,7 @@ import '../widgets/common.dart';
 import '../widgets/product_card.dart';
 import 'cart_screen.dart';
 import '../state/referrals.dart';
+import 'creator_screen.dart';
 import 'pay_screen.dart';
 import 'store_screen.dart';
 
@@ -209,6 +210,7 @@ class _ProductScreenState extends State<ProductScreen> {
             },
           ),
           IconButton(tooltip: 'Share', icon: const Icon(Icons.share_outlined), onPressed: () => _share(p)),
+          IconButton(tooltip: 'Promote and earn', icon: const Icon(Icons.campaign_outlined), onPressed: () => showPromoteSheet(context, p)),
         ],
       ),
       body: ListView(
