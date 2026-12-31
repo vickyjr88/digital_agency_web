@@ -11,6 +11,7 @@ import 'account_screen.dart';
 import 'open_shop_screen.dart';
 import 'product_screen.dart';
 import 'seller_orders.dart';
+import 'seller_overview.dart';
 
 /// Opens the seller's products.
 void openSell(BuildContext context) =>
@@ -81,17 +82,17 @@ class _SellScreenState extends State<SellScreen> {
       return Scaffold(appBar: AppBar(title: const Text('My shop')), body: _gate(signedIn));
     }
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Builder(builder: (context) {
         final tabs = DefaultTabController.of(context);
         return Scaffold(
           appBar: AppBar(
             title: Text(_stores!.length == 1 ? _stores!.single.name : 'My shop'),
-            bottom: const TabBar(tabs: [Tab(text: 'Orders'), Tab(text: 'Products')]),
+            bottom: const TabBar(tabs: [Tab(text: 'Overview'), Tab(text: 'Orders'), Tab(text: 'Products')]),
           ),
           floatingActionButton: ListenableBuilder(
             listenable: tabs,
-            builder: (_, _) => tabs.index == 1
+            builder: (_, _) => tabs.index == 2
                 ? FloatingActionButton.extended(
                     onPressed: _add,
                     backgroundColor: VoltColors.volt,
@@ -101,7 +102,11 @@ class _SellScreenState extends State<SellScreen> {
                   )
                 : const SizedBox.shrink(),
           ),
-          body: TabBarView(children: [const SellerOrdersTab(), _productsList()]),
+          body: TabBarView(children: [
+            SellerOverviewTab(stores: _stores!, products: _products ?? const [], onShopsChanged: _load),
+            const SellerOrdersTab(),
+            _productsList(),
+          ]),
         );
       }),
     );

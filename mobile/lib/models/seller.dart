@@ -4,18 +4,79 @@ import 'money.dart';
 
 /// One of the signed-in seller's shops (a brand profile on the API).
 class SellerStore {
-  const SellerStore({required this.id, required this.name, this.slug, this.category});
+  const SellerStore({required this.id, required this.name, this.slug, this.category, this.brandId, this.details = const {}});
   final String id;
   final String name;
   final String? slug;
   final String? category;
+  final String? brandId;
+
+  /// The shop's saved details as the API gave them, to fill the shop details form.
+  final Map<String, dynamic> details;
 
   factory SellerStore.fromJson(Map<String, dynamic> json) => SellerStore(
         id: json['id'].toString(),
         name: asText(json['brand_name']) ?? 'Your shop',
         slug: asText(json['slug']),
         category: asText(json['business_category']),
+        brandId: asText(json['brand_id']),
+        details: json,
       );
+}
+
+/// The seller's figures for a period (GET /affiliate-analytics/brand/dashboard).
+class SellerStats {
+  const SellerStats({
+    this.sales = 0,
+    this.orders = 0,
+    this.fulfilled = 0,
+    this.clicks = 0,
+    this.commissions = 0,
+    this.activeProducts = 0,
+    this.creators = 0,
+  });
+  final double sales;
+  final int orders;
+  final int fulfilled;
+  final int clicks;
+  final double commissions;
+  final int activeProducts;
+  final int creators;
+
+  factory SellerStats.fromJson(Map<String, dynamic> j) => SellerStats(
+        sales: asAmount(j['total_sales']) ?? 0,
+        orders: asInt(j['total_orders']) ?? 0,
+        fulfilled: asInt(j['total_orders_fulfilled']) ?? 0,
+        clicks: asInt(j['total_clicks']) ?? 0,
+        commissions: asAmount(j['total_commissions_paid']) ?? 0,
+        activeProducts: asInt(j['active_products']) ?? 0,
+        creators: asInt(j['active_affiliates']) ?? 0,
+      );
+}
+
+/// A creator asking to promote one of the seller's products (GET /affiliate/pending-approvals).
+class CreatorRequest {
+  const CreatorRequest({required this.id, required this.productId, required this.creatorName, this.message, this.instagram, this.followers, this.tiktok});
+  final String id;
+  final String productId;
+  final String creatorName;
+  final String? message;
+  final String? instagram;
+  final int? followers;
+  final String? tiktok;
+
+  factory CreatorRequest.fromJson(Map<String, dynamic> j) {
+    final c = j['influencer'] is Map ? j['influencer'] as Map : const {};
+    return CreatorRequest(
+      id: j['id'].toString(),
+      productId: j['product_id'].toString(),
+      creatorName: asText(c['display_name']) ?? asText(c['name']) ?? 'A creator',
+      message: asText(j['application_message']),
+      instagram: asText(c['instagram_handle']),
+      followers: asInt(c['instagram_followers']),
+      tiktok: asText(c['tiktok_handle']),
+    );
+  }
 }
 
 /// A product in the seller's own list (GET /products/my-products).

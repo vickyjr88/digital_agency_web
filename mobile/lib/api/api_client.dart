@@ -337,6 +337,29 @@ class ApiClient {
     return SellerStore.fromJson(profile as Map<String, dynamic>);
   }
 
+  /// The seller's sales figures for the last [days] days.
+  Future<SellerStats> sellerStats({int days = 30}) async {
+    final data = _json(await _send(() => _client.get(_uri('/affiliate-analytics/brand/dashboard', {'days': days}), headers: _signedIn)));
+    return SellerStats.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Creators waiting for the seller's answer.
+  Future<List<CreatorRequest>> creatorRequests() async {
+    final data = _json(await _send(() => _client.get(_uri('/affiliate/pending-approvals'), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(CreatorRequest.fromJson).toList();
+  }
+
+  /// Approves or declines a creator's request.
+  Future<void> answerCreator(String requestId, {required bool approve, String? reason}) async {
+    await _send(() => _client.put(_uri('/affiliate/applications/${Uri.encodeComponent(requestId)}/review'),
+        headers: _signedIn, body: jsonEncode({'status': approve ? 'approved' : 'rejected', 'rejection_reason': ?reason})));
+  }
+
+  /// Saves a shop's details (only the fields given).
+  Future<void> updateShop(String brandId, Map<String, Object?> fields) async {
+    await _send(() => _client.put(_uri('/brand-profiles/brand/${Uri.encodeComponent(brandId)}'), headers: _signedIn, body: jsonEncode(fields)));
+  }
+
   /// The signed-in seller's shops.
   Future<List<SellerStore>> myStores() async {
     final data = _json(await _send(() => _client.get(_uri('/brand-profiles/my-profiles'), headers: _signedIn)));

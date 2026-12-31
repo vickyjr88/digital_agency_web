@@ -34,6 +34,10 @@ class FakeSeller {
   final archived = <String>[];
   final statusChanges = <(String, Map<String, dynamic>)>[];
   final priceChanges = <(String, Map<String, dynamic>)>[];
+  final statsAsked = <String>[];
+  final creatorRequests = <Map<String, Object?>>[];
+  final creatorAnswers = <(String, Map<String, dynamic>)>[];
+  final shopUpdates = <(String, Map<String, dynamic>)>[];
 }
 
 Map<String, Object?> orderRow(String id, {String status = 'pending', String channel = 'whatsapp', String total = '0.00'}) => {
@@ -119,6 +123,29 @@ MockClient sellerApi(FakeSeller seller) => MockClient((req) async {
       if (RegExp(r'^/api/products/[^/]+/delete-image$').hasMatch(path)) {
         seller.deletedPhotos.add(req.url.queryParameters['object_key']!);
         return http.Response(jsonEncode({'success': true}), 200);
+      }
+      if (path == '/api/affiliate-analytics/brand/dashboard') {
+        seller.statsAsked.add(req.url.queryParameters['days'] ?? '');
+        return http.Response(
+            jsonEncode({
+              'total_products': 3, 'active_products': 2, 'total_affiliates': 1, 'active_affiliates': 1, 'total_clicks': 240,
+              'total_orders': 12, 'total_orders_fulfilled': 9, 'total_sales': '54000.00', 'total_commissions_paid': '5400.00',
+              'total_platform_fees': '2700.00', 'conversion_rate': 5.0,
+            }),
+            200);
+      }
+      if (path == '/api/affiliate/pending-approvals') return http.Response(jsonEncode(seller.creatorRequests), 200);
+      final review = RegExp(r'^/api/affiliate/applications/([^/]+)/review$').firstMatch(path);
+      if (review != null && req.method == 'PUT') {
+        seller.creatorAnswers.add((review.group(1)!, jsonDecode(req.body) as Map<String, dynamic>));
+        return http.Response(jsonEncode({'success': true}), 200);
+      }
+      final shopEdit = RegExp(r'^/api/brand-profiles/brand/([^/]+)$').firstMatch(path);
+      if (shopEdit != null && req.method == 'PUT') {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        seller.shopUpdates.add((shopEdit.group(1)!, body));
+        seller.stores.firstWhere((s) => s['brand_id'] == shopEdit.group(1)).addAll(body);
+        return http.Response(jsonEncode(seller.stores.first), 200);
       }
       if (path == '/api/orders/brand/orders') return http.Response(jsonEncode(seller.orders), 200);
       final orderChange = RegExp(r'^/api/orders/([^/]+)/(status|price)$').firstMatch(path);
@@ -434,7 +461,7 @@ void main() {
     expect(find.text('Sell on Volt254'), findsOneWidget); // on the account screen
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Orders'), findsOneWidget); // the shop screen loaded once signed in
+    expect(find.text('Overview'), findsOneWidget); // the shop screen loaded once signed in
     await tester.tap(find.text('Products'));
     await tester.pumpAndSettle();
     expect(find.text('Add product'), findsOneWidget);
@@ -452,6 +479,8 @@ void main() {
     ]);
     await pumpSignedIn(tester, sellerApi(seller));
     await openSellFromAbout(tester);
+    await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Orders')));
+    await tester.pumpAndSettle();
 
     // Open orders first: the fulfilled one waits under its own filter.
     expect(find.text('Open (1)'), findsOneWidget);
@@ -500,6 +529,8 @@ void main() {
     final seller = FakeSeller()..orders.add(orderRow('C3', channel: 'online', total: '4500.00'));
     await pumpSignedIn(tester, sellerApi(seller));
     await openSellFromAbout(tester);
+    await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Orders')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel order'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keep order'));
@@ -590,5 +621,78 @@ void main() {
     expect(body.containsKey('platform_fee_rate'), isFalse);
     expect(body.keys, isNot(contains('images')));
     expect(body.keys, isNot(contains('brand_profile_id')));
+  });
+
+  testWidgets('overview: sales figures by period, creators answered, shop details saved', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final seller = FakeSeller(stores: [
+      {
+        'id': 's1', 'brand_id': 'b1', 'brand_name': 'Drip Emporium', 'slug': 'drip-emporium', 'whatsapp_number': '+254700000001',
+        'business_location': 'Moi Avenue', 'business_email': null, 'is_active': true, 'auto_approve_influencers': false,
+      },
+    ]);
+    seller.products.add(sellerRow('p1', 'Desert Boot')
+      ..['clicks'] = 40
+      ..['orders'] = 3);
+    seller.creatorRequests.addAll([
+      {'id': 'r1', 'product_id': 'p1', 'status': 'pending', 'application_message': 'I post sneaker reviews weekly',
+        'influencer': {'display_name': 'Wanjiku Styles', 'instagram_handle': '@wanjikustyles', 'instagram_followers': 12000}},
+      {'id': 'r2', 'product_id': 'p1', 'status': 'pending', 'influencer': {'name': 'Otieno'}},
+    ]);
+    await pumpSignedIn(tester, sellerApi(seller));
+    await openSellFromAbout(tester);
+
+    expect(find.text('KES 54,000'), findsOneWidget);
+    expect(find.text('9 fulfilled'), findsOneWidget);
+    expect(seller.statsAsked, ['30']);
+    await tester.tap(find.text('7 days'));
+    await tester.pumpAndSettle();
+    expect(seller.statsAsked.last, '7');
+
+    expect(find.text('Creator requests (2)'), findsOneWidget);
+    expect(find.text('Wants to promote Desert Boot'), findsNWidgets(2));
+    expect(find.textContaining('12000 followers'), findsOneWidget);
+    await tester.tap(find.text('Approve').first);
+    await tester.pumpAndSettle();
+    expect(seller.creatorAnswers.single.$1, 'r1');
+    expect(seller.creatorAnswers.single.$2, {'status': 'approved'});
+    expect(find.text('Wanjiku Styles'), findsNothing);
+
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('declineReason')), 'Not a fit right now');
+    await tester.tap(find.widgetWithText(FilledButton, 'Decline'));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(seller.creatorAnswers.last.$1, 'r2');
+    expect(seller.creatorAnswers.last.$2, {'status': 'rejected', 'rejection_reason': 'Not a fit right now'});
+    expect(find.text('No creators are waiting for an answer.'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('shop_whatsapp_number')), '0712 345 678');
+    await tester.scrollUntilVisible(find.byKey(const Key('shop_business_hours')), 200, scrollable: find.byType(Scrollable).last);
+    await tester.enterText(find.byKey(const Key('shop_business_hours')), 'Mon to Sat, 9am to 6pm');
+    await tester.enterText(find.byKey(const Key('shop_business_email')), 'not an email');
+    await tester.scrollUntilVisible(find.text('Save shop details'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Save shop details'));
+    await tester.pumpAndSettle();
+    expect(find.text('That email doesn\'t look right'), findsOneWidget);
+    expect(seller.shopUpdates, isEmpty);
+    await tester.enterText(find.byKey(const Key('shop_business_email')), '');
+    await tester.scrollUntilVisible(find.text('Save shop details'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.byKey(const Key('shopAutoApprove')));
+    await tester.tap(find.text('Save shop details'));
+    await tester.pumpAndSettle();
+    final (brandId, body) = seller.shopUpdates.single;
+    expect(brandId, 'b1');
+    expect(body['whatsapp_number'], '+254712345678');
+    expect(body['business_hours'], 'Mon to Sat, 9am to 6pm');
+    expect(body['business_email'], isNull);
+    expect(body['business_location'], 'Moi Avenue');
+    expect(body['auto_approve_influencers'], isTrue);
+    expect(body['is_active'], isTrue);
+    expect(find.text('Overview'), findsOneWidget); // back on the shop
   });
 }
