@@ -121,6 +121,7 @@ void main() {
     await tester.tap(find.text('Air Runner'));
     await tester.pumpAndSettle();
     expect(find.text('Add to cart'), findsOneWidget);
+    expect(find.text('Buy now and pay online'), findsOneWidget);
 
     // An option must be picked first.
     await tester.tap(find.text('Add to cart'));

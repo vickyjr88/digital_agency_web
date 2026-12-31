@@ -8,6 +8,7 @@ import 'package:http_parser/http_parser.dart';
 import '../config.dart';
 import '../models/account.dart';
 import '../models/order.dart';
+import '../models/payment.dart';
 import '../models/product.dart';
 import '../models/seller.dart';
 import '../models/store.dart';
@@ -159,6 +160,39 @@ class ApiClient {
     return OrderReceipt.fromJson(_json(response) as Map<String, dynamic>);
   }
 
+
+  // ── Paying online (Paystack, as on the web product page) ────────────────
+
+  /// Starts a Paystack payment for one product. The signed-in shopper's key goes along, so the order joins their account.
+  Future<PaymentStart> startPayment({
+    required String productId,
+    String? variantId,
+    int quantity = 1,
+    required String name,
+    required String email,
+    String? phone,
+    String? notes,
+    bool digital = false,
+  }) async {
+    final headers = {..._headers, 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Bearer $token'};
+    final response = await _send(() => _client.post(_uri('/orders/initialize-payment'),
+        headers: headers,
+        body: jsonEncode({
+          'product_id': productId,
+          'variant_id': variantId,
+          'quantity': quantity,
+          'customer_name': name.trim(),
+          'customer_email': email.trim(),
+          'customer_phone': phone ?? '',
+          'customer_notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
+          'is_digital': digital,
+        })));
+    return PaymentStart.fromJson(_json(response) as Map<String, dynamic>);
+  }
+
+  /// Asks the server whether the payment went through; it makes the order the first time it does.
+  Future<PaymentResult> checkPayment(String reference) async =>
+      PaymentResult.fromJson(await _get('/orders/verify-payment/${Uri.encodeComponent(reference)}') as Map<String, dynamic>);
 
   // ── Account ─────────────────────────────────────────────────────────────
 

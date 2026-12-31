@@ -11,6 +11,7 @@ import '../state/wishlist.dart';
 import '../widgets/common.dart';
 import '../widgets/product_card.dart';
 import 'cart_screen.dart';
+import 'pay_screen.dart';
 import 'store_screen.dart';
 
 /// One product: its pictures, options and description, with Add to cart or Ask on WhatsApp.
@@ -122,6 +123,14 @@ class _ProductScreenState extends State<ProductScreen> {
       duration: const Duration(seconds: 3),
       action: SnackBarAction(label: 'View cart', onPressed: () => CartScreen.open(context)),
     ));
+  }
+
+  void _payOnline(Product p) {
+    if (p.variants.isNotEmpty && _variant == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pick an option first.')));
+      return;
+    }
+    PayScreen.open(context, p, variant: _variant);
   }
 
   void _ask(Product p) {
@@ -253,13 +262,24 @@ class _ProductScreenState extends State<ProductScreen> {
                     label: const Text('Add to cart'),
                   ),
                 ),
+              if (canBuy) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _payOnline(p),
+                    icon: const Icon(Icons.lock_outline),
+                    label: const Text('Buy now and pay online'),
+                  ),
+                ),
+              ],
               if (p.isDigital)
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => openExternal(context, productLink(p.slug)),
-                    icon: const Icon(Icons.open_in_new),
-                    label: const Text('Buy on volt254.co.ke'),
+                    onPressed: p.hasPrice ? () => _payOnline(p) : () => openExternal(context, productLink(p.slug)),
+                    icon: Icon(p.hasPrice ? Icons.download : Icons.open_in_new),
+                    label: Text(p.hasPrice ? 'Buy and download' : 'Buy on volt254.co.ke'),
                   ),
                 ),
               if (!p.isDigital) ...[
