@@ -222,7 +222,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Your account'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Delete account'));
+    await tester.scrollUntilVisible(find.text('Delete account'), 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
