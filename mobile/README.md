@@ -31,7 +31,7 @@ Android id and iOS bundle id: `ke.co.volt254.app`.
 ```sh
 flutter pub get
 flutter analyze
-flutter test          # 54 tests, no network needed
+flutter test          # 86 tests, no network needed
 flutter run           # or: flutter run --dart-define=VOLT_API=https://another-host/api
 ```
 
