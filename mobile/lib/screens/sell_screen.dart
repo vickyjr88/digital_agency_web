@@ -9,6 +9,7 @@ import '../state/session.dart';
 import '../widgets/common.dart';
 import 'account_screen.dart';
 import 'product_screen.dart';
+import 'seller_orders.dart';
 
 /// Where a seller sets up a shop on the web.
 const String openShopLink = '$siteOrigin/start/sell';
@@ -76,22 +77,38 @@ class _SellScreenState extends State<SellScreen> {
   Widget build(BuildContext context) {
     final signedIn = context.watch<Session>().signedIn;
     final hasStores = _stores?.isNotEmpty ?? false;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Your products')),
-      floatingActionButton: signedIn && hasStores
-          ? FloatingActionButton.extended(
-              onPressed: _add,
-              backgroundColor: VoltColors.volt,
-              foregroundColor: VoltColors.ink,
-              icon: const Icon(Icons.add),
-              label: const Text('Add product'),
-            )
-          : null,
-      body: _body(signedIn),
+    if (!signedIn || !hasStores) {
+      return Scaffold(appBar: AppBar(title: const Text('My shop')), body: _gate(signedIn));
+    }
+    return DefaultTabController(
+      length: 2,
+      child: Builder(builder: (context) {
+        final tabs = DefaultTabController.of(context);
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(_stores!.length == 1 ? _stores!.single.name : 'My shop'),
+            bottom: const TabBar(tabs: [Tab(text: 'Orders'), Tab(text: 'Products')]),
+          ),
+          floatingActionButton: ListenableBuilder(
+            listenable: tabs,
+            builder: (_, _) => tabs.index == 1
+                ? FloatingActionButton.extended(
+                    onPressed: _add,
+                    backgroundColor: VoltColors.volt,
+                    foregroundColor: VoltColors.ink,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add product'),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          body: TabBarView(children: [const SellerOrdersTab(), _productsList()]),
+        );
+      }),
     );
   }
 
-  Widget _body(bool signedIn) {
+  /// Signed out, still loading, failed, or no shop yet.
+  Widget _gate(bool signedIn) {
     if (!signedIn) {
       return MessageView(
         icon: Icons.storefront_outlined,
@@ -114,7 +131,11 @@ class _SellScreenState extends State<SellScreen> {
         onAction: () => openExternal(context, openShopLink),
       );
     }
-    final products = _products!;
+    return _productsList();
+  }
+
+  Widget _productsList() {
+    final products = _products ?? const <SellerProduct>[];
     return RefreshIndicator(
       onRefresh: _load,
       child: products.isEmpty

@@ -173,7 +173,7 @@ class _SignedIn extends StatelessWidget {
         child: ListTile(
           leading: const Icon(Icons.storefront_outlined),
           title: const Text('Sell on Volt254'),
-          subtitle: const Text('Your products, and add new ones with pictures'),
+          subtitle: const Text('Your orders and products, and add new products'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => openSell(context),
         ),

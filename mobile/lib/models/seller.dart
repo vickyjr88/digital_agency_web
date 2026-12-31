@@ -222,3 +222,72 @@ class ProductDraft {
     return body;
   }
 }
+
+/// An order for one of the seller's products (GET /orders/brand/orders).
+class SellerOrder {
+  const SellerOrder({
+    required this.id,
+    required this.number,
+    required this.status,
+    required this.quantity,
+    required this.total,
+    required this.customerName,
+    required this.customerPhone,
+    this.customerEmail,
+    this.notes,
+    this.productName,
+    this.channel,
+    this.currency = 'KES',
+    this.createdAt,
+  });
+
+  final String id;
+  final String number;
+  final String status;
+  final int quantity;
+  final double total;
+  final String customerName;
+  final String customerPhone;
+  final String? customerEmail;
+  final String? notes;
+  final String? productName;
+  final String? channel;
+  final String currency;
+  final DateTime? createdAt;
+
+  factory SellerOrder.fromJson(Map<String, dynamic> json) {
+    final product = json['product'];
+    return SellerOrder(
+      id: json['id'].toString(),
+      number: asText(json['order_number']) ?? '',
+      status: asText(json['status']) ?? 'pending',
+      quantity: asInt(json['quantity']) ?? 1,
+      total: asAmount(json['total_amount']) ?? 0,
+      customerName: asText(json['customer_name']) ?? 'Customer',
+      customerPhone: asText(json['customer_phone']) ?? '',
+      customerEmail: asText(json['customer_email']), // empty on WhatsApp orders
+      notes: asText(json['customer_notes']),
+      productName: product is Map ? asText(product['name']) : null,
+      channel: asText(json['channel']),
+      currency: asText(json['currency']) ?? 'KES',
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+    );
+  }
+
+  bool get isWhatsApp => channel == 'whatsapp';
+  bool get open => status != 'fulfilled' && status != 'cancelled';
+
+  /// A WhatsApp order's price is agreed in the chat; until then the total is 0.
+  bool get needsPrice => isWhatsApp && total <= 0;
+  bool get canSetPrice => isWhatsApp && open;
+
+  String get statusLabel => orderStatusLabels[status] ?? status;
+}
+
+const orderStatusLabels = {
+  'pending': 'New',
+  'contacted': 'Contacted',
+  'in_progress': 'In progress',
+  'fulfilled': 'Fulfilled',
+  'cancelled': 'Cancelled',
+};

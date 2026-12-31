@@ -268,6 +268,24 @@ class ApiClient {
     return (data as List).whereType<Map<String, dynamic>>().map(SellerProduct.fromJson).toList();
   }
 
+  /// Orders for the seller's products, newest first. status: pending | contacted | in_progress | fulfilled | cancelled.
+  Future<List<SellerOrder>> sellerOrders({String? status}) async {
+    final data = _json(await _send(() => _client.get(_uri('/orders/brand/orders', {'status': status}), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(SellerOrder.fromJson).toList();
+  }
+
+  /// Moves an order on. Fulfilling it pays any creator's commission.
+  Future<void> setOrderStatus(String orderId, String status, {String? reason}) async {
+    await _send(() => _client.put(_uri('/orders/${Uri.encodeComponent(orderId)}/status'),
+        headers: _signedIn, body: jsonEncode({'status': status, 'cancellation_reason': ?reason})));
+  }
+
+  /// Records the price agreed in a WhatsApp chat, for one item.
+  Future<void> setOrderPrice(String orderId, double unitPrice) async {
+    await _send(() => _client.put(_uri('/orders/${Uri.encodeComponent(orderId)}/price'),
+        headers: _signedIn, body: jsonEncode({'unit_price': unitPrice})));
+  }
+
   /// Adds a product to one of the seller's shops and returns its id and address.
   Future<({String id, String slug})> createProduct(Map<String, Object?> body) async {
     final data = _json(await _send(() => _client.post(_uri('/products/'), headers: _signedIn, body: jsonEncode(body)))) as Map;

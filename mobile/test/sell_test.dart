@@ -26,7 +26,29 @@ class FakeSeller {
   final created = <Map<String, dynamic>>[];
   final uploads = <({String productId, String contentType, String body})>[];
   bool refuseCreate = false;
+  final orders = <Map<String, Object?>>[];
+  final statusChanges = <(String, Map<String, dynamic>)>[];
+  final priceChanges = <(String, Map<String, dynamic>)>[];
 }
+
+Map<String, Object?> orderRow(String id, {String status = 'pending', String channel = 'whatsapp', String total = '0.00'}) => {
+      'id': id,
+      'order_number': 'S254-$id',
+      'product_id': 'p1',
+      'quantity': 2,
+      'brand_profile_id': 's1',
+      'customer_name': 'Achieng',
+      'customer_email': '',
+      'customer_phone': '+254712345678',
+      'customer_notes': 'Size 42 please',
+      'unit_price': '0.00',
+      'total_amount': total,
+      'currency': 'KES',
+      'status': status,
+      'channel': channel,
+      'created_at': '2026-12-30T09:15:00',
+      'product': {'id': 'p1', 'name': 'Desert Boot', 'slug': 'desert-boot'},
+    };
 
 Map<String, Object?> sellerRow(String id, String name, {String status = 'active'}) => {
       'id': id,
@@ -53,6 +75,24 @@ MockClient sellerApi(FakeSeller seller) => MockClient((req) async {
         return authed ? http.Response(jsonEncode(seller.stores), 200) : http.Response('{"detail":"Not authenticated"}', 401);
       }
       if (path == '/api/products/my-products') return http.Response(jsonEncode(seller.products), 200);
+      if (path == '/api/orders/brand/orders') return http.Response(jsonEncode(seller.orders), 200);
+      final orderChange = RegExp(r'^/api/orders/([^/]+)/(status|price)$').firstMatch(path);
+      if (orderChange != null && req.method == 'PUT') {
+        final id = orderChange.group(1)!;
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        final row = seller.orders.firstWhere((o) => o['id'] == id);
+        if (orderChange.group(2) == 'price') {
+          seller.priceChanges.add((id, body));
+          row['total_amount'] = ((body['unit_price'] as num) * (row['quantity'] as int)).toString();
+        } else {
+          if (body['status'] == 'fulfilled' && row['total_amount'] == '0.00') {
+            return http.Response(jsonEncode({'detail': 'Set the agreed price before completing this order.'}), 400);
+          }
+          seller.statusChanges.add((id, body));
+          row['status'] = body['status'];
+        }
+        return http.Response(jsonEncode(row), 200);
+      }
       if (path == '/api/products/' && req.method == 'POST') {
         if (!authed) return http.Response('{"detail":"Not authenticated"}', 401);
         if (seller.refuseCreate) {
@@ -203,6 +243,8 @@ void main() {
     final picker = fakePicker([PickedPhoto(bytes: png, name: 'front.png'), PickedPhoto(bytes: jpeg, name: 'side.jpg')]);
     await pumpSignedIn(tester, sellerApi(seller));
     await openSellFromAbout(tester, picker: picker);
+    await tester.tap(find.text('Products'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Desert Boot'), findsOneWidget);
     expect(find.textContaining('Paused'), findsOneWidget);
@@ -255,6 +297,8 @@ void main() {
     ]);
     await pumpSignedIn(tester, sellerApi(seller));
     await openSellFromAbout(tester);
+    await tester.tap(find.text('Products'));
+    await tester.pumpAndSettle();
     expect(find.text('No products yet'), findsOneWidget);
     await tester.tap(find.text('Add product'));
     await tester.pumpAndSettle();
@@ -313,7 +357,84 @@ void main() {
     expect(find.text('Sell on Volt254'), findsOneWidget); // on the account screen
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Add product'), findsOneWidget); // the products screen loaded once signed in
+    expect(find.text('Orders'), findsOneWidget); // the shop screen loaded once signed in
+    await tester.tap(find.text('Products'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add product'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('orders: contact, set the agreed price, fulfil, cancel', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final seller = FakeSeller();
+    seller.orders.addAll([
+      orderRow('A1'),
+      orderRow('B2', status: 'fulfilled', channel: 'online', total: '9000.00'),
+    ]);
+    await pumpSignedIn(tester, sellerApi(seller));
+    await openSellFromAbout(tester);
+
+    // Open orders first: the fulfilled one waits under its own filter.
+    expect(find.text('Open (1)'), findsOneWidget);
+    expect(find.text('Desert Boot'), findsOneWidget);
+    expect(find.textContaining('Price to confirm'), findsOneWidget);
+    expect(find.text('Note: Size 42 please'), findsOneWidget);
+    expect(find.text('Set the agreed price before marking it fulfilled.'), findsOneWidget);
+
+    await tester.tap(find.text('Mark contacted'));
+    await tester.pumpAndSettle();
+    expect(seller.statusChanges.single.$1, 'A1');
+    expect(seller.statusChanges.single.$2, {'status': 'contacted'});
+    expect(find.text('Mark contacted'), findsNothing);
+
+    await tester.tap(find.text('Set price'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('orderPrice')), '4,500');
+    await tester.tap(find.text('Save price'));
+    await tester.pumpAndSettle();
+    expect(seller.priceChanges.single.$1, 'A1');
+    expect(seller.priceChanges.single.$2, {'unit_price': 4500.0});
+    expect(find.textContaining('KES 9,000'), findsOneWidget);
+
+    await tester.tap(find.text('Mark fulfilled'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('paid their commission'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark fulfilled').last);
+    await tester.pumpAndSettle();
+    expect(seller.statusChanges.last.$1, 'A1');
+    expect(seller.statusChanges.last.$2, {'status': 'fulfilled'});
+    expect(find.text('No orders yet'), findsNothing);
+    expect(find.text('Nothing here'), findsOneWidget); // no open orders left
+
+    await tester.ensureVisible(find.text('Fulfilled (2)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fulfilled (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desert Boot'), findsNWidgets(2));
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('orders: cancelling asks first and sends the reason', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final seller = FakeSeller()..orders.add(orderRow('C3', channel: 'online', total: '4500.00'));
+    await pumpSignedIn(tester, sellerApi(seller));
+    await openSellFromAbout(tester);
+    await tester.tap(find.text('Cancel order'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep order'));
+    await tester.pumpAndSettle();
+    expect(seller.statusChanges, isEmpty);
+    await tester.tap(find.text('Cancel order'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Reason (optional)'), 'Out of size 42');
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancel order'));
+    await tester.pumpAndSettle();
+    expect(seller.statusChanges.single.$1, 'C3');
+    expect(seller.statusChanges.single.$2, {'status': 'cancelled', 'cancellation_reason': 'Out of size 42'});
     await tester.pump(const Duration(seconds: 5));
   });
 }

@@ -130,7 +130,7 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
           ListTile(
             leading: const Icon(Icons.storefront_outlined),
             title: const Text('Sell on Volt254'),
-            subtitle: const Text('Add products to your shop'),
+            subtitle: const Text('Your shop\'s orders and products'),
             onTap: () {
               Navigator.of(sheet).pop();
               openSell(context);
