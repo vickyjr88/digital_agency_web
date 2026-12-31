@@ -41,3 +41,73 @@ class StoreMessage {
   final String storeName;
   final String whatsappUrl;
 }
+
+/// One of the shopper's orders as the account lists it (GET /me/orders): one store's part of a cart.
+class MyOrder {
+  const MyOrder({
+    required this.reference,
+    required this.storeName,
+    required this.items,
+    required this.total,
+    required this.toBeConfirmed,
+    required this.status,
+    this.storeWhatsapp,
+    this.currency = 'KES',
+    this.createdAt,
+  });
+
+  final String reference;
+  final String storeName;
+  final String? storeWhatsapp;
+  final List<MyOrderItem> items;
+  final double total;
+  final bool toBeConfirmed;
+  final String status;
+  final String currency;
+  final DateTime? createdAt;
+
+  factory MyOrder.fromJson(Map<String, dynamic> json) {
+    final store = json['store'] is Map ? json['store'] as Map : const {};
+    return MyOrder(
+      reference: json['reference'].toString(),
+      storeName: asText(store['name']) ?? 'the store',
+      storeWhatsapp: asText(store['whatsapp']),
+      items: (json['items'] as List? ?? const []).whereType<Map<String, dynamic>>().map(MyOrderItem.fromJson).toList(),
+      total: asAmount(json['total']) ?? 0,
+      toBeConfirmed: json['to_be_confirmed'] == true,
+      status: asText(json['status']) ?? 'pending',
+      currency: asText(json['currency']) ?? 'KES',
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '')?.toLocal(),
+    );
+  }
+
+  String get statusLabel => const {
+        'pending': 'Sent to the store',
+        'contacted': 'The store has been in touch',
+        'in_progress': 'Being prepared',
+        'fulfilled': 'Completed',
+        'cancelled': 'Cancelled',
+      }[status] ??
+      status;
+}
+
+class MyOrderItem {
+  const MyOrderItem({required this.name, required this.quantity, this.slug, this.thumbnail, this.total, this.status = 'pending', this.digital = false});
+  final String name;
+  final String? slug;
+  final String? thumbnail;
+  final int quantity;
+  final double? total;
+  final String status;
+  final bool digital;
+
+  factory MyOrderItem.fromJson(Map<String, dynamic> json) => MyOrderItem(
+        name: asText(json['name']) ?? 'Product',
+        slug: asText(json['slug']),
+        thumbnail: asText(json['thumbnail']),
+        quantity: asInt(json['quantity']) ?? 1,
+        total: asAmount(json['total']),
+        status: asText(json['status']) ?? 'pending',
+        digital: json['digital'] == true,
+      );
+}

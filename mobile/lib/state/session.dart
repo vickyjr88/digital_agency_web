@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../models/account.dart';
+import 'cart.dart';
 import 'wishlist.dart';
 
 /// Where the sign-in key is kept between launches.
@@ -48,10 +49,11 @@ class MemoryKeyStore implements KeyStore {
 
 /// The signed-in shopper, if any. Signing in is optional: everything works signed out.
 class Session extends ChangeNotifier {
-  Session(this._api, this._wishlist, {KeyStore? store}) : _store = store ?? SecureKeyStore();
+  Session(this._api, this._wishlist, {KeyStore? store, Cart? cart}) : _store = store ?? SecureKeyStore(), _cart = cart; // ignore: prefer_initializing_formals
 
   final ApiClient _api;
   final Wishlist _wishlist;
+  final Cart? _cart;
   final KeyStore _store;
 
   Account? _account;
@@ -111,6 +113,21 @@ class Session extends ChangeNotifier {
       await _wishlist.linkAccount(_api);
     } catch (_) {
       // Saved products catch up next time the app opens.
+    }
+    await _claimOrders();
+  }
+
+  /// Adds orders sent from this phone while signed out to the account.
+  Future<void> _claimOrders() async {
+    final cart = _cart;
+    if (cart == null) return;
+    try {
+      final waiting = await cart.unclaimed();
+      if (waiting.isEmpty) return;
+      await _api.claimOrders(waiting);
+      await cart.forgetUnclaimed();
+    } catch (_) {
+      // Tried again at the next sign-in.
     }
   }
 

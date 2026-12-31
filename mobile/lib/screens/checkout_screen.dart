@@ -47,6 +47,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     try {
       final receipt = await api.whatsappCheckout(customer, cart.lines.map((l) => l.toOrderItem()).toList());
       await cart.rememberCustomer(customer);
+      // Signed out: keep the reference, so signing in later adds the order to the account.
+      if (api.token == null) await cart.rememberUnclaimed(receipt.reference, customer.phone);
       cart.clear();
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => OrderSentScreen(receipt: receipt)));

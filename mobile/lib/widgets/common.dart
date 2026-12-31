@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../screens/account_screen.dart';
+import '../screens/my_orders_screen.dart';
 import '../screens/sell_screen.dart';
 
 /// A picture from the web that fills its box, with a quiet stand-in while loading or when missing.
@@ -125,6 +126,15 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
             onTap: () {
               Navigator.of(sheet).pop();
               openAccount(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('My orders'),
+            subtitle: const Text('What you ordered, and where each order stands'),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              openMyOrders(context);
             },
           ),
           ListTile(

@@ -52,6 +52,7 @@ class CartLine {
 class Cart extends ChangeNotifier {
   static const _key = 'volt254.cart';
   static const _customerKey = 'volt254.customer';
+  static const _claimsKey = 'volt254.unclaimed_orders';
   static const maxLines = 30; // the order endpoint takes up to 30 lines
 
   final List<CartLine> _lines = [];
@@ -89,6 +90,24 @@ class Cart extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Orders sent while signed out, to add to the account at the next sign-in: (reference, phone).
+  Future<void> rememberUnclaimed(String reference, String phone) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_claimsKey) ?? <String>[];
+    list.add(jsonEncode({'reference': reference, 'phone': phone}));
+    await prefs.setStringList(_claimsKey, list.length > 30 ? list.sublist(list.length - 30) : list);
+  }
+
+  Future<List<Map<String, String>>> unclaimed() async {
+    final prefs = await SharedPreferences.getInstance();
+    return [
+      for (final raw in prefs.getStringList(_claimsKey) ?? const <String>[])
+        if (jsonDecode(raw) case {'reference': final String r, 'phone': final String p}) {'reference': r, 'phone': p},
+    ];
+  }
+
+  Future<void> forgetUnclaimed() async => (await SharedPreferences.getInstance()).remove(_claimsKey);
 
   /// Adds the product, or more of it when it is already in the cart. False when the cart is full.
   bool add(Product product, {Variant? variant, int quantity = 1}) {

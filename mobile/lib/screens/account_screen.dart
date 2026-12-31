@@ -5,6 +5,7 @@ import '../config.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 import 'forgot_password_screen.dart';
+import 'my_orders_screen.dart';
 import 'sell_screen.dart';
 
 /// Opens the account screen.
@@ -168,6 +169,17 @@ class _SignedIn extends StatelessWidget {
       ),
       Text('Your saved products are kept on this account, on any phone you sign in on.', style: theme.textTheme.bodyMedium),
       const SizedBox(height: 16),
+      Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(Icons.receipt_long_outlined),
+          title: const Text('My orders'),
+          subtitle: const Text('What you ordered, and where each order stands'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openMyOrders(context),
+        ),
+      ),
+      const SizedBox(height: 8),
       Card(
         margin: EdgeInsets.zero,
         child: ListTile(

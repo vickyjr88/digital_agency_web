@@ -7,6 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../config.dart';
 import '../models/account.dart';
+import '../models/money.dart';
 import '../models/order.dart';
 import '../models/payment.dart';
 import '../models/product.dart';
@@ -148,7 +149,8 @@ class ApiClient {
   Future<OrderReceipt> whatsappCheckout(Customer customer, List<Map<String, Object?>> items) async {
     final response = await _send(() => _client.post(
           _uri('/orders/whatsapp'),
-          headers: {..._headers, 'Content-Type': 'application/json'},
+          // Signed in, the order joins the account.
+          headers: {..._headers, 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Bearer $token'},
           body: jsonEncode({
             'customer_name': customer.name.trim(),
             'customer_phone': customer.phone.trim(),
@@ -230,6 +232,19 @@ class ApiClient {
   Future<Account> me() async {
     final data = _json(await _send(() => _client.get(_uri('/auth/me'), headers: _signedIn)));
     return Account.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// What the signed-in shopper ordered, newest first: one entry per order and store.
+  Future<List<MyOrder>> myOrders() async {
+    final data = _json(await _send(() => _client.get(_uri('/me/orders'), headers: _signedIn)));
+    return (data as List).whereType<Map<String, dynamic>>().map(MyOrder.fromJson).toList();
+  }
+
+  /// Adds orders sent before signing in to the account; the phone must match each order's. Returns how many.
+  Future<int> claimOrders(List<Map<String, String>> orders) async {
+    if (orders.isEmpty) return 0;
+    final data = _json(await _send(() => _client.post(_uri('/me/orders/claim'), headers: _signedIn, body: jsonEncode({'orders': orders.take(30).toList()}))));
+    return asInt((data as Map)['claimed']) ?? 0;
   }
 
   /// Saved product ids on the account, newest first.

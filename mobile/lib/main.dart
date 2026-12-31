@@ -18,7 +18,7 @@ Future<void> main() async {
   final cart = Cart();
   final wishlist = Wishlist();
   await Future.wait([cart.load(), wishlist.load()]);
-  final session = Session(api, wishlist);
+  final session = Session(api, wishlist, cart: cart);
   await session.load();
   runApp(VoltApp(api: api, cart: cart, wishlist: wishlist, session: session));
 }
