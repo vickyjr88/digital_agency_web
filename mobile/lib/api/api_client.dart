@@ -213,10 +213,10 @@ class ApiClient {
     return (data as List).whereType<Map<String, dynamic>>().map(SellerStore.fromJson).toList();
   }
 
-  /// The signed-in seller's products, newest first.
+  /// The signed-in seller's products, in the order the API gives (newest first once the API sorts them).
   Future<List<SellerProduct>> myProducts() async {
     final data = _json(await _send(() => _client.get(_uri('/products/my-products'), headers: _signedIn)));
-    return (data as List).whereType<Map<String, dynamic>>().map(SellerProduct.fromJson).toList().reversed.toList();
+    return (data as List).whereType<Map<String, dynamic>>().map(SellerProduct.fromJson).toList();
   }
 
   /// Adds a product to one of the seller's shops and returns its id and address.
