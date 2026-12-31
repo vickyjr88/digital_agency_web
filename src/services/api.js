@@ -71,6 +71,15 @@ class ApiService {
     });
   }
 
+  // Forgotten password: an emailed code, then the code with a new password.
+  async forgotPassword(email) {
+    return this.request('/auth/password/forgot', { method: 'POST', body: JSON.stringify({ email }) });
+  }
+
+  async resetPassword(email, code, password) {
+    return this.request('/auth/password/reset', { method: 'POST', body: JSON.stringify({ email, code, password }) });
+  }
+
   async register(userData) {
     return this.request('/auth/register', {
       method: 'POST',

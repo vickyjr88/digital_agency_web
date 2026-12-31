@@ -100,6 +100,13 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // After a password reset the server hands back a sign-in key directly.
+  const signInWithToken = async (accessToken) => {
+    localStorage.setItem('token', accessToken);
+    setToken(accessToken);
+    await loadUser();
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     setToken(null);
@@ -114,6 +121,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
+    signInWithToken,
     logout,
     isAuthenticated: !!user,
   };

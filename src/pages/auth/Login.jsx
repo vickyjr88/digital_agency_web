@@ -44,6 +44,9 @@ export default function Login({ onLogin } = {}) {
         <Label text="Password">
           <input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className={field} required />
         </Label>
+        <p className="-mt-2 text-right text-sm">
+          <Link to={email ? `/forgot-password?email=${encodeURIComponent(email)}` : '/forgot-password'} className="font-semibold text-blue-700 underline">Forgot your password?</Link>
+        </p>
         <button type="submit" disabled={loading} className={`${primary} w-full`}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p className="mt-5 text-center text-sm text-gray-600">

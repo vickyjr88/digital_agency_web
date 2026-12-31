@@ -30,6 +30,7 @@ import EditBrand from './pages/dashboard/EditBrand';
 import EditContent from './pages/dashboard/EditContent';
 import BillingCallback from './pages/dashboard/BillingCallback';
 import Login from './pages/auth/Login';
+import ForgotPassword from './pages/auth/ForgotPassword';
 import LandingPage from './pages/home/LandingPage';
 import UserDetails from './features/admin/UserDetails';
 
@@ -166,6 +167,7 @@ function App() {
             <Routes>
               {/* Auth routes - no layout */}
               <Route path="/login" element={<Login />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/signup" element={<Signup />} />
 
               {/* All other routes wrapped in AppLayout */}
