@@ -9,6 +9,7 @@ import 'creator_screen.dart';
 import 'downloads_screen.dart';
 import 'my_orders_screen.dart';
 import 'sell_screen.dart';
+import 'welcome_screen.dart';
 
 /// Opens the account screen.
 void openAccount(BuildContext context) =>
@@ -58,9 +59,12 @@ class _SignInFormState extends State<_SignInForm> {
       _error = null;
     });
     final session = context.read<Session>();
+    // Captured now: this form is replaced by the signed-in view as soon as the account exists.
+    final navigator = Navigator.of(context);
     try {
       if (_creating) {
         await session.createAccount(_name.text, _email.text, _password.text);
+        navigator.push(MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()));
       } else {
         await session.signIn(_email.text, _password.text);
       }

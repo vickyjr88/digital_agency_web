@@ -18,8 +18,9 @@ class _OpenShopScreenState extends State<OpenShopScreen> {
   final _contactForm = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _description = TextEditingController();
-  late final _whatsapp = TextEditingController(text: context.read<Cart>().customer.phone);
-  late final _location = TextEditingController(text: context.read<Cart>().customer.deliveryArea);
+  // Made in initState, not lazily: a lazy one first made in dispose would look up the cart from a closed screen.
+  late final TextEditingController _whatsapp;
+  late final TextEditingController _location;
   final _hours = TextEditingController();
   String? _category;
   List<String> _categories = const [];
@@ -32,6 +33,9 @@ class _OpenShopScreenState extends State<OpenShopScreen> {
   @override
   void initState() {
     super.initState();
+    final customer = context.read<Cart>().customer;
+    _whatsapp = TextEditingController(text: customer.phone);
+    _location = TextEditingController(text: customer.deliveryArea);
     final api = context.read<ApiClient>();
     api.categoriesOf('brand').then((c) {
       if (mounted) setState(() => _categories = c);

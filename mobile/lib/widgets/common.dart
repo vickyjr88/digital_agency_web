@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../screens/account_screen.dart';
+import '../screens/faq_screen.dart';
 import '../screens/my_orders_screen.dart';
 import '../screens/sell_screen.dart';
 
@@ -144,6 +145,15 @@ Future<void> showAboutVolt(BuildContext context) => showModalBottomSheet<void>(
             onTap: () {
               Navigator.of(sheet).pop();
               openSell(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.help_outline),
+            title: const Text('Questions'),
+            subtitle: const Text('Ordering, paying, selling and your account'),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              openFaq(context);
             },
           ),
           ListTile(

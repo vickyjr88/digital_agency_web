@@ -370,16 +370,17 @@ class ApiClient {
   }
 
   /// Keeps the phone and delivery area on the account, so any phone or the website fills them in.
-  Future<void> saveDetails({String? phone, String? deliveryArea}) async {
+  /// [onboarded] records that the welcome steps are done, as the website's welcome page does.
+  Future<void> saveDetails({String? phone, String? deliveryArea, bool? onboarded}) async {
     await _send(() => _client.put(_uri('/me/details'),
-        headers: _signedIn, body: jsonEncode({'phone': ?phone, 'delivery_area': ?deliveryArea})));
+        headers: _signedIn, body: jsonEncode({'phone': ?phone, 'delivery_area': ?deliveryArea, 'onboarded': ?onboarded})));
   }
 
   /// Whether the signed-in person's email address is confirmed, and the address.
-  Future<({String email, bool verified})> emailStatus() async {
+  Future<({String email, bool verified, bool canSend})> emailStatus() async {
     final data = _json(await _send(() => _client.get(_uri('/me'), headers: _signedIn))) as Map;
     final email = data['email'] is Map ? data['email'] as Map : const {};
-    return (email: asText(email['address']) ?? '', verified: email['verified'] == true);
+    return (email: asText(email['address']) ?? '', verified: email['verified'] == true, canSend: email['can_send'] != false);
   }
 
   /// Emails a 6-digit code to confirm the address. True when it was already confirmed.
