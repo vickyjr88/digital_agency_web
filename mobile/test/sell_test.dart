@@ -27,6 +27,9 @@ class FakeSeller {
   final uploads = <({String productId, String contentType, String body})>[];
   bool refuseCreate = false;
   final orders = <Map<String, Object?>>[];
+  final updates = <Map<String, dynamic>>[];
+  final deletedPhotos = <String>[];
+  final archived = <String>[];
   final statusChanges = <(String, Map<String, dynamic>)>[];
   final priceChanges = <(String, Map<String, dynamic>)>[];
 }
@@ -75,6 +78,34 @@ MockClient sellerApi(FakeSeller seller) => MockClient((req) async {
         return authed ? http.Response(jsonEncode(seller.stores), 200) : http.Response('{"detail":"Not authenticated"}', 401);
       }
       if (path == '/api/products/my-products') return http.Response(jsonEncode(seller.products), 200);
+      final one = RegExp(r'^/api/products/([^/]+)$').firstMatch(path);
+      if (one != null && one.group(1) != 'my-products') {
+        final id = one.group(1)!;
+        if (req.method == 'PUT') {
+          seller.updates.add(jsonDecode(req.body) as Map<String, dynamic>);
+          return http.Response(jsonEncode({'id': id}), 200);
+        }
+        if (req.method == 'DELETE') {
+          seller.archived.add(id);
+          seller.products.firstWhere((p) => p['id'] == id)['status'] = 'archived';
+          return http.Response(jsonEncode({'success': true, 'message': 'Product archived successfully'}), 200);
+        }
+        return http.Response(
+            jsonEncode({
+              'id': id, 'brand_profile_id': 's1', 'name': 'Desert Boot', 'slug': 'desert-boot',
+              'description': 'Suede boot with a crepe sole.', 'category': 'Boots', 'call_to_order': false,
+              'price': '6500.00', 'compare_at_price': null, 'currency': 'KES', 'commission_type': 'percentage',
+              'commission_rate': '10.00', 'fixed_commission': null, 'platform_fee_type': 'percentage', 'platform_fee_rate': '10.00',
+              'platform_fee_fixed': null, 'in_stock': true, 'stock_quantity': 4, 'track_inventory': true,
+              'images': ['https://files.test/p1/a.jpg?sig=1', 'https://files.test/p1/b.jpg?sig=2'], 'thumbnail': 'https://files.test/p1/a.jpg?sig=1',
+              'weight': '1.20', 'dimensions': {'length': 30, 'width': 20, 'height': 12}, 'status': 'active', 'variants': [],
+            }),
+            200);
+      }
+      if (RegExp(r'^/api/products/[^/]+/delete-image$').hasMatch(path)) {
+        seller.deletedPhotos.add(req.url.queryParameters['object_key']!);
+        return http.Response(jsonEncode({'success': true}), 200);
+      }
       if (path == '/api/orders/brand/orders') return http.Response(jsonEncode(seller.orders), 200);
       final orderChange = RegExp(r'^/api/orders/([^/]+)/(status|price)$').firstMatch(path);
       if (orderChange != null && req.method == 'PUT') {
@@ -247,7 +278,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Desert Boot'), findsOneWidget);
-    expect(find.textContaining('Paused'), findsOneWidget);
+    expect(find.textContaining('· Paused'), findsOneWidget);
     await tester.tap(find.text('Add product'));
     await tester.pumpAndSettle();
     expect(find.text('Adding to Drip Emporium'), findsOneWidget);
@@ -436,5 +467,82 @@ void main() {
     expect(seller.statusChanges.single.$1, 'C3');
     expect(seller.statusChanges.single.$2, {'status': 'cancelled', 'cancellation_reason': 'Out of size 42'});
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a seller edits a product: price, pictures, pause; and archives another', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final seller = FakeSeller()
+      ..products.addAll([
+        sellerRow('p1', 'Desert Boot'),
+        sellerRow('p2', 'Linen Shirt'),
+      ]);
+    final picker = fakePicker([PickedPhoto(bytes: png, name: 'new.png')]);
+    await pumpSignedIn(tester, sellerApi(seller));
+    await openSellFromAbout(tester, picker: picker);
+    await tester.tap(find.text('Products'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('productSearch')), 'linen');
+    await tester.pump();
+    expect(find.text('Desert Boot'), findsNothing);
+    await tester.enterText(find.byKey(const Key('productSearch')), '');
+    await tester.pump();
+
+    await tester.tap(find.text('Desert Boot'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit product'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Desert Boot'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '6500'), findsOneWidget);
+    expect(find.byTooltip('Remove saved picture'), findsNWidgets(2));
+
+    await tester.enterText(find.byKey(const Key('price')), '5900');
+    await tester.tap(find.byTooltip('Remove saved picture').last);
+    await tester.pump();
+    await tester.tap(find.text('From gallery'));
+    await tester.pumpAndSettle();
+    expect(picker.asks.single.limit, 9); // 10 in all, one saved picture left
+    await tester.tap(find.byKey(const Key('showInShop')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pumpAndSettle();
+
+    final sent = seller.updates.single;
+    expect(sent['price'], 5900);
+    expect(sent['status'], 'paused');
+    expect(sent['dimensions'], {'length': 30.0, 'width': 20.0, 'height': 12.0});
+    expect(sent['stock_quantity'], 4);
+    expect(sent.containsKey('images'), isFalse); // pictures change one by one
+    expect(seller.deletedPhotos, ['https://files.test/p1/b.jpg?sig=2']);
+    expect(seller.uploads.single.productId, 'p1');
+    expect(find.text('Your changes are saved.'), findsOneWidget);
+
+    await tester.tap(find.text('Linen Shirt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive product'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    expect(seller.archived, ['p2']);
+    expect(find.text('Archived (1)'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  test('a saved product fills the form, and its update leaves pictures alone', () {
+    final d = ProductDraft.fromProduct({
+      'brand_profile_id': 's1', 'name': 'Tee', 'description': 'Cotton tee, sizes S to XL.', 'category': 'Shirts',
+      'price': '1500.00', 'commission_type': 'fixed', 'fixed_commission': '150.00', 'platform_fee_type': 'fixed',
+      'platform_fee_rate': '10.00', 'platform_fee_fixed': '20.00', 'track_inventory': false, 'weight': null, 'dimensions': null,
+    });
+    expect(d.price, '1500');
+    expect(d.fixedCommission, isTrue);
+    expect(d.commissionAmount, '150');
+    expect(d.problem(), isNull);
+    final body = d.toUpdateJson(showInShop: true);
+    expect(body['status'], 'active');
+    expect(body.containsKey('platform_fee_rate'), isFalse);
+    expect(body.keys, isNot(contains('images')));
+    expect(body.keys, isNot(contains('brand_profile_id')));
   });
 }

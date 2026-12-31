@@ -292,6 +292,24 @@ class ApiClient {
     return (id: data['id'].toString(), slug: data['slug'].toString());
   }
 
+  /// One of the seller's products in full, for editing.
+  Future<Map<String, dynamic>> productForEditing(String productId) async =>
+      await _get('/products/${Uri.encodeComponent(productId)}') as Map<String, dynamic>;
+
+  Future<void> updateProduct(String productId, Map<String, Object?> body) async {
+    await _send(() => _client.put(_uri('/products/${Uri.encodeComponent(productId)}'), headers: _signedIn, body: jsonEncode(body)));
+  }
+
+  /// Takes a product out of the shop for good (the server archives it).
+  Future<void> archiveProduct(String productId) async {
+    await _send(() => _client.delete(_uri('/products/${Uri.encodeComponent(productId)}'), headers: _signedIn));
+  }
+
+  /// Removes one of a product's pictures, named by the address it was shown at.
+  Future<void> deleteProductPhoto(String productId, String shownUrl) async {
+    await _send(() => _client.delete(_uri('/products/${Uri.encodeComponent(productId)}/delete-image', {'object_key': shownUrl}), headers: _signedIn));
+  }
+
   /// Adds a picture to a product. The first picture becomes its thumbnail.
   Future<void> uploadProductPhoto(String productId, PickedPhoto photo, int index) async {
     final headers = Map.of(_signedIn)..remove('Content-Type');

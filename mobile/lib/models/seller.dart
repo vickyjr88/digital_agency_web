@@ -32,8 +32,12 @@ class SellerProduct {
     this.inStock = true,
     this.category,
     this.storeName,
+    this.clicks = 0,
+    this.orders = 0,
   });
 
+  final int clicks;
+  final int orders;
   final String id;
   final String name;
   final String slug;
@@ -58,6 +62,8 @@ class SellerProduct {
         inStock: json['in_stock'] != false,
         category: asText(json['category']),
         storeName: asText(json['brand_name']),
+        clicks: asInt(json['total_clicks']) ?? 0,
+        orders: asInt(json['total_orders']) ?? 0,
       );
 
   String get priceLabel => callToOrder || price == null ? 'Price on request' : formatMoney(price!, currency);
@@ -152,6 +158,47 @@ class ProductDraft {
   String dimensions = '';
 
   static double? _num(String s) => double.tryParse(s.trim().replaceAll(',', ''));
+
+  /// A draft filled from a saved product (GET /products/{id}), for editing.
+  static ProductDraft fromProduct(Map<String, dynamic> json) {
+    String text(Object? v) {
+      final n = asAmount(v);
+      if (n == null) return '';
+      return n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toString();
+    }
+
+    final dims = json['dimensions'];
+    return ProductDraft()
+      ..storeId = asText(json['brand_profile_id'])
+      ..name = asText(json['name']) ?? ''
+      ..description = asText(json['description']) ?? ''
+      ..category = asText(json['category'])
+      ..callToOrder = json['call_to_order'] == true
+      ..price = text(json['price'])
+      ..compareAtPrice = text(json['compare_at_price'])
+      ..fixedCommission = json['commission_type'] == 'fixed'
+      ..commissionRate = text(json['commission_rate'])
+      ..commissionAmount = text(json['fixed_commission'])
+      ..fixedPlatformFee = json['platform_fee_type'] == 'fixed'
+      ..platformFeeRate = text(json['platform_fee_rate'])
+      ..platformFeeAmount = text(json['platform_fee_fixed'])
+      ..trackInventory = json['track_inventory'] == true
+      ..stockQuantity = asInt(json['stock_quantity'])?.toString() ?? ''
+      ..weight = text(json['weight'])
+      ..dimensions = dims is Map ? ['length', 'width', 'height'].map((k) => text(dims[k])).where((t) => t.isNotEmpty).join(' x ') : '';
+  }
+
+  /// The body for PUT /products/{id}. Leaves pictures alone: they change one by one.
+  Map<String, Object?> toUpdateJson({required bool showInShop}) {
+    final body = toJson()
+      ..remove('brand_profile_id')
+      ..remove('images')
+      ..remove('thumbnail')
+      ..remove('is_digital');
+    body['status'] = showInShop ? 'active' : 'paused';
+    if (fixedPlatformFee) body.remove('platform_fee_rate');
+    return body;
+  }
 
   /// The first thing the API would refuse, in plain words, so the seller hears it before sending.
   String? problem() {
