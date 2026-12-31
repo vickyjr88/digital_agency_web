@@ -9,12 +9,15 @@ import '../models/product.dart';
 
 /// One line of the cart: a product, the option picked (if any) and how many.
 class CartLine {
-  CartLine({required this.product, required this.quantity, this.variantId, this.variantName, this.variantPrice});
+  CartLine({required this.product, required this.quantity, this.variantId, this.variantName, this.variantPrice, this.affiliateCode});
 
   final Product product;
   final String? variantId;
   final String? variantName;
   final double? variantPrice;
+
+  /// The creator whose link brought the shopper to this product, credited with the sale.
+  final String? affiliateCode;
   int quantity;
 
   String get key => '${product.id}|${variantId ?? ''}';
@@ -32,6 +35,7 @@ class CartLine {
         'variant_name': variantName,
         'variant_price': variantPrice,
         'quantity': quantity,
+        'affiliate_code': affiliateCode,
       };
 
   factory CartLine.fromJson(Map<String, dynamic> json) => CartLine(
@@ -40,10 +44,12 @@ class CartLine {
         variantName: asText(json['variant_name']),
         variantPrice: asAmount(json['variant_price']),
         quantity: (asInt(json['quantity']) ?? 1).clamp(1, maxQuantity),
+        affiliateCode: asText(json['affiliate_code']),
       );
 
   /// What the order endpoint takes for this line.
-  Map<String, Object?> toOrderItem() => {'product_id': product.id, 'variant_id': variantId, 'quantity': quantity};
+  Map<String, Object?> toOrderItem() =>
+      {'product_id': product.id, 'variant_id': variantId, 'quantity': quantity, 'affiliate_code': ?affiliateCode};
 
   static const maxQuantity = 99;
 }
@@ -110,7 +116,7 @@ class Cart extends ChangeNotifier {
   Future<void> forgetUnclaimed() async => (await SharedPreferences.getInstance()).remove(_claimsKey);
 
   /// Adds the product, or more of it when it is already in the cart. False when the cart is full.
-  bool add(Product product, {Variant? variant, int quantity = 1}) {
+  bool add(Product product, {Variant? variant, int quantity = 1, String? affiliateCode}) {
     final key = '${product.id}|${variant?.id ?? ''}';
     final existing = _lines.where((l) => l.key == key).firstOrNull;
     if (existing != null) {
@@ -123,6 +129,7 @@ class Cart extends ChangeNotifier {
         variantName: variant?.name,
         variantPrice: variant?.price,
         quantity: quantity.clamp(1, CartLine.maxQuantity),
+        affiliateCode: affiliateCode,
       ));
     }
     _changed();

@@ -175,6 +175,7 @@ class ApiClient {
     String? phone,
     String? notes,
     bool digital = false,
+    String? affiliateCode,
   }) async {
     final headers = {..._headers, 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Bearer $token'};
     final response = await _send(() => _client.post(_uri('/orders/initialize-payment'),
@@ -188,6 +189,7 @@ class ApiClient {
           'customer_phone': phone ?? '',
           'customer_notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
           'is_digital': digital,
+          'affiliate_code': ?affiliateCode,
         })));
     return PaymentStart.fromJson(_json(response) as Map<String, dynamic>);
   }
@@ -349,6 +351,15 @@ class ApiClient {
   }
 
   // ── Counts for the shop's own analytics (same as the web shop) ───────────
+
+  /// Counts a visit from a creator's link (?ref=), as the website does. Never fails loudly.
+  Future<void> trackReferral(String code, String productSlug) async {
+    try {
+      await _client.get(_uri('/affiliate/track-click', {'ref': code, 'product_slug': productSlug}), headers: _headers).timeout(const Duration(seconds: 8));
+    } catch (_) {
+      // Counting must never get in the shopper's way.
+    }
+  }
 
   /// kind: view | whatsapp | cart | search | wishlist | share. Never fails loudly.
   Future<void> shopEvent(String kind, {String? productId, String? storeId, String? detail, int? results}) =>

@@ -25,13 +25,14 @@ Future<bool> openPaymentPage(Uri url) async {
 
 /// Buy one product and pay online with Paystack (card or M-Pesa), as on the web product page.
 class PayScreen extends StatefulWidget {
-  const PayScreen({super.key, required this.product, this.variant, this.openPage = openPaymentPage});
+  const PayScreen({super.key, required this.product, this.variant, this.openPage = openPaymentPage, this.affiliateCode});
   final Product product;
   final Variant? variant;
+  final String? affiliateCode;
   final OpenPaymentPage openPage;
 
-  static Future<void> open(BuildContext context, Product product, {Variant? variant}) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PayScreen(product: product, variant: variant)));
+  static Future<void> open(BuildContext context, Product product, {Variant? variant, String? affiliateCode}) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PayScreen(product: product, variant: variant, affiliateCode: affiliateCode)));
 
   @override
   State<PayScreen> createState() => _PayScreenState();
@@ -101,6 +102,7 @@ class _PayScreenState extends State<PayScreen> with WidgetsBindingObserver {
         phone: phone,
         notes: _notes.text,
         digital: p.isDigital,
+        affiliateCode: widget.affiliateCode,
       );
       if (_name.text.trim().isNotEmpty || phone != null) {
         cart.rememberCustomer(Customer(name: _name.text, phone: _phone.text.trim(), deliveryArea: cart.customer.deliveryArea));

@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 
 import 'api/api_client.dart';
 import 'config.dart';
+import 'links.dart';
 import 'screens/cart_screen.dart';
 import 'screens/shop_screen.dart';
 import 'screens/stores_screen.dart';
 import 'screens/travel_screen.dart';
 import 'screens/wishlist_screen.dart';
 import 'state/cart.dart';
+import 'state/referrals.dart';
 import 'state/session.dart';
 import 'state/wishlist.dart';
 
@@ -17,10 +19,11 @@ Future<void> main() async {
   final api = ApiClient();
   final cart = Cart();
   final wishlist = Wishlist();
-  await Future.wait([cart.load(), wishlist.load()]);
+  final referrals = Referrals();
+  await Future.wait([cart.load(), wishlist.load(), referrals.load()]);
   final session = Session(api, wishlist, cart: cart);
   await session.load();
-  runApp(VoltApp(api: api, cart: cart, wishlist: wishlist, session: session));
+  runApp(VoltApp(api: api, cart: cart, wishlist: wishlist, session: session, referrals: referrals));
 }
 
 ThemeData voltTheme() {
@@ -36,17 +39,20 @@ ThemeData voltTheme() {
 }
 
 class VoltApp extends StatelessWidget {
-  const VoltApp({super.key, required this.api, required this.cart, required this.wishlist, required this.session});
+  VoltApp({super.key, required this.api, required this.cart, required this.wishlist, required this.session, Referrals? referrals})
+      : referrals = referrals ?? Referrals();
 
   final ApiClient api;
   final Cart cart;
   final Wishlist wishlist;
   final Session session;
+  final Referrals referrals;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
         providers: [
           Provider.value(value: api),
+          Provider.value(value: referrals),
           ChangeNotifierProvider.value(value: cart),
           ChangeNotifierProvider.value(value: wishlist),
           ChangeNotifierProvider.value(value: session),
@@ -56,6 +62,8 @@ class VoltApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: voltTheme(),
           home: const HomeShell(),
+          // volt254.co.ke links that open the app (see AndroidManifest.xml) arrive here as routes.
+          onGenerateRoute: (settings) => routeForLink(settings.name),
         ),
       );
 }

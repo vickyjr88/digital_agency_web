@@ -11,14 +11,18 @@ import '../state/wishlist.dart';
 import '../widgets/common.dart';
 import '../widgets/product_card.dart';
 import 'cart_screen.dart';
+import '../state/referrals.dart';
 import 'pay_screen.dart';
 import 'store_screen.dart';
 
 /// One product: its pictures, options and description, with Add to cart or Ask on WhatsApp.
 class ProductScreen extends StatefulWidget {
-  const ProductScreen({super.key, required this.slug, this.preview});
+  const ProductScreen({super.key, required this.slug, this.preview, this.referral});
 
   final String slug;
+
+  /// A creator's code from the link that opened this product (?ref=).
+  final String? referral;
 
   /// What the list already knows, shown while the full product loads.
   final Product? preview;
@@ -41,8 +45,15 @@ class _ProductScreenState extends State<ProductScreen> {
   void initState() {
     super.initState();
     _product = widget.preview;
+    final code = widget.referral;
+    if (code != null && code.trim().isNotEmpty) {
+      context.read<Referrals>().remember(widget.slug, code);
+      api.trackReferral(code.trim(), widget.slug);
+    }
     _load();
   }
+
+  String? get _referral => context.read<Referrals>().forProduct(widget.slug);
 
   Future<void> _load() async {
     try {
@@ -108,7 +119,7 @@ class _ProductScreenState extends State<ProductScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pick an option first.')));
       return;
     }
-    final added = context.read<Cart>().add(p, variant: _variant);
+    final added = context.read<Cart>().add(p, variant: _variant, affiliateCode: _referral);
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     if (!added) {
@@ -130,7 +141,7 @@ class _ProductScreenState extends State<ProductScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pick an option first.')));
       return;
     }
-    PayScreen.open(context, p, variant: _variant);
+    PayScreen.open(context, p, variant: _variant, affiliateCode: _referral);
   }
 
   void _ask(Product p) {
@@ -148,7 +159,10 @@ class _ProductScreenState extends State<ProductScreen> {
 
   void _share(Product p) {
     api.shopEvent('share', productId: p.id, detail: 'device');
-    SharePlus.instance.share(ShareParams(text: '${p.name} on $storeName\n${productLink(p.slug)}'));
+    // A creator's code travels with the link, as on the website.
+    final code = _referral;
+    final link = code == null ? productLink(p.slug) : '${productLink(p.slug)}?ref=${Uri.encodeQueryComponent(code)}';
+    SharePlus.instance.share(ShareParams(text: '${p.name} on $storeName\n$link'));
   }
 
   @override

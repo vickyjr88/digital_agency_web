@@ -9,11 +9,15 @@ import '../widgets/common.dart';
 
 /// Car hire from Garime and short stays from Mahali Stays. Booking happens on their sites.
 class TravelScreen extends StatelessWidget {
-  const TravelScreen({super.key});
+  const TravelScreen({super.key, this.initialTab = 0});
+
+  /// 0: car hire, 1: stays.
+  final int initialTab;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
+        initialIndex: initialTab,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Travel'),

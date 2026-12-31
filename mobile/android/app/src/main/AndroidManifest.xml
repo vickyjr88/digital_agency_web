@@ -26,6 +26,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- volt254.co.ke product, store and travel links open in the app. They open without asking once
+                 https://volt254.co.ke/.well-known/assetlinks.json lists this app's signing key. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="volt254.co.ke"/>
+                <data android:scheme="https" android:host="www.volt254.co.ke"/>
+                <data android:pathPrefix="/shop/p/"/>
+                <data android:pathPrefix="/shop/store/"/>
+                <data android:path="/car-hire"/>
+                <data android:path="/stays"/>
+            </intent-filter>
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
