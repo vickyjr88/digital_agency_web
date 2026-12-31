@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ke.co.volt254.app",
+      "sha256_cert_fingerprints": [
+        "4C:2B:BA:EB:1F:2C:82:32:FA:5C:A6:DA:13:50:EE:0B:63:FC:4C:7E:88:5B:C9:51:35:98:20:4E:08:72:B9:62"
+      ]
+    }
+  }
+]
