@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'api/api_client.dart';
 import 'config.dart';
 import 'links.dart';
+import 'services/push.dart';
 import 'screens/cart_screen.dart';
 import 'screens/shop_screen.dart';
 import 'screens/stores_screen.dart';
@@ -23,7 +24,11 @@ Future<void> main() async {
   await Future.wait([cart.load(), wishlist.load(), referrals.load()]);
   final session = Session(api, wishlist, cart: cart);
   await session.load();
-  runApp(VoltApp(api: api, cart: cart, wishlist: wishlist, session: session, referrals: referrals));
+  final push = PushNotifications(api, session, await FirebasePushBackend.start(),
+      navigatorKey: GlobalKey<NavigatorState>(), messengerKey: GlobalKey<ScaffoldMessengerState>());
+  runApp(VoltApp(api: api, cart: cart, wishlist: wishlist, session: session, referrals: referrals, push: push));
+  // After the first frame, so a tapped notification has a screen to open over.
+  WidgetsBinding.instance.addPostFrameCallback((_) => push.start());
 }
 
 ThemeData voltTheme() {
@@ -39,14 +44,16 @@ ThemeData voltTheme() {
 }
 
 class VoltApp extends StatelessWidget {
-  VoltApp({super.key, required this.api, required this.cart, required this.wishlist, required this.session, Referrals? referrals})
-      : referrals = referrals ?? Referrals();
+  VoltApp({super.key, required this.api, required this.cart, required this.wishlist, required this.session, Referrals? referrals, PushNotifications? push})
+      : referrals = referrals ?? Referrals(),
+        push = push ?? PushNotifications(api, session, null);
 
   final ApiClient api;
   final Cart cart;
   final Wishlist wishlist;
   final Session session;
   final Referrals referrals;
+  final PushNotifications push;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -56,9 +63,12 @@ class VoltApp extends StatelessWidget {
           ChangeNotifierProvider.value(value: cart),
           ChangeNotifierProvider.value(value: wishlist),
           ChangeNotifierProvider.value(value: session),
+          ChangeNotifierProvider.value(value: push),
         ],
         child: MaterialApp(
           title: storeName,
+          navigatorKey: push.navigatorKey,
+          scaffoldMessengerKey: push.messengerKey,
           debugShowCheckedModeBanner: false,
           theme: voltTheme(),
           home: const HomeShell(),

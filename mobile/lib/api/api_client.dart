@@ -287,6 +287,24 @@ class ApiClient {
         body: jsonEncode({'name': ?name, 'password': ?password, 'current_password': ?currentPassword})));
   }
 
+  // ── Push notifications ──────────────────────────────────────────────────
+
+  /// Signs this phone up for notifications. Signed in, the phone is linked to the account,
+  /// so notifications about the account's own orders reach it. Returns whether it is linked.
+  Future<bool> registerPushDevice(String pushToken, {required String platform, String? appVersion}) async {
+    final key = token;
+    final response = await _send(() => _client.post(_uri('/push/devices'),
+        headers: {..._headers, 'Content-Type': 'application/json', if (key != null) 'Authorization': 'Bearer $key'},
+        body: jsonEncode({'token': pushToken, 'platform': platform, 'app_version': ?appVersion})));
+    return (_json(response) as Map)['linked'] == true;
+  }
+
+  /// After signing out: the phone still gets notifications for everyone, but not the account's own.
+  Future<void> unlinkPushDevice(String pushToken) async {
+    await _send(() => _client.post(_uri('/push/devices/unlink'),
+        headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode({'token': pushToken})));
+  }
+
   /// Deletes the account for good. Needs its password.
   Future<void> deleteAccount(String password) async {
     await _send(() => _client.delete(_uri('/me'), headers: _signedIn, body: jsonEncode({'password': password})));

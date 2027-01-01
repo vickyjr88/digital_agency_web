@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
+import '../services/push.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 import 'forgot_password_screen.dart';
@@ -219,6 +220,7 @@ class _SignedIn extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 8),
+      const NotificationsTile(),
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.badge_outlined),
@@ -452,4 +454,31 @@ class _PasswordDialogState extends State<_PasswordDialog> {
           FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Saving…' : 'Change password')),
         ],
       );
+}
+
+
+/// Notifications on this phone: on, off (with a button to turn them on), or off in the phone's settings.
+/// Shown signed in and signed out, since news and offers reach everyone with the app.
+class NotificationsTile extends StatelessWidget {
+  const NotificationsTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final push = context.watch<PushNotifications>();
+    final (String subtitle, Widget? trailing) = switch (push.state) {
+      PushState.unavailable => ('Not available in this version of the app', null),
+      PushState.on => (context.read<Session>().signedIn
+          ? 'On: news, offers and updates on your orders'
+          : 'On: news and offers. Sign in to also get updates on your orders', const Icon(Icons.check_circle, color: Colors.green)),
+      PushState.off => ('Off', TextButton(onPressed: () => push.turnOn(), child: const Text('Turn on'))),
+      PushState.blocked => ("Off in your phone's settings. Allow notifications for Volt254 there to get them.", TextButton(onPressed: () => push.turnOn(), child: const Text('Try again'))),
+    };
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.notifications_outlined),
+      title: const Text('Notifications on this phone'),
+      subtitle: Text(subtitle),
+      trailing: trailing,
+    );
+  }
 }

@@ -31,7 +31,7 @@ Android id and iOS bundle id: `ke.co.volt254.app`.
 ```sh
 flutter pub get
 flutter analyze
-flutter test          # 89 tests, no network needed
+flutter test          # 98 tests, no network needed
 flutter run           # or: flutter run --dart-define=VOLT_API=https://another-host/api
 ```
 
@@ -49,3 +49,13 @@ flutter build apk --release         # build/app/outputs/flutter-apk/app-release.
 ```
 
 Bump `version:` in `pubspec.yaml` (`1.0.0+1` → `1.0.1+2`) before each new upload.
+
+## Push notifications
+
+Firebase Cloud Messaging, Android first. `lib/firebase_options.dart` holds the Volt254 Firebase
+project's public client settings; while it is `null` the app runs without push. The app asks once
+on first open (Android 13+), signs the phone up at `POST /api/push/devices`, links it to the
+account on sign-in and unlinks it on sign-out. A notification's `link` (a volt254.co.ke address)
+opens the matching screen. Notifications arrive on the `volt254_default` channel, made in
+`MainActivity.kt`. iPhone push needs an APNs key from a paid Apple developer account.
+Notifications are written and sent from the website admin, under Push notifications.
