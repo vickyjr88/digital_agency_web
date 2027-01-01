@@ -111,6 +111,13 @@ export default function AdminConnections() {
                 Save, then test: it sends a message to your own address.
               </p>
             )}
+            {provider.provider === 'push' && (
+              <p className="text-sm text-gray-500">
+                Sends notifications to phones with the Volt254 app. In Firebase, open Project settings, then Service accounts,
+                and press Generate new private key. Open the downloaded .json file, paste all of it below, save, then test.
+                Delete the downloaded file afterwards.
+              </p>
+            )}
             {provider.external_label && (
               <label className="block text-sm text-gray-700">
                 {provider.external_label}
@@ -121,7 +128,10 @@ export default function AdminConnections() {
                 />
               </label>
             )}
-            {provider.config_fields.map(key => (
+            {provider.provider === 'push' && (
+              <p className="text-sm text-gray-700">Firebase project: <strong>{draft.config.project_id || 'none yet'}</strong></p>
+            )}
+            {provider.config_fields.filter(key => provider.provider !== 'push').map(key => (
               <label key={key} className="block text-sm text-gray-700">
                 {words(key)}
                 <input
@@ -140,6 +150,21 @@ export default function AdminConnections() {
                     <span className="capitalize">{words(key)}</span>
                     <span className="text-xs text-gray-500">{marked ? 'Will be removed' : secret.set ? secret.hint : 'Not set'}</span>
                   </span>
+                  {key === 'service_account_json' ? (
+                    <textarea
+                      rows={4}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className={`${inputClass} mt-1 font-mono text-xs`}
+                      style={{ WebkitTextSecurity: 'disc' }}
+                      value={draft.typed[key] || ''}
+                      placeholder={secret.set ? 'Replace: paste a new key file' : 'Paste the whole key file'}
+                      onChange={event => patch(provider.provider, {
+                        typed: { ...draft.typed, [key]: event.target.value },
+                        clear: draft.clear.filter(item => item !== key),
+                      })}
+                    />
+                  ) : (
                   <input
                     type="password"
                     autoComplete="off"
@@ -151,6 +176,7 @@ export default function AdminConnections() {
                       clear: draft.clear.filter(item => item !== key),
                     })}
                   />
+                  )}
                   {secret.set && (
                     <button
                       type="button"

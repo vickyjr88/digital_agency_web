@@ -87,6 +87,7 @@ import AdminCategories from './pages/Admin/AdminCategories';
 import AdminExternalServices from './pages/Admin/AdminExternalServices';
 import AdminConnections from './pages/Admin/AdminConnections';
 import AdminSocial from './pages/Admin/AdminSocial';
+import AdminPush from './pages/Admin/AdminPush';
 import AdminStatusKit from './pages/Admin/AdminStatusKit';
 import AdminAdFeeds from './pages/Admin/AdminAdFeeds';
 
@@ -246,6 +247,7 @@ function App() {
                     ['status-kit', 'catalogue', <AdminStatusKit />],
                     ['ad-feeds', 'catalogue', <AdminAdFeeds />],
                     ['social', 'catalogue', <AdminSocial />],
+                    ['push', 'push', <AdminPush />],
                     ['external-services', 'keys', <AdminExternalServices />],
                   ].map(([path, area, page]) => (
                     <Route key={path} path={path || undefined} index={!path} element={<RequireArea area={area}>{page}</RequireArea>} />

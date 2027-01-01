@@ -633,6 +633,45 @@ class ApiService {
     return this.request(`/admin/connections/${provider}/test`, { method: 'POST' });
   }
 
+  // Push notifications to phones with the app: write, test on your own phone, then send once.
+  async getPushStatus() {
+    return this.request('/admin/push/status');
+  }
+
+  async previewPush(segment) {
+    return this.request('/admin/push/preview', { method: 'POST', body: JSON.stringify({ segment }) });
+  }
+
+  async getPushCampaigns(page = 1) {
+    return this.request(`/admin/push/campaigns?page=${page}`);
+  }
+
+  async getPushCampaign(id) {
+    return this.request(`/admin/push/campaigns/${id}`);
+  }
+
+  async createPushCampaign(body) {
+    return this.request('/admin/push/campaigns', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  async updatePushCampaign(id, body) {
+    return this.request(`/admin/push/campaigns/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+  }
+
+  async deletePushCampaign(id) {
+    return this.request(`/admin/push/campaigns/${id}`, { method: 'DELETE' });
+  }
+
+  async testPushCampaign(id, email) {
+    return this.request(`/admin/push/campaigns/${id}/test`, { method: 'POST', body: JSON.stringify(email ? { email } : {}) });
+  }
+
+  async sendPushCampaign(id, expectedDevices) {
+    return this.request(`/admin/push/campaigns/${id}/send`, {
+      method: 'POST', body: JSON.stringify({ expected_devices: expectedDevices }),
+    });
+  }
+
   async getSocial() {
     return this.request('/admin/social');
   }

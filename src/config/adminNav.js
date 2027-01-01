@@ -2,7 +2,7 @@
 // `area` is a name from the server's permission table (backend auth/staff.py). The server enforces it; this only
 // decides what to show.
 import {
-  AlertTriangle, ArrowUpRight, BarChart3, Boxes, Cable, FileText, Handshake, Home, KeyRound,
+  AlertTriangle, ArrowUpRight, BarChart3, BellRing, Boxes, Cable, FileText, Handshake, Home, KeyRound,
   Megaphone, Network, Package, Receipt, Rss, Share2, ShieldAlert, ShieldCheck, ShoppingCart, Tags, Target,
   UserCheck, Users, Wallet, Store,
 } from 'lucide-react';
@@ -30,6 +30,7 @@ export const ADMIN_SECTIONS = [
       { path: '/admin/status-kit', label: 'Status kit', icon: Share2, area: 'catalogue' },
       { path: '/admin/social', label: 'Social', icon: Megaphone, area: 'catalogue' },
       { path: '/admin/ad-feeds', label: 'Ad feeds', icon: Rss, area: 'catalogue' },
+      { path: '/admin/push', label: 'Push notifications', short: 'Push', icon: BellRing, area: 'push' },
     ],
   },
   {
